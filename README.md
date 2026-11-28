@@ -96,6 +96,8 @@ inside are relative to it:
 |---|---|---|
 | `examples/spherical_mini.par` | spherical mini boson stars from $\omega=0.9$ through $M_{\max}=0.633$, $\omega_{\min}=0.768$ and the next turning point | ~15 s |
 | `examples/rotating_solitonic_m1.par` | rotating solitonic boson stars, $\sigma=0.05$, $m=1$: Q-ball at $\kappa=0$ → $\kappa$ ramp → family down to $\omega_{\min}=0.1298$, $M_{\max}=7.63$ | ~6–10 min |
+| `examples/dipolar_mini.par` | static dipolar mini boson stars ($m=0$, odd parity) from $\omega=0.95$ through $M_{\max}=1.0344$ and $\omega_{\min}=0.7364$ | ~3 min (4 cores) |
+| `examples/dipolar_qstar.par` | static dipolar Q-stars, solitonic $\sigma=0.05$: nearly-mini start, $\sigma$ ramp, family toward $\omega_{\min}\approx0.152$ | ~1 h (4 cores; estimate from the 400×41 family run) |
 | `examples/proca_m1.par` | rotating Proca stars, $m=1$, from a radial seed: $M_{\max}=1.124$ | ~13 min |
 | `examples/dirac_ground.par` | rotating Dirac stars, $m=\frac12$, ground state, from a radial seed: $M_{\max}=0.754$, $\omega_{\min}=0.680$ | ~3 min |
 
@@ -130,7 +132,9 @@ plt.plot(a[:, 1], a[:, 3]); plt.xlabel("omega"); plt.ylabel("M"); plt.show()
   with $f,l,g,W$ functions of $(r,\theta)$ (Kleihaus, Kunz & List 2005). The spherical solver uses
   the $\theta$-independent, non-rotating reduction, with metric functions $f$ and $l$.
 - **Matter ansätze:**
-  - scalar: $\Phi=\phi(r,\theta)\,e^{i(\omega t+m\varphi)}$;
+  - scalar: $\Phi=\phi(r,\theta)\,e^{i(\omega t+m\varphi)}$, with $\phi$ even under
+    $\theta\to\pi-\theta$ (fundamental and spinning stars) or odd (`scalar_parity = -1`: dipolar
+    stars, two lobes of opposite phase on the axis, see [dipolar stars](#dipolar-scalar-stars));
   - Proca: $A=e^{i(\omega t+m\varphi)}\big(iV\,dt+\frac{H_1}{r}dr+H_2\,d\theta+iH_3\sin\theta\,d\varphi\big)$;
   - Dirac: $\Psi=e^{i(m\varphi-\omega t)}(\psi_1,\psi_2,-i\psi_1^*,-i\psi_2^*)$ with $m=$
     `m_azimuthal`/2, solved for the combinations $D_{1..4}=(P\mp X)/\sqrt2,\,(Q\mp Y)/\sqrt2$ of
@@ -165,7 +169,8 @@ plt.plot(a[:, 1], a[:, 3]); plt.xlabel("omega"); plt.ylabel("M"); plt.show()
   fixed $Q$, or the arclength constraint.
 - **Grid.** $\theta\in[0,\pi/2]$ uses equatorial reflection symmetry. Ghost points carry the parity
   of each field at the axis and the equator; for Dirac the reflection exchanges
-  $D_1\leftrightarrow\pm D_4$ and $D_2\leftrightarrow\pm D_3$ (`dirac_parity`). The radial coordinate is mapped to
+  $D_1\leftrightarrow\pm D_4$ and $D_2\leftrightarrow\pm D_3$ (`dirac_parity`), and an odd scalar
+  (`scalar_parity = -1`) has $\phi=0$ on the equator. The radial coordinate is mapped to
   $\xi\in[0,1]$, with $\xi=1$ at spatial infinity:
   - `compactified`: $\xi=r/(L+r)$;
   - `adaptive`: the same, plus clusters of points on the surface ("wall") of the star and on its
@@ -193,6 +198,10 @@ plt.plot(a[:, 1], a[:, 3]); plt.xlabel("omega"); plt.ylabel("M"); plt.show()
   - **Scalar with Q-balls** (`solitonic`, `kkls`, `axionic`, `kleihaus`): an analytic torus seed
     (`rot_seed_amp`, `rot_seed_width`) is solved at $\kappa=0$, i.e. a rotating Q-ball. The coupling
     is then ramped to `kappa_target` in steps of `delta_kappa` at fixed $\omega$ = `omega_target`.
+  - **Dipolar scalar stars** (`scalar_parity = -1`, any potential) have no flat-space limit either
+    (the two opposite-phase lobes repel; only gravity binds them), so they are solved directly at
+    `kappa_target` like `mini`. For `solitonic`, `sigma_start` first solves a nearly-mini star at
+    that $\sigma$ and then ramps $1/\sigma^2$ to `sigma` at fixed $\omega$.
   - **`mini` / `repulsive`, Proca and Dirac:** these have no flat-space solution, so they are solved
     directly at `kappa_target`. They start from the analytic seed or from a radial profile
     (`seed_file`).
@@ -214,6 +223,43 @@ plt.plot(a[:, 1], a[:, 3]); plt.xlabel("omega"); plt.ylabel("M"); plt.show()
   - $J/M^2$;
   - the radii $R_{99}$ containing 99% of $M$ and of $Q$, and the compactnesses $C=M/R_{99}$;
   - optionally the light rings and the ergoregion.
+
+### Dipolar scalar stars
+
+![Mass-frequency curves of static dipolar boson stars](docs/figures/dipolar.png)
+
+*Left: static ($m=0$) mini boson stars, the fundamental (even) family and the dipolar (odd) one,
+both from the 2D solver. Right: dipolar Q-stars (solitonic, $\sigma=0.05$) against Table I of
+Ildefonso et al. (2023). $G=\mu=1$.*
+
+A dipolar boson star (Herdeiro et al. 2020; Ildefonso et al. 2023) is the first odd-parity excited
+state: $\phi(r,\pi-\theta)=-\phi(r,\theta)$, two lumps of opposite phase on the symmetry axis
+held together by gravity, with an even metric. `scalar_parity = -1` selects it for any potential and
+any `m_azimuthal` (only $m=0$ has been run). Only the boundary rows change; the field equations are
+the same, and `tools/derive_dipolar.py` checks that the reflection maps them into themselves.
+
+| condition | even ($m=0$) | odd |
+|---|---|---|
+| $r=0$ | $\partial_r\phi=0$ | $\phi=0$ ($\phi\sim r^{m+1}\sin^m\theta\cos\theta$) |
+| axis $\theta=0$ | $\partial_\theta\phi=0$ | $\partial_\theta\phi=0$ ($m=0$), $\phi=0$ ($m\ge1$) |
+| equator $\theta=\pi/2$ | $\partial_\theta\phi=0$ | $\phi=0$, odd ghost points |
+
+- **No flat-space start.** Opposite-phase lobes repel, so there is no dipolar Q-ball to ramp
+  $\kappa$ from (at $\kappa=0$ Newton pushes the lobes apart along the axis). Dipolar stars are
+  solved directly at `kappa_target`.
+- **Q-stars.** For `solitonic`, `sigma_start = 1` solves a nearly-mini star first, then ramps
+  $1/\sigma^2$ to `sigma` at fixed $\omega$ (`examples/dipolar_qstar.par`, at $\omega=0.95$).
+- **Seeds.** The analytic odd seed puts lobes of amplitude `rot_seed_amp` at $z=\pm$`rot_seed_width`
+  (mini at $\omega=0.95$: amplitude 0.02, width 6). `tools/make_dipolar_seed.py` builds an odd
+  `init_file` from two opposite copies of a spherical profile.
+
+Results ($\kappa=8\pi$, adaptive grid):
+
+| family | $M_{\max}$ (at $\omega$) | $\omega_{\min}$ | literature |
+|---|---|---|---|
+| mini, spherical (2D, $m=0$) | 0.6330 (0.855) | 0.7684 | 0.633 at 0.853; $\omega_{\min}=0.768$ |
+| mini, dipolar, 300×31 / 400×61 | 1.03433 / 1.03438 (0.839) | 0.73652 / 0.73642 | no published value found |
+| solitonic $\sigma=0.05$, dipolar, 400×41 (500×51 agrees to $2\times10^{-4}$ in $M$ down to $\omega=0.17$) | local max 0.2286 (0.9923), local min 0.0930 (0.9083), global max 6.423 (0.1536) | 0.1521 | 0.994, 0.907, global max at 0.1522 (Table I: $M=6.363$ there; ours at 0.1522: 6.370); $\omega_{\min}=0.1520$ |
 
 ### The 1D solver (`sequence_mode = spherical`)
 
@@ -334,6 +380,7 @@ is used, so check the summary the solver prints at start-up.
 | `m_azimuthal` | `1` | 2D | Azimuthal number $m$. For Dirac stars the spinor's $m$ is `m_azimuthal`/2; only `1` ($m=\frac12$) is implemented, since the pole conditions are derived for it. |
 | `kappa_target` | `25.1327…` ($8\pi$) | both | Gravitational coupling $\kappa=8\pi G$ of the family. `0` gives flat-space Q-ball families. |
 | `kappa` | `0.0` | 1D | Legacy: used as the target only when `kappa_target` $\le0$. |
+| `scalar_parity` | `1` | 2D | Scalar equatorial parity $\phi(r,\pi-\theta)=s\,\phi(r,\theta)$. `1`: even (fundamental, spinning stars). `-1`: odd, dipolar stars; $\phi=0$ on the equator and at $r=0$, no Q-ball stage. |
 | `dirac_parity` | `-1` | 2D | Dirac equatorial reflection $D_1(\pi-\theta)=sD_4(\theta)$, $D_2(\pi-\theta)=sD_3(\theta)$. $s=-1$: ground state (centrally peaked). $s=+1$: the second, p-like family (a spherical shell). |
 | `dirac_origin_zero` | `0` | 2D | Dirac origin condition. `0`: regular spinor, smooth along rays; it is nonzero at $r=0$. `1`: $P=Q=X=Y=0$ at $r=0$ as imposed by Herdeiro et al. 2019. |
 | `dirac_dissipation` | `0.0` | 2D | Fourth-difference dissipation in the Dirac rows. Not needed; for experiments. |
@@ -344,8 +391,9 @@ is used, so check the summary the solver prints at start-up.
 |---|---|---|---|
 | `omega_target` | `0.95` | both | Frequency $\omega/\mu$ of the first model (and of the $\kappa$ ramp). |
 | `charge_target` | `0.0` | both | 1D `charge` mode: the imposed $Q$. 2D $\omega$ march: if $>0$, stop at the first crossing of this $Q$ and solve a fixed-$Q$ model there (scalar only). |
-| `rot_seed_amp` | `1.0` | 2D | Amplitude $A$ of the analytic seed $\phi=A(\rho/R)^m e^{m(1-\rho^2/R^2)/2-z^2/2R^2}$ ($\rho=r\sin\theta$, $z=r\cos\theta$). Proca uses a Gaussian of width $R$ in an $m$-dependent vector pattern. |
+| `rot_seed_amp` | `1.0` | 2D | Amplitude $A$ of the analytic seed $\phi=A(\rho/R)^m e^{m(1-\rho^2/R^2)/2-z^2/2R^2}$ ($\rho=r\sin\theta$, $z=r\cos\theta$). With `scalar_parity = -1`: $\phi=A\,m^{-m/2}(\rho/R)^m(z/R)\,e^{(m+1)/2-r^2/2R^2}$, two lobes at $z=\pm R$ (peak $A$). Proca uses a Gaussian of width $R$ in an $m$-dependent vector pattern. |
 | `rot_seed_width` | `3.0` | 2D | Seed radius $R$. |
+| `sigma_start` | `0.0` | 2D | `solitonic` stars started at `kappa_target` (dipolar): if $>0$, solve the first model at this $\sigma$, then ramp linearly in $1/\sigma^2$ to `sigma` at fixed $\omega$ and $\kappa$. |
 | `seed_file` | – | 2D | Radial seed profile, isotropic $r$ increasing; spaces in the path are allowed. Columns are either `r f l g W` plus all matter fields, or `r f l g W psi`, where one amplitude $\psi(r)$ is spread over the $m\ge1$ Proca pattern or the Dirac s-wave pattern. Beyond the last $r$: flat metric, no matter. Overrides the analytic seed. |
 | `init_file` | – | 2D | Restart from a `bs2d.dat` written by an earlier run, on any grid, with the same matter and $m$. Its $\omega$ replaces `omega_target`, and adaptive grids reuse its radial map. The arclength starts with a fixed-$\omega$ step *against* `delta_omega` (forward if that fails), then continues forward. Overrides the seeds. |
 | `init_file_prev` | – | 2D | With `init_file`: the model before it (`bs2d_prev.dat` of the same run). Both are re-converged on the new grid with the arclength constraint along their secant, and the continuation goes on from there. No fixed-$\omega$ solve, so it works right at a fold, where the one-file restart can fail (a finer grid moves the fold). |
@@ -476,6 +524,8 @@ and rebuild:
 | `tools/derive_rotating.py` | `rotating_equations.inc`, `rotating_densities.inc` (scalar) | that the Einstein–Klein–Gordon system follows from the metric; Siemonsen & East's corrections (the uncorrected equation fails); the $m=0$ reduction equals the 1D equations |
 | `tools/derive_matter.py proca --codegen` | `proca_equations.inc`, `proca_densities.inc` | the coefficient combinations reproduce the scalar equations exactly; the Proca equations proper (no gauge terms) |
 | `tools/derive_dirac.py --full --codegen` | `dirac_equations.inc`, `dirac_densities.inc` | the $\gamma$ representation in which the Dirac ansatz is consistent (`--rep`, `--pairing`); the spin connection is flat in flat space |
+| `tools/derive_dipolar.py` | – | odd-parity (dipolar) scalar stars: the reflection $\theta\to\pi-\theta$, $\phi\to-\phi$ maps the Einstein–Klein–Gordon system (and the solver's rows) into itself for any $U$; the densities are even; the regular expansion at $r=0$ starts with $r^{m+1}P^m_{m+1}(\cos\theta)$, giving the boundary rows; the $k_1(kr)\cos\theta$ decay; the seed's shape and peak |
+| `tools/make_dipolar_seed.py` | – | an odd `init_file` from a spherical `bs2d.dat`: two opposite-sign copies at $z=\pm d$ |
 | `tools/proca_spherical.py` | – | independent shooting code for spherical Proca stars; `--seed` writes isotropic seed profiles |
 | `tools/verify_cartesian.py` | – | the closed forms of `bs3d_cartesian.dat` (lapse, shift, $\gamma_{ij}$, $K_{ij}$, $\Phi$, $\Pi$, $\rho$, $S_i$) against a direct computation from the 4-metric written in Cartesian coordinates; the limits used at the origin and on the axis |
 | `tools/check_cartesian_constraints.py` | – | Hamiltonian and momentum constraints and stationarity ($\partial_t\gamma_{ij}$, $\partial_t\Phi-i\omega\Phi$) evaluated from `bs3d_cartesian.dat` files alone; with several nested resolutions, the convergence order |
@@ -500,6 +550,9 @@ Selected checks; the full record is in [`docs/development_notes.md`](docs/develo
 | Dirac $m=\frac12$ vs Herdeiro et al. (2019) | all of the paper's frequencies reproduced ($\omega_{\min}=0.680$, $M_{\max}$ at 0.80); the paper's $M$, $J$, $Q$ are exactly twice ours, see below |
 | weak-field limit of Proca $m=1$ and Dirac ground-state families | $M\to$ Schrödinger–Newton ground state $\sqrt{(1-\omega)/0.16276}$ to $10^{-4}$ (Proca) and $2\times10^{-3}$ (Dirac) |
 | identities along every family | $J=mQ$ ($10^{-5}$), Komar = asymptotic mass, first law $dM=\omega\,dQ$ |
+| 2D static ($m=0$) mini stars vs the 1D/literature family | $M_{\max}=0.6330$ at $\omega=0.855$, $\omega_{\min}=0.7684$ (300×11) |
+| dipolar Q-stars ($\sigma=0.05$) vs Ildefonso et al. (2023) Table I, all 12 solutions, 400×41 | $\phi$ to the printed digits on all; $M$ to $\le0.02\%$ on 7, within rounding on 3 more; $\omega=0.1522$ (next to the fold) +0.11%; $\omega=0.99$ −1.4%, where the table has $M>Q$ and we find $M<Q$ (ours is grid-converged to $10^{-4}$). $Q$ within rounding except $\omega=0.25,0.27$ (+1.2%), where the table's own $\Delta M/\Delta Q=0.263$ exceeds the mean $\omega=0.26$ (first law); ours gives 0.2596 |
+| dipolar solitonic stars vs Damour, Gervalle & Jain (2026) Table I, all 5 dipoles ($\hat G=10^{-3},10^{-2}$ ↔ $\sigma=\sqrt{2\hat G}$, $Q_{\rm dip}=2\hat G\hat Q$) | $\omega$ to $3\times10^{-4}$, $M$ to $5\times10^{-4}$ (relative); no $\hat Q=80$, $\hat G=10^{-2}$ dipole (our $Q_{\rm dip}\le1.257<1.6$), as in the paper |
 | `bs3d_cartesian.dat`, mini $m=1$, $\omega=0.9$, grids 65×13 → 129×25 → 257×49 | Hamiltonian and momentum constraints from the Cartesian data: relative $L^2$ norms $2.7\times10^{-4}\to1.7\times10^{-5}\to1.1\times10^{-6}$ and $1.1\times10^{-4}\to7.2\times10^{-6}\to4.5\times10^{-7}$, order 3.99 for both; $\partial_t\gamma_{ij}$ order 4.0 |
 ## Practical tips
 
@@ -552,5 +605,12 @@ docs/                       development notes and figures
   Proca stars*, Phys. Lett. B 797, 134845 (2019), arXiv:1906.05386.
 - R. Brito, V. Cardoso, C. Herdeiro, E. Radu, *Proca stars: gravitating Bose–Einstein condensates of
   massive spin 1 particles*, Phys. Lett. B 752, 291 (2016), arXiv:1508.05395.
+- C. Herdeiro, J. Kunz, I. Perapechka, E. Radu, Ya. Shnir, *Multipolar boson stars: macroscopic
+  Bose–Einstein condensates akin to hydrogen orbitals*, Phys. Lett. B 812, 136027 (2021),
+  arXiv:2008.10608.
+- P. Ildefonso, M. Zilhão, C. Herdeiro, E. Radu, N. M. Santos, *Self-interacting dipolar boson stars
+  and their dynamics*, Phys. Rev. D 108, 064011 (2023), arXiv:2307.00044.
+- T. Damour, R. Gervalle, T. Jain, *Dipolar boson stars as static two-body systems: an
+  effective-one-body description* (2026), arXiv:2611.06531.
 - P. Cunha, E. Berti, C. Herdeiro, *Light-ring stability for ultracompact objects*, Phys. Rev. Lett.
   (2017), arXiv:1708.04211.

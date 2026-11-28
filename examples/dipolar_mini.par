@@ -1,0 +1,21 @@
+# Static dipolar mini boson stars (m = 0, scalar odd under z -> -z: two lobes of opposite phase
+# on the axis, phi = 0 on the equator), kappa = 8 pi. Solved directly at kappa_target from the
+# odd analytic seed at omega = 0.95, then arclength continuation toward lower omega through
+# M_max = 1.0344 (omega = 0.839) and omega_min = 0.7364 onto the second branch. About 2.5 min
+# on 4 cores. For the leg toward omega -> 1 use delta_omega = -0.005 and arclength_omega_max.
+# Run from the repository root:  ./rotating_bs_solver examples/dipolar_mini.par
+sequence_mode = rotating
+continuation_mode = arclength
+potential = mini
+m_azimuthal = 0
+scalar_parity = -1
+omega_target = 0.95
+Nr = 300
+Ntheta = 31
+radial_grid = adaptive
+radial_cluster_fraction = 0.4
+rot_seed_amp = 0.02
+rot_seed_width = 6
+max_newton_iters = 30
+delta_omega = 0.005
+arclength_max_steps = 400

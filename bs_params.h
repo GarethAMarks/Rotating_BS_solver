@@ -21,9 +21,15 @@ struct BSParams {
     int dirac_origin_zero = 0;
     // Dirac equatorial reflection D1(pi - theta) = s D4(theta), D2(pi - theta) = s D3(theta): s = +1 or -1.
     int dirac_parity = -1;  // ground state
+    // Scalar equatorial parity phi(r, pi - theta) = s phi(r, theta): +1 even (fundamental and
+    // rotating stars), -1 odd (dipolar stars: two lobes on the axis, phi = 0 on the equator and at r = 0).
+    int scalar_parity = 1;
     double mu = 1.0;
     double kappa = 0.0;      // gravitational coupling continuation parameter
     double sigma = 0.05;     // solitonic coupling
+    // Rotating solver, stars started at kappa_target (no Q-ball stage, e.g. scalar_parity = -1):
+    // > 0 solves the first model at this sigma and ramps it to sigma at fixed omega and kappa.
+    double sigma_start = 0.0;
     double kkls_kappa = 0.1; // KKLS coupling
     double f_axion = 0.005;  // axionic coupling
     double lambda_rep = 0.0; // repulsive quartic coupling

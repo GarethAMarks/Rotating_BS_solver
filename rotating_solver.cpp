@@ -342,7 +342,11 @@ void RotatingSolver::setup_matter() {
     const int sm = (m_ % 2 == 0) ? 1 : -1;  // (-1)^m
     if (matter_ == Matter::Scalar) {
         axis_sign_[F_p] = sm;
-        origin_neumann_[F_p] = (m_ == 0);
+        // Odd parity (dipolar stars): phi ~ r^(m+1) P_(m+1)^m(cos theta) near r = 0
+        // (tools/derive_dipolar.py), so phi = 0 at the origin for every m and on the equator.
+        const bool odd = (p_.scalar_parity < 0);
+        if (odd) eq_sign_[F_p] = -1;
+        origin_neumann_[F_p] = (m_ == 0) && !odd;
     } else if (matter_ == Matter::Proca) {
         // A regular vector field with azimuthal number m: V and H1 (A_t, r A_r) behave like
         // (-1)^m under theta -> -theta, H2 and H3 (A_theta, A_varphi / sin) like (-1)^(m+1);
@@ -396,7 +400,14 @@ void RotatingSolver::seed_analytic() {
                 // Flat metric and a torus-shaped scalar field peaked at rho = R, z = 0 (a ball for m = 0).
                 const double rho = r * sn, z = r * cs;
                 double phi;
-                if (m_ == 0) {
+                if (p_.scalar_parity < 0) {
+                    // Odd (dipolar) seed: (rho/R)^m (z/R) exp(-r^2 / (2 R^2)), the flat l = m + 1 pattern
+                    // r^(m+1) sin^m cos times a Gaussian; amplitude A at its maximum
+                    // (rho^2 = m R^2, z^2 = R^2).
+                    const double q = rho / R, u = z / R;
+                    phi = A * std::pow(q, m_) * u * std::exp(0.5 * (m_ + 1) - 0.5 * (q * q + u * u)) /
+                          std::pow(std::sqrt(static_cast<double>(std::max(m_, 1))), m_);
+                } else if (m_ == 0) {
                     phi = A * std::exp(-0.5 * r * r / (R * R));
                 } else {
                     const double q = rho / R;
@@ -1892,8 +1903,14 @@ bool RotatingSolver::run_impl() {
     //    phi = 0 solves it, so solve directly at kappa_target instead (as in the 1D solver).
     constraint_ = Constraint::Omega;
     omega_target_ = p_.omega_target;
-    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_);  // free Proca: none
+    // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
+    // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
+    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0;  // free Proca: none
     kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
+    // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
+    const double sigma_final = p_.sigma;
+    const bool sigma_ramp = p_.potential == "solitonic" && p_.sigma_start > 0.0 && p_.sigma_start != sigma_final;
+    if (sigma_ramp) p_.sigma = p_.sigma_start;
     if (!newton_solve(x_)) {
         std::cout << "[warn] Initial solve at kappa = " << kappa_ << " failed.\n";
         write_profile("bs2d.dat", x_);
@@ -1930,6 +1947,35 @@ bool RotatingSolver::run_impl() {
         }
         adapt_fixed();
         report("kappa ramp");
+    }
+    // 2b. Ramp the solitonic coupling at fixed omega and kappa, linearly in 1/sigma^2 (the
+    //     strength of the attractive phi^4 term): from a nearly-mini star (large sigma_start)
+    //     to sigma. Used for dipolar Q-stars, which have no flat-space (Q-ball) start.
+    if (sigma_ramp) {
+        const double u1 = 1.0 / (sigma_final * sigma_final);
+        double u = 1.0 / (p_.sigma * p_.sigma), du = (u1 - u) / 20.0;
+        while (std::abs(u1 - u) > 1e-12 * std::abs(u1)) {
+            const Vec x_save = x_;
+            const double u_try = (std::abs(du) >= std::abs(u1 - u)) ? u1 : u + du;
+            p_.sigma = 1.0 / std::sqrt(u_try);
+            if (newton_solve(x_)) {
+                u = u_try;
+                adapt_fixed();
+                std::cout << "[info] sigma ramp: sigma = " << p_.sigma << "\n";
+                report("sigma ramp");
+                du *= 1.5;
+            } else {
+                x_ = x_save;
+                du *= 0.5;
+                if (std::abs(du) < 1e-6 * std::abs(u1)) {
+                    std::cout << "[warn] sigma ramp failed at sigma = " << 1.0 / std::sqrt(u) << ".\n";
+                    p_.sigma = 1.0 / std::sqrt(u);
+                    write_profile("bs2d.dat", x_);
+                    return false;
+                }
+            }
+        }
+        p_.sigma = sigma_final;
     }
     append_family(fam, x_, true);
     write_profile("bs2d.dat", x_);

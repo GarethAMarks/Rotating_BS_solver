@@ -663,6 +663,68 @@ Tried and rejected:
   interior ILUT: 85 → 70 GMRES iterations, not pursued;
 - an exact LU with grid nested dissection, already rejected in the memory study above.
 
+## Dipolar (odd-parity) scalar stars (2026-11-28)
+
+Parameter `scalar_parity = -1` (default `1`). Changes in `RotatingSolver::setup_matter`:
+`eq_sign_[F_p] = -1` (odd ghost points beyond the equator, $\phi=0$ row on the equator, mirrored
+sign in the Cartesian output) and no Neumann row for $\phi$ at $r=0$ (the odd field vanishes
+there for every $m$). The axis rows are unchanged. The field equations, densities and quadratures
+are unchanged.
+
+`tools/derive_dipolar.py` (reuses `derive_rotating.py`, about one minute) checks exactly:
+
+- under $\theta\to\pi-\theta$, $\phi\to-\phi$ (metric even, $U$ even and $U'$ odd in $\phi$):
+  $E_{tt},E_{t\varphi},E_{\varphi\varphi},E_{rr},E_{\theta\theta}$ are invariant,
+  $E_{r\theta}\to-E_{r\theta}$, $KG\to-KG$; the five solver rows map into themselves
+  ($f,l,g,W$ even, $\phi$ odd); the Komar, charge and angular-momentum densities are even;
+- Frobenius at $r=0$ with a regular metric: order $r^k$ of $\phi=\sum a_k(\theta)r^k$ gives the
+  associated Legendre equation with $\ell=k$; $a_0$ is constant (or $\log\tan\theta/2$, singular)
+  and even, so odd parity forces $a_0=0$; the lowest odd term is
+  $r^{m+1}P_{m+1}^m(\cos\theta)\propto\rho^m z$ (harmonic) for $m=0..5$;
+- far field: $k_1(kr)\cos\theta$, $k=\sqrt{\mu^2-\omega^2}$, solves the flat KG equation;
+- the odd analytic seed is odd, $\propto r^{m+1}\sin^m\theta\cos\theta$ at the origin, and peaks
+  at exactly `rot_seed_amp`.
+
+Starting a family. There is no flat-space dipolar Q-ball: a $\kappa=0$ solve from two opposite
+copies of a converged spherical Q-ball (`tools/make_dipolar_seed.py`, $\sigma=0.05$,
+$\omega=0.7$, lobes at $z=\pm2.5,\pm3.5$) creeps the lobes outward along the axis on every Newton
+step and never converges. So `scalar_parity = -1` skips the Q-ball stage and solves at
+`kappa_target`. For the solitonic potential a direct solve fails as well, even from a converged
+mini dipole at $\omega=0.945$ or 0.987 used as `init_file`. `sigma_start` fixes this: the first
+model is solved at $\sigma=$ `sigma_start` (1: nearly mini) and $u=1/\sigma^2$ is ramped linearly
+to `sigma` at fixed $\omega,\kappa$ (step $\Delta u=(u_1-u_0)/20$, $\times1.5$ after a success,
+halved after a failure). At $\omega=0.95$ this lands on the middle branch of the $\sigma=0.05$
+family ($M=0.1020$) in 12 steps; at $\omega=0.998$ on the Newtonian branch ($M=0.1540$).
+
+Runs (4-core box, adaptive grid, `radial_cluster_fraction` 0.4 mini / 0.3 solitonic):
+
+- mini, 300×31 and 400×61: $M_{\max}=1.03433/1.03438$ at $\omega=0.839$, $Q_{\max}=1.0715$,
+  $\omega_{\min}=0.73652/0.73642$ ($M=0.79$); the second branch is followed to $\omega\approx0.85$
+  ($\phi_{\max}=0.22$, $M=0.59$) before the first-law guard. The 2D $m=0$ even family on the same
+  settings (300×11) gives $M_{\max}=0.63295$ at 0.855 and $\omega_{\min}=0.7684$.
+- solitonic $\sigma=0.05$, 400×41 (`arclength_ds_max = 0.3`, `arclength_min_cos = 0.9`), from
+  $\omega=0.998$ through the local maximum $M=0.2286$ ($\omega=0.9923$), the local minimum
+  $M=0.0930$ (0.9083), the global maximum $M=6.4226$ ($\omega=0.1536$, $Q_{\max}=26.66$) and
+  $\omega_{\min}=0.15210$ ($M=6.323$) and back up the
+  relativistic branch past $\omega=0.20$. All 12 Table I solutions of Ildefonso et al. (2023) are
+  on it (README, Validation). A 300×31 run with the default step limits turned back on itself at
+  $\omega=0.944$ ($\phi$ retraced) instead of following the middle branch: use the tighter step
+  limits. A 500×51 run agrees with 400×41 to $\le2\times10^{-4}$ in $M$ at $\omega$ = 0.99, 0.95,
+  0.908, 0.7, 0.4, 0.25, 0.19, 0.17 (it stopped on the step limit at 0.1646; a two-profile restart
+  from there jumped to another branch). The paper puts the global maximum at $\omega=0.1522$,
+  $M=6.363$; we get $M=6.370$ at that $\omega$ but the maximum 0.9% higher at 0.1536, probably
+  between their sampled solutions. The paper's $M=0.223$ at $\omega=0.99$ is 1.4% above ours
+  (0.2198, grid-converged) and above its own $Q=0.221$, while in our data $M<Q$ there ($M>Q$ only
+  from $\omega\approx0.987$ down the middle branch).
+- Damour, Gervalle & Jain (2026) keep $G$ and set $\mu=\Phi_0=1$ in
+  $U=\mu^2|\Phi|^2(1-|\Phi|^2/\Phi_0^2)^2$; with $G=1$ that is $\sigma^2=2\Phi_0^2=2\hat G$,
+  $M=\hat G\hat M$, $Q=\hat G\hat Q$ (dipole charge $2\hat Q$). Families at $\sigma=0.1414$
+  (300×31) and $0.04472$ (400×41) reproduce all five dipoles of their Table I:
+  $(\omega,M)$ = (0.6237, 0.71444) vs (0.6232, 0.7147); (0.4988, 0.93771) vs (0.4990, 0.9378);
+  (0.8479, 0.08148) vs (0.8476, 0.08148); (0.7409, 0.11291) vs (0.7407, 0.1129);
+  (0.6843, 0.14130) vs (0.6840, 0.1413). At $\hat G=10^{-2}$ our charge peaks at
+  $Q=1.257<1.6$, consistent with their "no dipole for $\hat Q=80$".
+
 ## Next implementation milestones
 
 1. Rotating:
