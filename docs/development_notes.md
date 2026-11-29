@@ -725,6 +725,36 @@ Runs (4-core box, adaptive grid, `radial_cluster_fraction` 0.4 mini / 0.3 solito
   (0.6843, 0.14130) vs (0.6840, 0.1413). At $\hat G=10^{-2}$ our charge peaks at
   $Q=1.257<1.6$, consistent with their "no dipole for $\hat Q=80$".
 
+### Spinning dipolar stars (2026-11-29)
+
+Mini, $m=1,2$, `scalar_parity = -1`, analytic seed $\rho^m z\,e^{-r^2/2R^2}$ at $\omega=0.95$, amplitude
+0.02, $R=7$; adaptive grid, cluster fraction 0.4, `first_law_tol = 0.01`. Both converge directly at
+$\kappa=8\pi$ (8-9 Newton iterations). 300×41 (~10 min, 2 threads) and 250×31 with light rings and
+ergoregion (~5 min):
+
+- $m=1$: $M_{\max}=1.8006/1.8017$ at $\omega=0.800/0.794$, $J/M^2=0.581$; $\omega_{\min}=0.6836/0.6834$;
+  $M>Q$ from $\omega\approx0.69$; backbending to $\omega_{\max}\approx0.95$ ($M\approx0.72$-$0.76$,
+  sampling), then a second turn at $\omega=0.845$ and a spiral; first-law guard at $\omega\approx0.89$.
+  Two light rings from $\omega\approx0.69$. Ergoregion: max $g_{tt}$ crosses 0 at $\omega=0.720$
+  ($M=1.107$, $Q=0.897$) with no equatorial ergosurface (two rings off the equator, as Kleihaus et
+  al. 2008 describe for $1^-$ stars); the next model, $\omega=0.747$ ($Q=0.775$), already has an
+  equatorial ergosurface ($R_{\rm circ}/M=0.98$-$1.66$).
+- $m=2$: $M_{\max}=2.6192/2.6209$ at $\omega\approx0.75/0.74$, $J/M^2=0.809$;
+  $\omega_{\min}=0.6259/0.6262$; light rings from $\omega\approx0.71$ (first branch), ergoregion from
+  $\omega=0.635$. The backbending branch rises monotonically to $\omega=0.99$ ($M=1.07$, $Q=0.56$,
+  $R_{99}=2.5$); the grids agree to 0.2% at $\omega=0.8$-0.98. The 300×41 run took one more step
+  to $\omega=1.019$ (written to `families2d.dat`) before the $\omega<\mu$ guard stopped it; that row
+  is not a bound state.
+- Control: even $m=1$ on the same settings, $M_{\max}=1.3154$ at 0.771 (literature 1.315).
+
+Attempts that did not converge: odd ($1^-$) Q-balls with the `kleihaus` potential at $\kappa=0$
+from torus-type odd seeds ($\omega=0.8$-0.95, amplitude 0.5-1, width 3-5) and from two opposite
+copies of a converged $1^+$ Q-ball ($\omega=0.9$, $Q=156$; `make_dipolar_seed.py` now takes spinning
+profiles), and a direct $\kappa=0.1$ start. Kleihaus et al. (2008) also report numerical
+difficulties for negative-parity Q-balls; their ergoregion charges ($Q\approx540$ onset,
+$\approx447$ merger at $\kappa=0.1$) remain unchecked. So odd parity keeps skipping the Q-ball stage
+for every $m$.
+
 ## Next implementation milestones
 
 1. Rotating:

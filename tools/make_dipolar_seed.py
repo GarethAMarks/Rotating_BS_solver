@@ -1,14 +1,14 @@
-"""Build a dipolar (odd-parity) init_file from a spherical (m = 0, even) bs2d.dat profile.
+"""Build a dipolar (odd-parity) init_file from an even bs2d.dat profile (spherical or spinning).
 
-The scalar field is replaced by two copies of the spherical profile phi_s, centred on the axis at
-z = +-d with opposite signs,
+The scalar field is replaced by two copies of the even profile phi_s(rho, z), centred on the axis
+at z = +-d with opposite signs,
 
-    phi(r, theta) = phi_s(|x - d e_z|) - phi_s(|x + d e_z|),
+    phi(rho, z) = phi_s(rho, z - d) - phi_s(rho, z + d),
 
 which is odd under theta -> pi - theta and vanishes at r = 0 and on the equator. The metric
 functions are kept from the spherical profile (for a flat Q-ball, f = l = g = 1 exactly). The
 output keeps the grid and radial-map header of the input, so the solver reads it without
-interpolation. Use it with scalar_parity = -1 and the same Nr, Ntheta and potential.
+interpolation. Use it with scalar_parity = -1 and the same Nr, Ntheta, m and potential.
 
 Usage: python3 tools/make_dipolar_seed.py spherical_bs2d.dat d out.dat [amplitude_factor]
 """
@@ -29,17 +29,29 @@ def main():
     a = np.array(rows)
     if a.shape[1] != 9:
         sys.exit("expected a scalar profile: i j r theta f l g W phi")
-    axis = a[a[:, 1] == 0]
-    rs, ps = axis[:, 2], axis[:, 8]
-    order = np.argsort(rs)
-    rs, ps = rs[order], ps[order]
+    ni, nj = int(a[:, 0].max()) + 1, int(a[:, 1].max()) + 1
+    grid = np.zeros((ni, nj))
+    grid[a[:, 0].astype(int), a[:, 1].astype(int)] = a[:, 8]
+    rs = np.zeros(ni)
+    rs[a[:, 0].astype(int)] = a[:, 2]
+    ths = np.zeros(nj)
+    ths[a[:, 1].astype(int)] = a[:, 3]
 
-    def phi_s(x):
-        return np.interp(x, rs, ps, right=0.0)
+    def phi_s(rho, z):
+        """Bilinear interpolation of the even profile in (r, theta); theta folded into [0, pi/2]."""
+        rr = np.hypot(rho, z)
+        tt = np.arctan2(rho, np.abs(z))
+        i = np.clip(np.searchsorted(rs, rr) - 1, 0, ni - 2)
+        j = np.clip(np.searchsorted(ths, tt) - 1, 0, nj - 2)
+        u = np.clip((rr - rs[i]) / (rs[i + 1] - rs[i]), 0.0, 1.0)
+        v = np.clip((tt - ths[j]) / (ths[j + 1] - ths[j]), 0.0, 1.0)
+        val = ((1 - u) * (1 - v) * grid[i, j] + u * (1 - v) * grid[i + 1, j]
+               + (1 - u) * v * grid[i, j + 1] + u * v * grid[i + 1, j + 1])
+        return np.where(rr > rs[-1], 0.0, val)
 
     r, th = a[:, 2], a[:, 3]
     rho, z = r * np.sin(th), r * np.cos(th)
-    a[:, 8] = fac * (phi_s(np.hypot(rho, z - d)) - phi_s(np.hypot(rho, z + d)))
+    a[:, 8] = fac * (phi_s(rho, z - d) - phi_s(rho, z + d))
     with open(out, 'w') as fh:
         for h in header:
             fh.write(h)

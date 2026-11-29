@@ -97,6 +97,7 @@ inside are relative to it:
 | `examples/spherical_mini.par` | spherical mini boson stars from $\omega=0.9$ through $M_{\max}=0.633$, $\omega_{\min}=0.768$ and the next turning point | ~15 s |
 | `examples/rotating_solitonic_m1.par` | rotating solitonic boson stars, $\sigma=0.05$, $m=1$: Q-ball at $\kappa=0$ → $\kappa$ ramp → family down to $\omega_{\min}=0.1298$, $M_{\max}=7.63$ | ~6–10 min |
 | `examples/dipolar_mini.par` | static dipolar mini boson stars ($m=0$, odd parity) from $\omega=0.95$ through $M_{\max}=1.0344$ and $\omega_{\min}=0.7364$ | ~3 min (4 cores) |
+| `examples/dipolar_mini_m1.par` | spinning dipolar mini boson stars, $m=1$: $M_{\max}=1.801$, $\omega_{\min}=0.6836$, backbending branch | ~10 min (2 threads) |
 | `examples/dipolar_qstar.par` | static dipolar Q-stars, solitonic $\sigma=0.05$: nearly-mini start, $\sigma$ ramp, family toward $\omega_{\min}\approx0.152$ | ~1 h (4 cores; estimate from the 400×41 family run) |
 | `examples/proca_m1.par` | rotating Proca stars, $m=1$, from a radial seed: $M_{\max}=1.124$ | ~13 min |
 | `examples/dirac_ground.par` | rotating Dirac stars, $m=\frac12$, ground state, from a radial seed: $M_{\max}=0.754$, $\omega_{\min}=0.680$ | ~3 min |
@@ -235,7 +236,7 @@ Ildefonso et al. (2023). $G=\mu=1$.*
 A dipolar boson star (Herdeiro et al. 2020; Ildefonso et al. 2023) is the first odd-parity excited
 state: $\phi(r,\pi-\theta)=-\phi(r,\theta)$, two lumps of opposite phase on the symmetry axis
 held together by gravity, with an even metric. `scalar_parity = -1` selects it for any potential and
-any `m_azimuthal` (only $m=0$ has been run). Only the boundary rows change; the field equations are
+any `m_azimuthal` ($m=0,1,2$ have been run). Only the boundary rows change; the field equations are
 the same, and `tools/derive_dipolar.py` checks that the reflection maps them into themselves.
 
 | condition | even ($m=0$) | odd |
@@ -244,14 +245,17 @@ the same, and `tools/derive_dipolar.py` checks that the reflection maps them int
 | axis $\theta=0$ | $\partial_\theta\phi=0$ | $\partial_\theta\phi=0$ ($m=0$), $\phi=0$ ($m\ge1$) |
 | equator $\theta=\pi/2$ | $\partial_\theta\phi=0$ | $\phi=0$, odd ghost points |
 
-- **No flat-space start.** Opposite-phase lobes repel, so there is no dipolar Q-ball to ramp
-  $\kappa$ from (at $\kappa=0$ Newton pushes the lobes apart along the axis). Dipolar stars are
-  solved directly at `kappa_target`.
+- **No flat-space start.** Opposite-phase lobes repel, so there is no static dipolar Q-ball to ramp
+  $\kappa$ from (at $\kappa=0$ Newton pushes the lobes apart along the axis). Spinning odd Q-balls
+  exist (Kleihaus et al. 2008) but did not converge from any seed tried here (torus-type seeds, or two
+  opposite copies of a converged $m=1$ Q-ball), so all dipolar stars are solved directly at
+  `kappa_target`.
 - **Q-stars.** For `solitonic`, `sigma_start = 1` solves a nearly-mini star first, then ramps
   $1/\sigma^2$ to `sigma` at fixed $\omega$ (`examples/dipolar_qstar.par`, at $\omega=0.95$).
 - **Seeds.** The analytic odd seed puts lobes of amplitude `rot_seed_amp` at $z=\pm$`rot_seed_width`
   (mini at $\omega=0.95$: amplitude 0.02, width 6). `tools/make_dipolar_seed.py` builds an odd
-  `init_file` from two opposite copies of a spherical profile.
+  `init_file` from two opposite copies of an even (spherical or spinning) profile. Spinning mini
+  dipoles ($m=1,2$) start from the analytic seed: $\omega=0.95$, amplitude 0.02, width 7.
 
 Results ($\kappa=8\pi$, adaptive grid):
 
@@ -260,6 +264,25 @@ Results ($\kappa=8\pi$, adaptive grid):
 | mini, spherical (2D, $m=0$) | 0.6330 (0.855) | 0.7684 | 0.633 at 0.853; $\omega_{\min}=0.768$ |
 | mini, dipolar, 300×31 / 400×61 | 1.03433 / 1.03438 (0.839) | 0.73652 / 0.73642 | no published value found |
 | solitonic $\sigma=0.05$, dipolar, 400×41 (500×51 agrees to $2\times10^{-4}$ in $M$ down to $\omega=0.17$) | local max 0.2286 (0.9923), local min 0.0930 (0.9083), global max 6.423 (0.1536) | 0.1521 | 0.994, 0.907, global max at 0.1522 (Table I: $M=6.363$ there; ours at 0.1522: 6.370); $\omega_{\min}=0.1520$ |
+
+Spinning dipolar mini stars ($m\ge1$; the field is $\rho^m z\,e^{im\varphi}$ near the centre, a
+ring above and a ring below the equator with opposite phase):
+
+![Rotating dipolar mini boson stars](docs/figures/dipolar_rotating.png)
+
+*Spinning mini boson stars, even (dashed) and dipolar (solid), $m=1,2$, $\kappa=8\pi$. Dipolar
+curves at 300×41; even $m=1$ at 250×31, even $m=2$ at 400×31.*
+
+| $m$ | $M_{\max}$ (at $\omega$), 300×41 / 250×31 | $J/M^2$ at $M_{\max}$ | $\omega_{\min}$ | light rings (250×31) | ergoregion (250×31) |
+|---|---|---|---|---|---|
+| 1 (even, control) | 1.3154 (0.771) | 0.798 | 0.6455 | from $\omega\approx0.74$ | from $\omega=0.658$ |
+| 1 | 1.8006 / 1.8017 (0.80) | 0.581 | 0.6836 / 0.6834 | from $\omega\approx0.69$ (near $\omega_{\min}$) | from $\omega=0.720$ on the backbending branch: two rings off the equator, which reach the equator by $\omega=0.747$ |
+| 2 | 2.6192 / 2.6209 (0.74–0.75) | 0.809 | 0.6259 / 0.6262 | from $\omega\approx0.71$ (before $\omega_{\min}$) | from $\omega=0.635$ |
+
+The $m=1$ dipolar family backbends from $\omega_{\min}$ up to $\omega\approx0.95$ and then spirals;
+the $m=2$ backbending branch rises to $\omega=0.99$ (the two grids agree to 0.2% in $M$ there) and
+the run stops at the $\omega<\mu$ guard. No published numbers exist for these families (Kunz,
+Perapechka & Shnir 2019 show them in figures only).
 
 ### The 1D solver (`sequence_mode = spherical`)
 
@@ -605,6 +628,10 @@ docs/                       development notes and figures
   Proca stars*, Phys. Lett. B 797, 134845 (2019), arXiv:1906.05386.
 - R. Brito, V. Cardoso, C. Herdeiro, E. Radu, *Proca stars: gravitating Bose–Einstein condensates of
   massive spin 1 particles*, Phys. Lett. B 752, 291 (2016), arXiv:1508.05395.
+- B. Kleihaus, J. Kunz, M. List, I. Schaffer, *Rotating boson stars and Q-balls II: negative
+  parity and ergoregions*, Phys. Rev. D 77, 064025 (2008), arXiv:0712.3742.
+- J. Kunz, I. Perapechka, Ya. Shnir, *Kerr black holes with parity-odd scalar hair*, Phys. Rev. D
+  100, 064032 (2019), arXiv:1904.07630.
 - C. Herdeiro, J. Kunz, I. Perapechka, E. Radu, Ya. Shnir, *Multipolar boson stars: macroscopic
   Bose–Einstein condensates akin to hydrogen orbitals*, Phys. Lett. B 812, 136027 (2021),
   arXiv:2008.10608.
