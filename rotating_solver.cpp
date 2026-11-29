@@ -416,6 +416,13 @@ void RotatingSolver::setup_matter() {
     // parity is (-1)^m, but phi = 0 on the axis for every m >= 1 (for even m, d_theta phi = 0 alone
     // would admit a nonzero axis value).
     if (matter_ == Matter::Scalar && m_ >= 1) axis_zero_[F_p] = pole2_zero_[F_p] = true;
+    // Proca, likewise: V and H1 go like sin^m(theta) and H2, H3 like sin^(m-1). The parity alone
+    // leaves d_theta = 0 for V, H1 at even m and for H2, H3 at odd m >= 3, which admits a nonzero
+    // axis value; regularity needs V = H1 = 0 for m >= 1 and H2 = H3 = 0 for m >= 2.
+    if (matter_ == Matter::Proca && m_ >= 1) {
+        axis_zero_[F_V] = axis_zero_[F_H1] = true;
+        if (m_ >= 2) axis_zero_[F_H2] = axis_zero_[F_H3] = true;
+    }
 }
 
 void RotatingSolver::seed_analytic() {
