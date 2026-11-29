@@ -399,22 +399,28 @@ void RotatingSolver::setup_matter() {
         origin_neumann_[F_V] = (m_ == 0) && !odd;
     }
     if (matter_ == Matter::Dirac) {
-        // m = 1/2: the 1/sin terms of the equations force D2 = D4 = 0 on theta = 0 (D1, D3 even
-        // there) and D1 = D3 = 0 on theta = pi (D2, D4 even). The reflection theta -> pi - theta maps
-        // the rows into each other with D1 <-> D4, D2 <-> D3 and a common sign (the mass terms carry
-        // the signs + - - + in rows D1..D4, so D1 <-> D2 is not a symmetry); dirac_parity picks it.
-        axis_sign_[F_D1] = axis_sign_[F_D3] = 1;
-        axis_sign_[F_D2] = axis_sign_[F_D4] = -1;
+        // m = k + 1/2 (m_azimuthal = 2k + 1): the 1/sin terms of the equations make D1, D3 go like
+        // sin^k and D2, D4 like sin^(k+1) on theta = 0 (tools/derive_dipolar.py --dirac), and the
+        // reverse on theta = pi. For k = 0 that is D2 = D4 = 0 with D1, D3 even; for k >= 1 all four
+        // vanish on the axis. The reflection theta -> pi - theta maps the rows into each other with
+        // D1 <-> D4, D2 <-> D3 and a common sign (the mass terms carry the signs + - - + in rows
+        // D1..D4, so D1 <-> D2 is not a symmetry); dirac_parity picks it.
+        const int kh = (m_ - 1) / 2;
+        const int sk = (kh % 2 == 0) ? 1 : -1;
+        axis_sign_[F_D1] = axis_sign_[F_D3] = sk;
+        axis_sign_[F_D2] = axis_sign_[F_D4] = -sk;
         if (theta_full_) {
-            eq_sign_[F_D1] = eq_sign_[F_D3] = -1;  // theta = pi parities
-            eq_sign_[F_D2] = eq_sign_[F_D4] = 1;
+            eq_sign_[F_D1] = eq_sign_[F_D3] = -sk;  // theta = pi parities
+            eq_sign_[F_D2] = eq_sign_[F_D4] = sk;
         } else {
             for (int a = F_D1; a <= F_D4; ++a) eq_sign_[a] = (p_.dirac_parity < 0) ? -1 : 1;
             eq_partner_[F_D1] = F_D4; eq_partner_[F_D4] = F_D1;
             eq_partner_[F_D2] = F_D3; eq_partner_[F_D3] = F_D2;
         }
-        if (m_ != 1)
-            std::cout << "[warn] Dirac: the pole conditions are derived for m = 1/2 (m_azimuthal = 1) only.\n";
+        // m >= 3/2: the spinor goes like r^k at the origin, so it vanishes there
+        dirac_origin_zero_ = (p_.dirac_origin_zero != 0) || kh >= 1;
+        if (m_ < 1 || m_ % 2 == 0)
+            std::cout << "[warn] Dirac: m_azimuthal must be odd (m = m_azimuthal / 2 = 1/2, 3/2, ...).\n";
     }
     for (int a = 0; a < NF_MAX; ++a) {
         axis_zero_[a] = (axis_sign_[a] < 0);
@@ -424,6 +430,11 @@ void RotatingSolver::setup_matter() {
     // parity is (-1)^m, but phi = 0 on the axis for every m >= 1 (for even m, d_theta phi = 0 alone
     // would admit a nonzero axis value).
     if (matter_ == Matter::Scalar && m_ >= 1) axis_zero_[F_p] = pole2_zero_[F_p] = true;
+    if (matter_ == Matter::Dirac && m_ >= 3)
+        for (int a = F_D1; a <= F_D4; ++a) {
+            axis_zero_[a] = true;
+            if (theta_full_) pole2_zero_[a] = true;  // theta = pi is a pole only on the full range
+        }
     // Proca, likewise: V and H1 go like sin^m(theta) and H2, H3 like sin^(m-1). The parity alone
     // leaves d_theta = 0 for V, H1 at even m and for H2, H3 at odd m >= 3, which admits a nonzero
     // axis value; regularity needs V = H1 = 0 for m >= 1 and H2 = H3 = 0 for m >= 2.
@@ -467,7 +478,8 @@ void RotatingSolver::seed_analytic() {
                 // D3 = h cos, D4 = h sin, with h = -w g / (mu + k), k = sqrt(mu^2 - w^2) (decaying mode).
                 double gr = A * std::exp(-0.5 * r * r / (R * R));
                 const double w0 = p_.omega_target, k = std::sqrt(std::max(0.0, p_.mu * p_.mu - w0 * w0));
-                const double cfac = p_.dirac_seed_cos ? cs : 1.0;
+                // m = k + 1/2: times (r sin(theta) / R)^k (tools/derive_dipolar.py --dirac)
+                const double cfac = (p_.dirac_seed_cos ? cs : 1.0) * std::pow(r * sn / R, (m_ - 1) / 2);
                 const double hr = -w0 / (p_.mu + k) * gr * cfac;
                 gr *= cfac;
                 x_[idx(i, j, F_D1)] = gr * std::cos(0.5 * th);
@@ -564,7 +576,8 @@ void RotatingSolver::seed_analytic() {
                     const double w0 = p_.omega_target, k = std::sqrt(std::max(0.0, p_.mu * p_.mu - w0 * w0));
                     for (int j = 0; j < Nt_; ++j) {
                         const double th = theta_[static_cast<size_t>(j)];
-                        const double psi = p_.dirac_seed_cos ? psi0 * std::cos(th) : psi0;
+                        const double psi = (p_.dirac_seed_cos ? psi0 * std::cos(th) : psi0) *
+                                           std::pow(std::sin(th), (m_ - 1) / 2);
                         x_[idx(i, j, F_D1)] = psi * std::cos(0.5 * th);
                         x_[idx(i, j, F_D2)] = psi * std::sin(0.5 * th);
                         x_[idx(i, j, F_D3)] = -w0 / (p_.mu + k) * psi * std::cos(0.5 * th);
@@ -917,7 +930,7 @@ void RotatingSolver::node_rows(const Vec& x, int i, int j, double* Rn, double* S
         rv = row_d1r0(j, F_l, sc); set(idx(i, j, F_l), rv, sc);
         set(idx(i, j, F_g), gv - 1.0, std::abs(gv) + 1.0);
         set(idx(i, j, F_W), Wv, std::abs(Wv));
-        if (matter_ == Matter::Dirac && p_.dirac_origin_zero == 0 && j > 0 && (j < Nt_ - 1 || !theta_full_)) {
+        if (matter_ == Matter::Dirac && !dirac_origin_zero_ && j > 0 && (j < Nt_ - 1 || !theta_full_)) {
             // Dirac: the regular spinor is nonzero at r = 0 (D1 : D2 = D3 : D4 = cos : sin of theta/2,
             // radial exponent 0). The r-weighted equations at r = 0 lose r d_r and fix only that
             // ratio, not the amplitude (on the grid they pin D = 0); instead: smoothness along each
@@ -930,7 +943,7 @@ void RotatingSolver::node_rows(const Vec& x, int i, int j, double* Rn, double* S
             return;
         } else {
             for (int a = 4; a < nf_; ++a) {
-                if (matter_ == Matter::Dirac && p_.dirac_origin_zero != 0) { set_zero(a); continue; }
+                if (matter_ == Matter::Dirac && dirac_origin_zero_) { set_zero(a); continue; }
                 if (matter_ == Matter::Dirac) {  // origin on a pole: the pole conditions
                     const int sgn = (j == 0) ? axis_sign_[a] : eq_sign_[a];
                     if (sgn > 0) { rv = (j == 0) ? row_d1t0(i, a, sc) : row_d1tN(i, a, sc); set(idx(i, j, a), rv, sc); }

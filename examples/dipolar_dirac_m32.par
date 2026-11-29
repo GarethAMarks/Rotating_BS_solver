@@ -1,0 +1,26 @@
+# Spinning dipolar Dirac stars, one spinor, m = 3/2 (m_azimuthal = 3), kappa = 8 pi: the s = +1
+# sector seeded with the m = 3/2 pattern times cos(theta): two rings, above and below the equator,
+# J = -3Q/2. From omega = 0.95 down: M_max = 1.995 at omega = 0.767, omega_min = 0.752, then a
+# backbending branch that returns to omega -> 1. No light rings or ergoregion. About 1.5 h on 1 thread.
+# m_azimuthal = 3 with dirac_parity = -1 and dirac_seed_cos = 0 gives the m = 3/2 ground state (a torus).
+# Run from the repository root:  ./rotating_bs_solver examples/dipolar_dirac_m32.par
+sequence_mode = rotating
+continuation_mode = arclength
+matter = dirac
+m_azimuthal = 3
+dirac_parity = 1
+dirac_seed_cos = 1
+omega_target = 0.95
+rot_seed_amp = 0.02
+rot_seed_width = 8
+Nr = 240
+Ntheta = 31
+radial_grid = adaptive
+radial_scale = 6
+linear_preconditioner = lu
+max_newton_iters = 40
+delta_omega = 0.005
+arclength_max_steps = 400
+light_rings = 1
+ergoregion = 1
+first_law_tol = 0.01
