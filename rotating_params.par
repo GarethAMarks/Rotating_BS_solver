@@ -22,6 +22,9 @@ matter = scalar                 # rotating solver: scalar (uses potential) | pro
 # seed_file = path              # optional radial seed: r f l g W + all matter columns, or r f l g W psi (Proca m >= 1 / Dirac pattern)
 scalar_parity = 1               # scalar equatorial parity: 1 even (fundamental, spinning) | -1 odd (dipolar: phi = 0 on the equator, no Q-ball stage)
 dirac_parity = -1               # Dirac equatorial reflection D1(pi-theta) = s D4, D2(pi-theta) = s D3: -1 ground state, +1 p-like
+dirac_seed_cos = 0              # Dirac: 1 multiplies the seed by cos(theta) (dipolar star; use with dirac_parity = 1)
+proca_parity = 1                # Proca equatorial parity: 1 (V, H1, H3 even) | -1 (odd; m = 0: prolate ground state, 2311.14800)
+proca_seed_dipole = 0           # Proca, parity 1, m = 0: 1 seeds the two-lobe star psi cos(theta) e_z
 dirac_origin_zero = 0           # Dirac origin: 0 smooth along rays (regular spinor) | 1 P=Q=X=Y=0 (Herdeiro et al. 2019)
 dirac_dissipation = 0.0         # Dirac: fourth-difference dissipation (experiments only)
 mu = 1.0

@@ -24,7 +24,14 @@ Checks (all exact, sympy):
         phi = A q^m u exp((m+1)/2 - (q^2 + u^2)/2) / m^(m/2),  q = rho/R, u = z/R,
      is odd, has the l = m + 1 behaviour at the origin and peaks at exactly A.
 
-Usage: python3 tools/derive_dipolar.py        (about 1 minute: it rebuilds E_mn and KG)
+Proca (--proca, a few minutes): with A = e^{i(w t + m varphi)}(i V dt + H1/r dr + H2 dtheta
++ i H3 sin dvarphi) (tools/derive_matter.py), the reflection maps A_t, A_r, A_varphi into themselves
+and flips A_theta. So V, H1, H3 have one parity s and H2 the other: s = +1 is the fundamental sector
+(spherical stars), s = -1 the odd one (proca_parity = -1; its lowest state is the prolate,
+axis-polarised star of Herdeiro et al. 2023, arXiv:2311.14800). The check: the 8 generated rows
+map to +-themselves for s = -1 (and +1), the densities are even, and a wrong assignment fails.
+
+Usage: python3 tools/derive_dipolar.py [--proca]   (about 1 minute without --proca)
 """
 import os
 import sys
@@ -174,7 +181,43 @@ def check_seed():
         report(f"m={mv}: odd, ~ r^(m+1) sin^m cos at r=0, peak value A", ok)
 
 
+def check_proca():
+    import derive_matter as dm
+    print("[5] Proca: equatorial reflection with V, H1, H3 -> s (.), H2 -> -s (.)")
+    Gm, Gt = dm.einstein()
+    S0 = dm.Symbols(dr.names)
+    coef, Gs = dm.metric_coefficients(Gt, S0)
+    S, res, dens = dm.proca(coef, Gs, Gm, False)
+    rows = ['f', 'l', 'g', 'W', 'V', 'H1', 'H2', 'H3']
+
+    def rmap(par):
+        sub = {}
+        for n in rows:
+            p_ = par.get(n, 1)
+            for d, flip in (('', 1), ('_r', 1), ('_rr', 1), ('_t', -1), ('_rt', -1), ('_tt', 1)):
+                sub[S.sym[n + d]] = p_ * flip * S.sym[n + d]
+        return sub
+
+    for sgn in (-1, 1):
+        par = {'V': sgn, 'H1': sgn, 'H2': -sgn, 'H3': sgn}
+        sub = rmap(par)
+        for n in rows:
+            want = par.get(n, 1)
+            ok = dm.exact_zero(sp.expand(reflect(res[n], sub) - want * res[n]), S.sym)
+            report(f"s={sgn:+d}: {n}-row -> {'+' if want > 0 else '-'}itself", ok)
+        for k in ('komar', 'charge', 'angmom'):
+            report(f"s={sgn:+d}: {k} density even", dm.exact_zero(sp.expand(reflect(dens[k], sub) - dens[k]), S.sym))
+    # control: all four matter fields odd is not a symmetry
+    sub = rmap({'V': -1, 'H1': -1, 'H2': -1, 'H3': -1})
+    bad = dm.exact_zero(sp.expand(reflect(res['H2'], sub) + res['H2']), S.sym)
+    report("control: H2 odd together with V, H1, H3 is not a symmetry", not bad)
+
+
 if __name__ == '__main__':
+    if '--proca' in sys.argv:
+        check_proca()
+        print("[dipolar] ALL OK" if all(OK) else "[dipolar] FAILURES")
+        sys.exit(0 if all(OK) else 1)
     print("[derive] building E_mn and KG (tools/derive_rotating.py) ...", flush=True)
     E, KG = dr.derive()
     check_reflection(E, KG)

@@ -755,6 +755,62 @@ difficulties for negative-parity Q-balls; their ergoregion charges ($Q\approx540
 $\approx447$ merger at $\kappa=0.1$) remain unchecked. So odd parity keeps skipping the Q-ball stage
 for every $m$.
 
+## Dipolar Proca and Dirac stars (2026-11-29)
+
+**Code.** `proca_parity` (default 1): $-1$ sets `eq_sign_` $=-1$ for $V,H_1,H_3$ and $+1$ for $H_2$,
+and drops the $m=0$ Neumann condition on $V$ at the origin. `tools/derive_dipolar.py --proca`
+(~40 s) uses `derive_matter.py`'s Einstein–Proca system and checks, for $s=\pm1$, that each row
+maps to $\pm$ itself under $\theta\to\pi-\theta$ and that the Komar, charge and angular-momentum
+densities are even; the control (all four fields odd) fails, as it should. Seeds:
+- odd, $m=0$: $\psi(r)\hat e_z$, i.e. $H_1=r\psi\cos\theta$, $H_2=-r\psi\sin\theta$, $V=-\psi'\cos\theta/\omega$
+  (flat Lorenz condition);
+- odd, $m\ge1$: the even $m$ pattern times $z/R$ (not run yet);
+- `proca_seed_dipole = 1` (even, $m=0$): $\psi\cos\theta\,\hat e_z$ with $\psi=A(r/R)e^{(1-r^2/R^2)/2}$:
+  $H_1=r\psi\cos^2\theta$, $H_2=-r\psi\sin\theta\cos\theta$,
+  $V=-(\psi'\cos^2\theta+(\psi/r)\sin^2\theta)/\omega$.
+
+`dirac_seed_cos = 1` multiplies the Dirac seed (analytic or `seed_file`) by $\cos\theta$. The
+reflection $D_1(\pi-\theta)=sD_4$, $D_2(\pi-\theta)=sD_3$ with the ground pattern ($s=-1$) times an
+odd factor lands in $s=+1$; that sector was already verified by `derive_dirac.py`.
+
+**Which sector holds the two lobes.** In the Newtonian limit each field is a Schrödinger–Newton
+orbital times a constant spin or polarisation, and the reflection acts on both. For Proca, the
+axis-polarised s-wave $\psi(r)\hat e_z$ is odd (the vector flips) and the dipole $\psi\cos\theta\,\hat e_z$
+is even. So `proca_parity = -1` at $m=0$ gives Herdeiro et al.'s (2023) prolate ground state, not a
+dipole; checked from the profile (centrally peaked, $V^2+(H_1^2+H_2^2)/r^2$ nearly isotropic). The
+Dirac dipole is the s-wave spinor times $\cos\theta$ and lands in $s=+1$, next to the p-like shell.
+
+**Runs** (`runs/prd_*`, `prdip_*`, `dird_*`; data and plot script in the project files
+`boson_star_dipolar/`):
+- Proca odd, $m=0$: amplitude 0.02, $R=6$, $\omega=0.95$, 300×41, adaptive, `radial_scale = 6`,
+  converges directly (8 Newton iterations). $M_{\max}=0.7919$ at $\omega=0.793$ (parabola through the
+  grid points), $\omega_{\min}=0.6974$; Lorenz residual ≲ $1.5\times10^{-4}$, Komar = asymptotic mass to
+  $10^{-5}$. The paper prints $\omega(M_{\max})=0.792$ and $\omega_{\min}=0.698$; its Table I masses
+  agree within rounding. The family turns again at $\omega\approx0.850$ ($M=0.401$); after that the
+  Komar/asymptotic mismatch grows to $3\times10^{-3}$ and the first-law guard stops it at $\omega=0.82$.
+  The plot stops at the second turn.
+- Proca dipole: amplitude 0.05, $R=6$ (0.02 at $R=6$ and 0.05 at $R=9$ fail; 0.02 at $R=9$ works).
+  $M=0.79217$ at $\omega=0.95$ (200×31: 0.79201). $M_{\max}\approx1.153$ at $\omega\approx0.83$,
+  $\omega_{\min}=0.824$. Profiles saved by rerunning with 15, 18, 24 steps: at $\omega=0.829$ (before
+  the turn) and 0.844 (just after) the density still peaks on the axis ($r\approx2.3$); at 0.893 it
+  peaks on the equator ($r\approx3.3$). The branch then climbs to $\omega\to1$ ($M\to0$, step-size
+  underflow at $1-\omega=10^{-5}$) just above the first branch, a torus-like state.
+- Dirac dipole: analytic seed, amplitude 0.04, $R=6$, $\omega=0.95$ (0.015 falls to vacuum; 0.08 and
+  $R=9$ fail; the 1D-mini `seed_file` times $\cos\theta$ at $\omega=0.9$ fails). Density peaks on the
+  axis at $r\approx12$ at $\omega=0.965$, the equator is nearly empty. 160×21 / 240×31: $M_{\max}=1.1523/1.1539$
+  at 0.804/0.805, $\omega_{\min}=0.7250/0.7265$, first-law guard after a turn at $\omega\approx0.918$
+  (240×31). $J=-Q/2$ to $10^{-4}$. The asymptotic-fit mass deviates from Komar by up to 5% between
+  $\omega=0.73$ and 0.83 (240×31); the Komar mass satisfies $dM=\omega\,dQ$ there and the fit does not,
+  so the fit is the problem (probably the adaptive outer grid). Not investigated further.
+- Weak field: $M/M_{\rm scalar\ dipole}$ at equal $\omega$ = 1.036, 1.022, 1.014 (Proca, $\omega=0.95$,
+  0.969, 0.983) and 1.025, 1.015, 1.008 (Dirac, 0.95, 0.97, 0.984), linear in $1-\omega$ toward 1.
+- Literature: no single-spinor dipolar Dirac star found. Sun et al. (2024, $\kappa$-Dirac stars)
+  use $2|\kappa|$ spinors; Huang et al. (2023, arXiv:2309.16497) study radially excited higher-$m$
+  single-spinor stars.
+
+Not done: odd Proca with $m\ge1$, the torus branch's own shape in detail, and light rings or
+ergoregions of these static stars (none expected).
+
 ## Next implementation milestones
 
 1. Rotating:

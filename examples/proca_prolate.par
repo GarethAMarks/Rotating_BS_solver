@@ -1,0 +1,21 @@
+# Prolate (axis-polarised) Proca stars, m = 0, kappa = 8 pi: the odd sector (proca_parity = -1), seeded
+# with psi(r) e_z. This is the non-spherical ground state of Herdeiro et al. 2023 (arXiv:2311.14800),
+# not a two-lobe star: M_max = 0.7919 at omega = 0.793, omega_min = 0.6974. About 75 min on 2 threads.
+# Run from the repository root:  ./rotating_bs_solver examples/proca_prolate.par
+sequence_mode = rotating
+continuation_mode = arclength
+matter = proca
+proca_parity = -1
+m_azimuthal = 0
+omega_target = 0.95
+Nr = 300
+Ntheta = 41
+radial_grid = adaptive
+radial_scale = 6
+rot_seed_amp = 0.02
+rot_seed_width = 6
+max_newton_iters = 40
+delta_omega = 0.005
+arclength_max_steps = 400
+wall_resolution_tol = 0.5
+first_law_tol = 0.03

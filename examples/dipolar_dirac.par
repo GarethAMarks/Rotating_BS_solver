@@ -1,0 +1,24 @@
+# Dipolar (two-lobe) Dirac stars, one spinor, m = 1/2, kappa = 8 pi: the s = +1 reflection sector
+# seeded with the s-wave pattern times cos(theta) (dirac_seed_cos = 1), solved at omega = 0.95 and
+# continued down: M_max = 1.154 at omega = 0.805, omega_min = 0.726. About 15 min on 1 thread.
+# Run from the repository root:  ./rotating_bs_solver examples/dipolar_dirac.par
+sequence_mode = rotating
+continuation_mode = arclength
+matter = dirac
+m_azimuthal = 1
+dirac_parity = 1
+dirac_seed_cos = 1
+omega_target = 0.95
+rot_seed_amp = 0.04
+rot_seed_width = 6
+Nr = 240
+Ntheta = 31
+radial_grid = adaptive
+radial_scale = 6
+linear_preconditioner = lu
+max_newton_iters = 40
+delta_omega = 0.005
+arclength_max_steps = 400
+light_rings = 1
+ergoregion = 1
+first_law_tol = 0.01

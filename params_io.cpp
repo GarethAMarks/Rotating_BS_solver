@@ -25,7 +25,10 @@ BSParams read_params(const std::string& file_path) {
         fill_parameter(line, std::string("dirac_dissipation = "), p.dirac_dissipation, true);
         fill_parameter(line, std::string("dirac_origin_zero = "), p.dirac_origin_zero, true);
         fill_parameter(line, std::string("dirac_parity = "), p.dirac_parity, true);
+        fill_parameter(line, std::string("dirac_seed_cos = "), p.dirac_seed_cos, true);
         fill_parameter(line, std::string("scalar_parity = "), p.scalar_parity, true);
+        fill_parameter(line, std::string("proca_parity = "), p.proca_parity, true);
+        fill_parameter(line, std::string("proca_seed_dipole = "), p.proca_seed_dipole, true);
         fill_parameter(line, std::string("matter = "), p.matter, true);
         fill_parameter(line, std::string("potential = "), p.potential, true);
         fill_parameter(line, std::string("mu = "), p.mu, true);
