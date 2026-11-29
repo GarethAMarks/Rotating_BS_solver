@@ -342,7 +342,11 @@ void RotatingSolver::setup_matter() {
     const int sm = (m_ % 2 == 0) ? 1 : -1;  // (-1)^m
     if (matter_ == Matter::Scalar) {
         axis_sign_[F_p] = sm;
-        origin_neumann_[F_p] = (m_ == 0);
+        // Odd parity (dipolar stars): phi ~ r^(m+1) P_(m+1)^m(cos theta) near r = 0
+        // (tools/derive_dipolar.py), so phi = 0 at the origin for every m and on the equator.
+        const bool odd = (p_.scalar_parity < 0);
+        if (odd) eq_sign_[F_p] = -1;
+        origin_neumann_[F_p] = (m_ == 0) && !odd;
     } else if (matter_ == Matter::Proca) {
         // A regular vector field with azimuthal number m: V and H1 (A_t, r A_r) behave like
         // (-1)^m under theta -> -theta, H2 and H3 (A_theta, A_varphi / sin) like (-1)^(m+1);
@@ -350,8 +354,12 @@ void RotatingSolver::setup_matter() {
         // at the centre.
         axis_sign_[F_V] = axis_sign_[F_H1] = sm;
         axis_sign_[F_H2] = axis_sign_[F_H3] = -sm;
-        eq_sign_[F_H2] = -1;
-        origin_neumann_[F_V] = (m_ == 0);
+        // proca_parity = -1 (dipolar): A -> -A composed with the reflection, so V, H1, H3 are odd
+        // and H2 even (tools/derive_dipolar.py); V = 0 at the origin then also for m = 0.
+        const bool odd = (p_.proca_parity < 0);
+        eq_sign_[F_V] = eq_sign_[F_H1] = eq_sign_[F_H3] = odd ? -1 : 1;
+        eq_sign_[F_H2] = odd ? 1 : -1;
+        origin_neumann_[F_V] = (m_ == 0) && !odd;
     }
     if (matter_ == Matter::Dirac) {
         // m = 1/2: the 1/sin terms of the equations force D2 = D4 = 0 on theta = 0 (D1, D3 even
@@ -396,7 +404,14 @@ void RotatingSolver::seed_analytic() {
                 // Flat metric and a torus-shaped scalar field peaked at rho = R, z = 0 (a ball for m = 0).
                 const double rho = r * sn, z = r * cs;
                 double phi;
-                if (m_ == 0) {
+                if (p_.scalar_parity < 0) {
+                    // Odd (dipolar) seed: (rho/R)^m (z/R) exp(-r^2 / (2 R^2)), the flat l = m + 1 pattern
+                    // r^(m+1) sin^m cos times a Gaussian; amplitude A at its maximum
+                    // (rho^2 = m R^2, z^2 = R^2).
+                    const double q = rho / R, u = z / R;
+                    phi = A * std::pow(q, m_) * u * std::exp(0.5 * (m_ + 1) - 0.5 * (q * q + u * u)) /
+                          std::pow(std::sqrt(static_cast<double>(std::max(m_, 1))), m_);
+                } else if (m_ == 0) {
                     phi = A * std::exp(-0.5 * r * r / (R * R));
                 } else {
                     const double q = rho / R;
@@ -406,9 +421,11 @@ void RotatingSolver::seed_analytic() {
             } else if (matter_ == Matter::Dirac) {
                 // Separable flat-space pattern (m = 1/2): D1 = g cos(theta/2), D2 = g sin(theta/2),
                 // D3 = h cos, D4 = h sin, with h = -w g / (mu + k), k = sqrt(mu^2 - w^2) (decaying mode).
-                const double gr = A * std::exp(-0.5 * r * r / (R * R));
+                double gr = A * std::exp(-0.5 * r * r / (R * R));
                 const double w0 = p_.omega_target, k = std::sqrt(std::max(0.0, p_.mu * p_.mu - w0 * w0));
-                const double hr = -w0 / (p_.mu + k) * gr;
+                const double cfac = p_.dirac_seed_cos ? cs : 1.0;
+                const double hr = -w0 / (p_.mu + k) * gr * cfac;
+                gr *= cfac;
                 x_[idx(i, j, F_D1)] = gr * std::cos(0.5 * th);
                 x_[idx(i, j, F_D2)] = gr * std::sin(0.5 * th);
                 x_[idx(i, j, F_D3)] = hr * std::cos(0.5 * th);
@@ -418,7 +435,29 @@ void RotatingSolver::seed_analytic() {
                 // field psi(r) (e_x + i e_y) (times sin^(m-1)): H1 = r psi sin, H2 = r psi cos,
                 // H3 = r psi, and V = -psi' sin / omega from the flat-space Lorenz condition.
                 const double psi = A * std::exp(-0.5 * r * r / (R * R)), dpsi = -r / (R * R) * psi;
-                if (m_ == 0) {
+                if (p_.proca_parity < 0 && m_ == 0) {
+                    // odd (proca_parity = -1), m = 0: the field psi(r) e_z, linearly polarised along
+                    // the axis (A_r = psi cos, A_theta = -r psi sin), V = -psi' cos / omega (Lorenz)
+                    x_[idx(i, j, F_H1)] = r * psi * cs;
+                    x_[idx(i, j, F_H2)] = -r * psi * sn;
+                    x_[idx(i, j, F_V)] = -dpsi * cs / std::max(1e-3, p_.omega_target);
+                } else if (p_.proca_parity < 0) {
+                    // odd, m >= 1: the even pattern times z / R (approximate; Newton fixes the rest)
+                    const double sm1 = std::pow(sn, m_ - 1), u = r * cs / R;
+                    x_[idx(i, j, F_H1)] = r * psi * sn * sm1 * u;
+                    x_[idx(i, j, F_H2)] = r * psi * cs * sm1 * u;
+                    x_[idx(i, j, F_H3)] = r * psi * sm1 * u;
+                    x_[idx(i, j, F_V)] = -dpsi * sn * sm1 * u / std::max(1e-3, p_.omega_target);
+                } else if (m_ == 0 && p_.proca_seed_dipole) {
+                    // even, m = 0, two lobes: psi(r) cos(theta) e_z with psi = A (r/R) e^{(1 - r^2/R^2)/2}
+                    // (A_r = psi cos^2, A_theta = -r psi sin cos), V = -div A / omega (flat Lorenz)
+                    const double q = r / R, ps = A * q * std::exp(0.5 * (1.0 - q * q));
+                    const double dps = (1.0 - q * q) / R * A * std::exp(0.5 * (1.0 - q * q));
+                    const double ps_r = A / R * std::exp(0.5 * (1.0 - q * q));  // psi / r, regular at r = 0
+                    x_[idx(i, j, F_H1)] = r * ps * cs * cs;
+                    x_[idx(i, j, F_H2)] = -r * ps * sn * cs;
+                    x_[idx(i, j, F_V)] = -(dps * cs * cs + ps_r * sn * sn) / std::max(1e-3, p_.omega_target);
+                } else if (m_ == 0) {
                     // spherical A_t; H1 = -(omega / r) int_0^r V r'^2 dr' (flat Lorenz condition)
                     const double q = r / (std::sqrt(2.0) * R);
                     const double integral = A * R * R * (R * std::sqrt(0.5 * kPi) * std::erf(q) - r * std::exp(-q * q));
@@ -477,9 +516,11 @@ void RotatingSolver::seed_analytic() {
                 const double dpsi = inf ? 0.0 : (interp(r + dr, 5, 0.0) - interp(std::max(0.0, r - dr), 5, 0.0)) /
                                                     (r + dr - std::max(0.0, r - dr));
                 if (matter_ == Matter::Dirac) {
+                    const double psi0 = psi;
                     const double w0 = p_.omega_target, k = std::sqrt(std::max(0.0, p_.mu * p_.mu - w0 * w0));
                     for (int j = 0; j < Nt_; ++j) {
                         const double th = theta_[static_cast<size_t>(j)];
+                        const double psi = p_.dirac_seed_cos ? psi0 * std::cos(th) : psi0;
                         x_[idx(i, j, F_D1)] = psi * std::cos(0.5 * th);
                         x_[idx(i, j, F_D2)] = psi * std::sin(0.5 * th);
                         x_[idx(i, j, F_D3)] = -w0 / (p_.mu + k) * psi * std::cos(0.5 * th);
@@ -1892,8 +1933,14 @@ bool RotatingSolver::run_impl() {
     //    phi = 0 solves it, so solve directly at kappa_target instead (as in the 1D solver).
     constraint_ = Constraint::Omega;
     omega_target_ = p_.omega_target;
-    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_);  // free Proca: none
+    // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
+    // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
+    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0;  // free Proca: none
     kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
+    // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
+    const double sigma_final = p_.sigma;
+    const bool sigma_ramp = p_.potential == "solitonic" && p_.sigma_start > 0.0 && p_.sigma_start != sigma_final;
+    if (sigma_ramp) p_.sigma = p_.sigma_start;
     if (!newton_solve(x_)) {
         std::cout << "[warn] Initial solve at kappa = " << kappa_ << " failed.\n";
         write_profile("bs2d.dat", x_);
@@ -1930,6 +1977,35 @@ bool RotatingSolver::run_impl() {
         }
         adapt_fixed();
         report("kappa ramp");
+    }
+    // 2b. Ramp the solitonic coupling at fixed omega and kappa, linearly in 1/sigma^2 (the
+    //     strength of the attractive phi^4 term): from a nearly-mini star (large sigma_start)
+    //     to sigma. Used for dipolar Q-stars, which have no flat-space (Q-ball) start.
+    if (sigma_ramp) {
+        const double u1 = 1.0 / (sigma_final * sigma_final);
+        double u = 1.0 / (p_.sigma * p_.sigma), du = (u1 - u) / 20.0;
+        while (std::abs(u1 - u) > 1e-12 * std::abs(u1)) {
+            const Vec x_save = x_;
+            const double u_try = (std::abs(du) >= std::abs(u1 - u)) ? u1 : u + du;
+            p_.sigma = 1.0 / std::sqrt(u_try);
+            if (newton_solve(x_)) {
+                u = u_try;
+                adapt_fixed();
+                std::cout << "[info] sigma ramp: sigma = " << p_.sigma << "\n";
+                report("sigma ramp");
+                du *= 1.5;
+            } else {
+                x_ = x_save;
+                du *= 0.5;
+                if (std::abs(du) < 1e-6 * std::abs(u1)) {
+                    std::cout << "[warn] sigma ramp failed at sigma = " << 1.0 / std::sqrt(u) << ".\n";
+                    p_.sigma = 1.0 / std::sqrt(u);
+                    write_profile("bs2d.dat", x_);
+                    return false;
+                }
+            }
+        }
+        p_.sigma = sigma_final;
     }
     append_family(fam, x_, true);
     write_profile("bs2d.dat", x_);

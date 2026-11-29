@@ -1,0 +1,24 @@
+# Static dipolar Q-stars: solitonic potential, sigma = 0.05 (Ildefonso et al. 2023, Table I),
+# m = 0, odd parity, kappa = 8 pi. Dipolar stars have no flat-space (Q-ball) limit, so the first
+# model is a nearly-mini star: solved at sigma_start = 1 from the odd seed at omega = 0.95, then
+# sigma is ramped to 0.05 at fixed omega (linearly in 1/sigma^2), then arclength continuation.
+# Run from the repository root:  ./rotating_bs_solver examples/dipolar_qstar.par
+sequence_mode = rotating
+continuation_mode = arclength
+potential = solitonic
+sigma = 0.05
+sigma_start = 1.0
+m_azimuthal = 0
+scalar_parity = -1
+omega_target = 0.95
+Nr = 400
+Ntheta = 41
+radial_grid = adaptive
+radial_cluster_fraction = 0.3
+rot_seed_amp = 0.02
+rot_seed_width = 6
+max_newton_iters = 30
+delta_omega = 0.005
+arclength_max_steps = 800
+arclength_ds_max = 0.3          # tighter step limits: with the defaults a coarser run retraced itself on the middle branch
+arclength_min_cos = 0.9

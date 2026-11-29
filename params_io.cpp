@@ -25,11 +25,16 @@ BSParams read_params(const std::string& file_path) {
         fill_parameter(line, std::string("dirac_dissipation = "), p.dirac_dissipation, true);
         fill_parameter(line, std::string("dirac_origin_zero = "), p.dirac_origin_zero, true);
         fill_parameter(line, std::string("dirac_parity = "), p.dirac_parity, true);
+        fill_parameter(line, std::string("dirac_seed_cos = "), p.dirac_seed_cos, true);
+        fill_parameter(line, std::string("scalar_parity = "), p.scalar_parity, true);
+        fill_parameter(line, std::string("proca_parity = "), p.proca_parity, true);
+        fill_parameter(line, std::string("proca_seed_dipole = "), p.proca_seed_dipole, true);
         fill_parameter(line, std::string("matter = "), p.matter, true);
         fill_parameter(line, std::string("potential = "), p.potential, true);
         fill_parameter(line, std::string("mu = "), p.mu, true);
         fill_parameter(line, std::string("kappa = "), p.kappa, true);
         fill_parameter(line, std::string("sigma = "), p.sigma, true);
+        fill_parameter(line, std::string("sigma_start = "), p.sigma_start, true);
         fill_parameter(line, std::string("kkls_kappa = "), p.kkls_kappa, true);
         fill_parameter(line, std::string("f_axion = "), p.f_axion, true);
         fill_parameter(line, std::string("lambda_rep = "), p.lambda_rep, true);

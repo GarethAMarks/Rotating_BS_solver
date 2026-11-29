@@ -1,0 +1,22 @@
+# Spinning dipolar mini boson stars, m = 1, kappa = 8 pi: phi ~ rho z e^{i varphi} near the centre
+# (two rings of opposite phase above and below the equator). Solved directly at kappa_target from
+# the odd analytic seed at omega = 0.95, then arclength continuation through M_max = 1.801
+# (omega = 0.80), omega_min = 0.6836 and the backbending branch. About 10 min on 2 threads.
+# Add light_rings = 1 and ergoregion = 1 for the onsets (ergoregion from omega = 0.720).
+# Run from the repository root:  ./rotating_bs_solver examples/dipolar_mini_m1.par
+sequence_mode = rotating
+continuation_mode = arclength
+potential = mini
+m_azimuthal = 1
+scalar_parity = -1
+omega_target = 0.95
+Nr = 300
+Ntheta = 41
+radial_grid = adaptive
+radial_cluster_fraction = 0.4
+rot_seed_amp = 0.02
+rot_seed_width = 7
+max_newton_iters = 30
+delta_omega = 0.005
+arclength_max_steps = 400
+first_law_tol = 0.01

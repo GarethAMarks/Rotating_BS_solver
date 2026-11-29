@@ -663,6 +663,154 @@ Tried and rejected:
   interior ILUT: 85 → 70 GMRES iterations, not pursued;
 - an exact LU with grid nested dissection, already rejected in the memory study above.
 
+## Dipolar (odd-parity) scalar stars (2026-11-28)
+
+Parameter `scalar_parity = -1` (default `1`). Changes in `RotatingSolver::setup_matter`:
+`eq_sign_[F_p] = -1` (odd ghost points beyond the equator, $\phi=0$ row on the equator, mirrored
+sign in the Cartesian output) and no Neumann row for $\phi$ at $r=0$ (the odd field vanishes
+there for every $m$). The axis rows are unchanged. The field equations, densities and quadratures
+are unchanged.
+
+`tools/derive_dipolar.py` (reuses `derive_rotating.py`, about one minute) checks exactly:
+
+- under $\theta\to\pi-\theta$, $\phi\to-\phi$ (metric even, $U$ even and $U'$ odd in $\phi$):
+  $E_{tt},E_{t\varphi},E_{\varphi\varphi},E_{rr},E_{\theta\theta}$ are invariant,
+  $E_{r\theta}\to-E_{r\theta}$, $KG\to-KG$; the five solver rows map into themselves
+  ($f,l,g,W$ even, $\phi$ odd); the Komar, charge and angular-momentum densities are even;
+- Frobenius at $r=0$ with a regular metric: order $r^k$ of $\phi=\sum a_k(\theta)r^k$ gives the
+  associated Legendre equation with $\ell=k$; $a_0$ is constant (or $\log\tan\theta/2$, singular)
+  and even, so odd parity forces $a_0=0$; the lowest odd term is
+  $r^{m+1}P_{m+1}^m(\cos\theta)\propto\rho^m z$ (harmonic) for $m=0..5$;
+- far field: $k_1(kr)\cos\theta$, $k=\sqrt{\mu^2-\omega^2}$, solves the flat KG equation;
+- the odd analytic seed is odd, $\propto r^{m+1}\sin^m\theta\cos\theta$ at the origin, and peaks
+  at exactly `rot_seed_amp`.
+
+Starting a family. There is no flat-space dipolar Q-ball: a $\kappa=0$ solve from two opposite
+copies of a converged spherical Q-ball (`tools/make_dipolar_seed.py`, $\sigma=0.05$,
+$\omega=0.7$, lobes at $z=\pm2.5,\pm3.5$) creeps the lobes outward along the axis on every Newton
+step and never converges. So `scalar_parity = -1` skips the Q-ball stage and solves at
+`kappa_target`. For the solitonic potential a direct solve fails as well, even from a converged
+mini dipole at $\omega=0.945$ or 0.987 used as `init_file`. `sigma_start` fixes this: the first
+model is solved at $\sigma=$ `sigma_start` (1: nearly mini) and $u=1/\sigma^2$ is ramped linearly
+to `sigma` at fixed $\omega,\kappa$ (step $\Delta u=(u_1-u_0)/20$, $\times1.5$ after a success,
+halved after a failure). At $\omega=0.95$ this lands on the middle branch of the $\sigma=0.05$
+family ($M=0.1020$) in 12 steps; at $\omega=0.998$ on the Newtonian branch ($M=0.1540$).
+
+Runs (4-core box, adaptive grid, `radial_cluster_fraction` 0.4 mini / 0.3 solitonic):
+
+- mini, 300×31 and 400×61: $M_{\max}=1.03433/1.03438$ at $\omega=0.839$, $Q_{\max}=1.0715$,
+  $\omega_{\min}=0.73652/0.73642$ ($M=0.79$); the second branch is followed to $\omega\approx0.85$
+  ($\phi_{\max}=0.22$, $M=0.59$) before the first-law guard. The 2D $m=0$ even family on the same
+  settings (300×11) gives $M_{\max}=0.63295$ at 0.855 and $\omega_{\min}=0.7684$.
+- solitonic $\sigma=0.05$, 400×41 (`arclength_ds_max = 0.3`, `arclength_min_cos = 0.9`), from
+  $\omega=0.998$ through the local maximum $M=0.2286$ ($\omega=0.9923$), the local minimum
+  $M=0.0930$ (0.9083), the global maximum $M=6.4226$ ($\omega=0.1536$, $Q_{\max}=26.66$) and
+  $\omega_{\min}=0.15210$ ($M=6.323$) and back up the
+  relativistic branch past $\omega=0.20$. All 12 Table I solutions of Ildefonso et al. (2023) are
+  on it (README, Validation). A 300×31 run with the default step limits turned back on itself at
+  $\omega=0.944$ ($\phi$ retraced) instead of following the middle branch: use the tighter step
+  limits. A 500×51 run agrees with 400×41 to $\le2\times10^{-4}$ in $M$ at $\omega$ = 0.99, 0.95,
+  0.908, 0.7, 0.4, 0.25, 0.19, 0.17 (it stopped on the step limit at 0.1646; a two-profile restart
+  from there jumped to another branch). The paper puts the global maximum at $\omega=0.1522$,
+  $M=6.363$; we get $M=6.370$ at that $\omega$ but the maximum 0.9% higher at 0.1536, probably
+  between their sampled solutions. The paper's $M=0.223$ at $\omega=0.99$ is 1.4% above ours
+  (0.2198, grid-converged) and above its own $Q=0.221$, while in our data $M<Q$ there ($M>Q$ only
+  from $\omega\approx0.987$ down the middle branch).
+- Damour, Gervalle & Jain (2026) keep $G$ and set $\mu=\Phi_0=1$ in
+  $U=\mu^2|\Phi|^2(1-|\Phi|^2/\Phi_0^2)^2$; with $G=1$ that is $\sigma^2=2\Phi_0^2=2\hat G$,
+  $M=\hat G\hat M$, $Q=\hat G\hat Q$ (dipole charge $2\hat Q$). Families at $\sigma=0.1414$
+  (300×31) and $0.04472$ (400×41) reproduce all five dipoles of their Table I:
+  $(\omega,M)$ = (0.6237, 0.71444) vs (0.6232, 0.7147); (0.4988, 0.93771) vs (0.4990, 0.9378);
+  (0.8479, 0.08148) vs (0.8476, 0.08148); (0.7409, 0.11291) vs (0.7407, 0.1129);
+  (0.6843, 0.14130) vs (0.6840, 0.1413). At $\hat G=10^{-2}$ our charge peaks at
+  $Q=1.257<1.6$, consistent with their "no dipole for $\hat Q=80$".
+
+### Spinning dipolar stars (2026-11-29)
+
+Mini, $m=1,2$, `scalar_parity = -1`, analytic seed $\rho^m z\,e^{-r^2/2R^2}$ at $\omega=0.95$, amplitude
+0.02, $R=7$; adaptive grid, cluster fraction 0.4, `first_law_tol = 0.01`. Both converge directly at
+$\kappa=8\pi$ (8-9 Newton iterations). 300×41 (~10 min, 2 threads) and 250×31 with light rings and
+ergoregion (~5 min):
+
+- $m=1$: $M_{\max}=1.8006/1.8017$ at $\omega=0.800/0.794$, $J/M^2=0.581$; $\omega_{\min}=0.6836/0.6834$;
+  $M>Q$ from $\omega\approx0.69$; backbending to $\omega_{\max}\approx0.95$ ($M\approx0.72$-$0.76$,
+  sampling), then a second turn at $\omega=0.845$ and a spiral; first-law guard at $\omega\approx0.89$.
+  Two light rings from $\omega\approx0.69$. Ergoregion: max $g_{tt}$ crosses 0 at $\omega=0.720$
+  ($M=1.107$, $Q=0.897$) with no equatorial ergosurface (two rings off the equator, as Kleihaus et
+  al. 2008 describe for $1^-$ stars); the next model, $\omega=0.747$ ($Q=0.775$), already has an
+  equatorial ergosurface ($R_{\rm circ}/M=0.98$-$1.66$).
+- $m=2$: $M_{\max}=2.6192/2.6209$ at $\omega\approx0.75/0.74$, $J/M^2=0.809$;
+  $\omega_{\min}=0.6259/0.6262$; light rings from $\omega\approx0.71$ (first branch), ergoregion from
+  $\omega=0.635$. The backbending branch rises monotonically to $\omega=0.99$ ($M=1.07$, $Q=0.56$,
+  $R_{99}=2.5$); the grids agree to 0.2% at $\omega=0.8$-0.98. The 300×41 run took one more step
+  to $\omega=1.019$ (written to `families2d.dat`) before the $\omega<\mu$ guard stopped it; that row
+  is not a bound state.
+- Control: even $m=1$ on the same settings, $M_{\max}=1.3154$ at 0.771 (literature 1.315).
+
+Attempts that did not converge: odd ($1^-$) Q-balls with the `kleihaus` potential at $\kappa=0$
+from torus-type odd seeds ($\omega=0.8$-0.95, amplitude 0.5-1, width 3-5) and from two opposite
+copies of a converged $1^+$ Q-ball ($\omega=0.9$, $Q=156$; `make_dipolar_seed.py` now takes spinning
+profiles), and a direct $\kappa=0.1$ start. Kleihaus et al. (2008) also report numerical
+difficulties for negative-parity Q-balls; their ergoregion charges ($Q\approx540$ onset,
+$\approx447$ merger at $\kappa=0.1$) remain unchecked. So odd parity keeps skipping the Q-ball stage
+for every $m$.
+
+## Dipolar Proca and Dirac stars (2026-11-29)
+
+**Code.** `proca_parity` (default 1): $-1$ sets `eq_sign_` $=-1$ for $V,H_1,H_3$ and $+1$ for $H_2$,
+and drops the $m=0$ Neumann condition on $V$ at the origin. `tools/derive_dipolar.py --proca`
+(~40 s) uses `derive_matter.py`'s Einstein–Proca system and checks, for $s=\pm1$, that each row
+maps to $\pm$ itself under $\theta\to\pi-\theta$ and that the Komar, charge and angular-momentum
+densities are even; the control (all four fields odd) fails, as it should. Seeds:
+- odd, $m=0$: $\psi(r)\hat e_z$, i.e. $H_1=r\psi\cos\theta$, $H_2=-r\psi\sin\theta$, $V=-\psi'\cos\theta/\omega$
+  (flat Lorenz condition);
+- odd, $m\ge1$: the even $m$ pattern times $z/R$ (not run yet);
+- `proca_seed_dipole = 1` (even, $m=0$): $\psi\cos\theta\,\hat e_z$ with $\psi=A(r/R)e^{(1-r^2/R^2)/2}$:
+  $H_1=r\psi\cos^2\theta$, $H_2=-r\psi\sin\theta\cos\theta$,
+  $V=-(\psi'\cos^2\theta+(\psi/r)\sin^2\theta)/\omega$.
+
+`dirac_seed_cos = 1` multiplies the Dirac seed (analytic or `seed_file`) by $\cos\theta$. The
+reflection $D_1(\pi-\theta)=sD_4$, $D_2(\pi-\theta)=sD_3$ with the ground pattern ($s=-1$) times an
+odd factor lands in $s=+1$; that sector was already verified by `derive_dirac.py`.
+
+**Which sector holds the two lobes.** In the Newtonian limit each field is a Schrödinger–Newton
+orbital times a constant spin or polarisation, and the reflection acts on both. For Proca, the
+axis-polarised s-wave $\psi(r)\hat e_z$ is odd (the vector flips) and the dipole $\psi\cos\theta\,\hat e_z$
+is even. So `proca_parity = -1` at $m=0$ gives Herdeiro et al.'s (2023) prolate ground state, not a
+dipole; checked from the profile (centrally peaked, $V^2+(H_1^2+H_2^2)/r^2$ nearly isotropic). The
+Dirac dipole is the s-wave spinor times $\cos\theta$ and lands in $s=+1$, next to the p-like shell.
+
+**Runs** (`runs/prd_*`, `prdip_*`, `dird_*`; data and plot script in the project files
+`boson_star_dipolar/`):
+- Proca odd, $m=0$: amplitude 0.02, $R=6$, $\omega=0.95$, 300×41, adaptive, `radial_scale = 6`,
+  converges directly (8 Newton iterations). $M_{\max}=0.7919$ at $\omega=0.793$ (parabola through the
+  grid points), $\omega_{\min}=0.6974$; Lorenz residual ≲ $1.5\times10^{-4}$, Komar = asymptotic mass to
+  $10^{-5}$. The paper prints $\omega(M_{\max})=0.792$ and $\omega_{\min}=0.698$; its Table I masses
+  agree within rounding. The family turns again at $\omega\approx0.850$ ($M=0.401$); after that the
+  Komar/asymptotic mismatch grows to $3\times10^{-3}$ and the first-law guard stops it at $\omega=0.82$.
+  The plot stops at the second turn.
+- Proca dipole: amplitude 0.05, $R=6$ (0.02 at $R=6$ and 0.05 at $R=9$ fail; 0.02 at $R=9$ works).
+  $M=0.79217$ at $\omega=0.95$ (200×31: 0.79201). $M_{\max}\approx1.153$ at $\omega\approx0.83$,
+  $\omega_{\min}=0.824$. Profiles saved by rerunning with 15, 18, 24 steps: at $\omega=0.829$ (before
+  the turn) and 0.844 (just after) the density still peaks on the axis ($r\approx2.3$); at 0.893 it
+  peaks on the equator ($r\approx3.3$). The branch then climbs to $\omega\to1$ ($M\to0$, step-size
+  underflow at $1-\omega=10^{-5}$) just above the first branch, a torus-like state.
+- Dirac dipole: analytic seed, amplitude 0.04, $R=6$, $\omega=0.95$ (0.015 falls to vacuum; 0.08 and
+  $R=9$ fail; the 1D-mini `seed_file` times $\cos\theta$ at $\omega=0.9$ fails). Density peaks on the
+  axis at $r\approx12$ at $\omega=0.965$, the equator is nearly empty. 160×21 / 240×31: $M_{\max}=1.1523/1.1539$
+  at 0.804/0.805, $\omega_{\min}=0.7250/0.7265$, first-law guard after a turn at $\omega\approx0.918$
+  (240×31). $J=-Q/2$ to $10^{-4}$. The asymptotic-fit mass deviates from Komar by up to 5% between
+  $\omega=0.73$ and 0.83 (240×31); the Komar mass satisfies $dM=\omega\,dQ$ there and the fit does not,
+  so the fit is the problem (probably the adaptive outer grid). Not investigated further.
+- Weak field: $M/M_{\rm scalar\ dipole}$ at equal $\omega$ = 1.036, 1.022, 1.014 (Proca, $\omega=0.95$,
+  0.969, 0.983) and 1.025, 1.015, 1.008 (Dirac, 0.95, 0.97, 0.984), linear in $1-\omega$ toward 1.
+- Literature: no single-spinor dipolar Dirac star found. Sun et al. (2024, $\kappa$-Dirac stars)
+  use $2|\kappa|$ spinors; Huang et al. (2023, arXiv:2309.16497) study radially excited higher-$m$
+  single-spinor stars.
+
+Not done: odd Proca with $m\ge1$, the torus branch's own shape in detail, and light rings or
+ergoregions of these static stars (none expected).
+
 ## Next implementation milestones
 
 1. Rotating:
