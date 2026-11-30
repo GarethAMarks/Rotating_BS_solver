@@ -101,6 +101,8 @@ inside are relative to it:
 | `examples/dipolar_qstar.par` | static dipolar Q-stars, solitonic $\sigma=0.05$: nearly-mini start, $\sigma$ ramp, family toward $\omega_{\min}\approx0.152$ | ~1 h (4 cores; estimate from the 400×41 family run) |
 | `examples/proca_prolate.par` | static Proca stars, odd sector (`proca_parity = -1`): the prolate ground state of Herdeiro et al. (2023), $M_{\max}=0.7919$, $\omega_{\min}=0.6974$ | ~75 min (2 threads) |
 | `examples/dipolar_proca.par` | static dipolar (two-lobe) Proca stars: $M_{\max}=1.153$, $\omega_{\min}=0.824$, then a torus branch back to $\omega=1$ | ~85 min (2 threads) |
+| `examples/dipolar_proca_m1.par` | spinning dipolar Proca stars, $m=1$: $M_{\max}=1.356$, $\omega_{\min}=0.661$, light rings and ergoregion | ~1.5 h (2 threads) |
+| `examples/dipolar_dirac_m32.par` | spinning dipolar Dirac stars, $m=\frac32$: $M_{\max}=1.995$, $\omega_{\min}=0.752$, backbending to $\omega\to1$ | ~1.5 h (1 thread) |
 | `examples/dipolar_dirac.par` | dipolar (two-lobe) Dirac stars, one spinor, $m=\frac12$: $M_{\max}=1.154$, $\omega_{\min}=0.726$ | ~15 min (1 thread) |
 | `examples/proca_m1.par` | rotating Proca stars, $m=1$, from a radial seed: $M_{\max}=1.124$ | ~13 min |
 | `examples/dirac_ground.par` | rotating Dirac stars, $m=\frac12$, ground state, from a radial seed: $M_{\max}=0.754$, $\omega_{\min}=0.680$ | ~3 min |
@@ -329,6 +331,45 @@ sit in the odd sector, because the reflection also acts on the spin or polarisat
 - No published single-spinor dipolar Dirac stars were found to compare with; the multi-spinor
   $\kappa$-Dirac stars (Sun et al. 2024) are a different system.
 
+#### Spinning dipolar Proca and Dirac stars
+
+![Spinning dipolar Proca and Dirac stars](docs/figures/dipolar_spinning_proca_dirac.png)
+
+*Spinning two-lobe stars, $\kappa=8\pi$: scalar $m=1$ (300×41), Proca $m=1$ (300×41), Dirac
+$m=\frac32$ (240×31), with the $m=\frac32$ Dirac ground state for comparison.*
+
+- **Proca, $m=1$:** `proca_parity = -1` with the seed $\psi(r)(z/R)(\hat e_x+i\hat e_y)$, i.e. the
+  fundamental spinning star's polarisation times an odd orbital factor. Two lobes on the axis, $J=Q$.
+- **Dirac, $m=\frac32$** (`m_azimuthal = 3`; any odd `m_azimuthal` now works): with $m=k+\frac12$,
+  $D_1,D_3\sim\sin^k\theta$ and $D_2,D_4\sim\sin^{k+1}\theta$ on the axis, and the spinor goes like
+  $r^k$ at the origin, so all four vanish on the axis and at $r=0$ for $k\ge1$
+  (`tools/derive_dipolar.py --dirac` separates the solver's flat rows exactly for $k=0..3$). The
+  seed is the $m=\frac12$ pattern times $(r\sin\theta/R)^k$. `dirac_parity = -1` gives the ground state
+  (a torus, $J=-\frac32Q$); `dirac_parity = 1` with `dirac_seed_cos = 1` gives the dipole, two rings
+  above and below the equator.
+
+| family | $M_{\max}$ (at $\omega$) | $J/M^2$ at $M_{\max}$ | $\omega_{\min}$ | light rings | ergoregion |
+|---|---|---|---|---|---|
+| scalar dipole, $m=1$ (from above) | 1.8006 (0.80) | 0.581 | 0.6836 | from $\omega\approx0.69$ | from $\omega=0.720$ |
+| Proca dipole, $m=1$ | 1.356 (0.761) | 0.782 | 0.661 | from $\omega=0.693$ | from $\omega=0.663$ (just before $\omega_{\min}$) |
+| Dirac dipole, $m=\frac32$ | 1.995 (0.767) | 0.795 | 0.752 | none | none ($\max g_{tt}=-0.31$) |
+| Dirac ground state, $m=\frac32$ | 1.672 (0.620) | 0.978 | 0.513 | from $\omega=0.733$ | from $\omega=0.624$ |
+
+- **Weak field.** In the Newtonian limit the Proca $m=1$ dipole carries its $J$ in the spin, so its
+  orbital part is the static scalar dipole; the Dirac $m=\frac32$ stars carry spin $\frac12$ plus an
+  $m=1$ orbital, so they tend to the scalar $m=1$ stars. The mass ratios at equal $\omega$ fall
+  toward 1 as $\omega\to1$: Proca/static scalar dipole 1.058 → 1.021 ($\omega=0.95\to0.983$), Dirac
+  dipole/scalar $m=1$ dipole 1.019 → 1.009 (0.95 → 0.997), Dirac ground/scalar $m=1$ 1.029 → 1.006
+  (0.95 → 0.996).
+- **Dirac dipole branches.** After $\omega_{\min}=0.752$ the family backbends and climbs back
+  toward $\omega\to1$, just below the first branch. Along it the two rings merge: the density on the
+  equator grows from $10^{-2}$ of the peak (first branch) to about half of it at $\omega=0.80$–0.89.
+  The last few models above $\omega\approx0.9995$ break down ($J\ne-\frac32Q$).
+- **Proca $m=1$ dipole** turns at $\omega_{\min}=0.661$ and continues along a second branch to larger
+  $\omega$ (traced to 0.85).
+- No published numbers exist for any of these families. A literature search also found no
+  single-spinor $m=\frac32$ ground-state family with numbers to compare with.
+
 ### The 1D solver (`sequence_mode = spherical`)
 
 - **Unknowns.** The fields $\phi$, $f$ and $l$ on a uniform grid in $\bar r=r/(1+r)\in[0,1]$, plus two
@@ -445,7 +486,7 @@ is used, so check the summary the solver prints at start-up.
 | `f_axion` | `0.005` | both | Axion decay constant $f$. |
 | `lambda_rep` | `0.0` | both | Repulsive quartic coupling $\lambda$. |
 | `kleihaus_lambda`, `kleihaus_a`, `kleihaus_b` | `1.0`, `2.0`, `1.1` | both | Sextic potential $\lambda\phi^2(\phi^4-a\phi^2+b)$. |
-| `m_azimuthal` | `1` | 2D | Azimuthal number $m$. For Dirac stars the spinor's $m$ is `m_azimuthal`/2; only `1` ($m=\frac12$) is implemented, since the pole conditions are derived for it. |
+| `m_azimuthal` | `1` | 2D | Azimuthal number $m$. For Dirac stars the spinor's $m$ is `m_azimuthal`/2 and `m_azimuthal` must be odd ($m=\frac12,\frac32,\dots$; pole and origin conditions from `tools/derive_dipolar.py --dirac`). |
 | `kappa_target` | `25.1327…` ($8\pi$) | both | Gravitational coupling $\kappa=8\pi G$ of the family. `0` gives flat-space Q-ball families. |
 | `kappa` | `0.0` | 1D | Legacy: used as the target only when `kappa_target` $\le0$. |
 | `scalar_parity` | `1` | 2D | Scalar equatorial parity $\phi(r,\pi-\theta)=s\,\phi(r,\theta)$. `1`: even (fundamental, spinning stars). `-1`: odd, dipolar stars; $\phi=0$ on the equator and at $r=0$, no Q-ball stage. |

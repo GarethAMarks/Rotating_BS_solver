@@ -921,8 +921,47 @@ Dirac dipole is the s-wave spinor times $\cos\theta$ and lands in $s=+1$, next t
   use $2|\kappa|$ spinors; Huang et al. (2023, arXiv:2309.16497) study radially excited higher-$m$
   single-spinor stars.
 
-Not done: odd Proca with $m\ge1$, the torus branch's own shape in detail, and light rings or
-ergoregions of these static stars (none expected).
+Not done here: the torus branch's own shape in detail, and light rings of these static stars.
+
+### Spinning dipolar Proca ($m=1$) and Dirac ($m=\frac32$) stars (2026-11-29)
+
+Built on main after PR #3 (log-radial grid merged).
+
+**Dirac, general $m=k+\frac12$.** `tools/derive_dipolar.py --dirac` substitutes
+$D_{1..4}=\sin^k\theta\,(G_1\cos\frac\theta2, G_2\sin\frac\theta2, H_1\cos\frac\theta2, H_2\sin\frac\theta2)$ into the
+solver's own flat rows (`dirac_equations.inc`). Each row becomes exactly an angular factor times a
+radial ODE, e.g. $rG_1'+G_1-(k+1)G_2+(\mu G_1+\omega H_1)r=0$, for $k=0..3$. Consequences, now in
+`setup_matter`:
+- axis parities $(-1)^k$ for $D_1,D_3$ and $(-1)^{k+1}$ for $D_2,D_4$, all four zero on the axis
+  for $k\ge1$;
+- at the origin $G_1=G_2\sim r^k$ (the other root is $r^{-k-2}$), so for $k\ge1$ the spinor
+  vanishes there (`dirac_origin_zero_` forced on);
+- the equatorial reflection ($D_1\leftrightarrow D_4$, $D_2\leftrightarrow D_3$) maps the radial ODEs
+  into each other for every $k$, so `dirac_parity` is unchanged;
+- seed: the $m=\frac12$ pattern times $(r\sin\theta/R)^k$.
+
+The old $m=\frac12$ seed ($G_1=G_2$, $H_1=H_2$) is not an exact flat solution (the rows need
+$G_1\ne G_2$ away from $r=0$), only a seed. The $m=\frac12$ dipole model at $\omega=0.95$ is unchanged
+($M=0.784489$).
+
+**Runs** (`runs/prd1_*`, `dm32d_*`, `dm32g_*`, scalar references `rmini1_up`, `rm1even_up`; data in
+the project files `boson_star_dipolar/data/`):
+- Proca $m=1$, odd sector, $\omega=0.95$, 300×41: amplitude 0.05 with $R=6$, or 0.02 with $R=8$,
+  converge (0.02 with $R=6$ falls to vacuum; 0.05 with $R=8$ fails). $M=0.80882$, $J=Q$, two lobes on
+  the axis ($r\approx8.4$). $M_{\max}=1.356$ at 0.761, light rings from 0.693, ergoregion from 0.663,
+  $\omega_{\min}=0.661$; second branch traced to 0.849 (stopped by hand after ~100 min).
+- Dirac $m=\frac32$ dipole, $\omega=0.95$, 240×31, `dirac_parity = 1`, `dirac_seed_cos = 1`: amplitude
+  0.02 with $R=8$ gives two rings at $\theta\approx45°$ ($M=1.2328$). Amplitude 0.08 with $R=5$
+  converges to a different, broader state ($M=1.2700$, density nonzero on the equator), and the other
+  combinations fail. $M_{\max}=1.995$ at 0.767, $\omega_{\min}=0.7516$; the backbending branch
+  returns to $\omega\to1$ (72 models; the last rows past $\omega=0.9997$ lose $J=-\frac32Q$). Snapshots
+  (rerun with 33 and 39 steps) at $\omega=0.80$ and 0.89 on that branch show the equatorial density
+  at ~0.5 of the peak.
+- Dirac $m=\frac32$ ground state (`dirac_parity = -1`, plain seed, amplitude 0.04, $R=6$): a torus;
+  $M_{\max}=1.672$ at 0.620, $\omega_{\min}=0.5129$, light rings from 0.733 (first branch, before
+  $M_{\max}$), ergoregion from 0.624. The first-law guard stops it after the spiral's first turn.
+- Weak-field ratios at equal $\omega$ (see README): all tend to 1, linearly in $1-\omega$ to within
+  the scatter of the scalar references (which have fewer points near $\omega=1$).
 
 ## Next implementation milestones
 

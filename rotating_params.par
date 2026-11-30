@@ -109,7 +109,7 @@ r_match_fac = 0.9
 # Rotating stars (sequence_mode = rotating)
 # ----------------------
 Ntheta = 21                    # theta points on [0, pi/2]; odd -> Simpson quadrature exact in structure
-m_azimuthal = 1
+m_azimuthal = 1                 # azimuthal number m (Dirac: spinor m = m_azimuthal/2, must be odd)
 rot_seed_amp = 0.9             # torus seed phi = amp (rho/R)^m exp(m/2 (1 - rho^2/R^2) - z^2 / (2 R^2))
 rot_seed_width = 2.5           # R
 single_model_phi_max = 0.0     # > 0: build only the model with this phi_max (secant on omega from omega_target, at kappa_target), write bs2d.dat, stop

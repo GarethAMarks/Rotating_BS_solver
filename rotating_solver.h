@@ -103,6 +103,7 @@ private:
     // d_r = 0 at r = 0 instead of the value 0 (m = 0 fields that are nonzero at the centre).
     int axis_sign_[NF_MAX] = {1, 1, 1, 1, 1, 1, 1, 1};
     int eq_sign_[NF_MAX] = {1, 1, 1, 1, 1, 1, 1, 1};
+    bool dirac_origin_zero_ = false;  // Dirac: D = 0 at r = 0 (dirac_origin_zero, or m >= 3/2)
     bool origin_neumann_[NF_MAX] = {false, false, false, false, false, false, false, false};
     // Pole rows (theta = 0; pole2: theta = pi with theta_full_): true -> the field is 0 there, false ->
     // d_theta = 0. Odd fields by default; regularity can also force even ones to vanish (scalar, even

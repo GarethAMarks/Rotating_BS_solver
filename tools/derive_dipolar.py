@@ -31,7 +31,14 @@ and flips A_theta. So V, H1, H3 have one parity s and H2 the other: s = +1 is th
 axis-polarised star of Herdeiro et al. 2023, arXiv:2311.14800). The check: the 8 generated rows
 map to +-themselves for s = -1 (and +1), the densities are even, and a wrong assignment fails.
 
-Usage: python3 tools/derive_dipolar.py [--proca]   (about 1 minute without --proca)
+Dirac (--dirac, seconds): m = k + 1/2. Substituting into the solver's flat-space rows (dirac_equations.inc) the pattern
+with four radial functions D1..D4 = sin^k (G1 cos, G2 sin, H1 cos, H2 sin)(theta/2) separates them
+exactly into radial ODEs times cos(theta/2) or sin(theta/2), for k = 0..3
+(r G1' + G1 - (k+1) G2 + (mu G1 + w H1) r = 0, etc.). So near the axis D1, D3 ~ sin^k and D2, D4 ~ sin^(k+1)
+(parities (-1)^k and (-1)^(k+1); all four vanish there for k >= 1), and at the origin G, H ~ r^k:
+the spinor vanishes at r = 0 for m >= 3/2. Multiplying by cos(theta) gives the dipolar seed.
+
+Usage: python3 tools/derive_dipolar.py [--proca | --dirac]   (about 1 minute without options)
 """
 import os
 import sys
@@ -213,7 +220,49 @@ def check_proca():
     report("control: H2 odd together with V, H1, H3 is not a symmetry", not bad)
 
 
+def check_dirac():
+    import re
+    print("[6] Dirac, m = k + 1/2: separable flat pattern sin^k (G1 cos, G2 sin, H1 cos, H2 sin)(theta/2)")
+    txt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dirac_equations.inc')).read()
+    rr, t = sp.symbols('r t', positive=True)
+    mu_, om = sp.symbols('mu omega', positive=True)
+    G1, G2, H1, H2 = (sp.Function(n)(rr) for n in ('G1', 'G2', 'H1', 'H2'))
+    for kk in range(4):
+        sk = sp.sin(t) ** kk
+        c2, s2 = sp.cos(t / 2), sp.sin(t / 2)
+        D = {'D1': G1 * sk * c2, 'D2': G2 * sk * s2, 'D3': H1 * sk * c2, 'D4': H2 * sk * s2}
+        loc = {'r': rr, 'sin_t': sp.sin(t), 'cos_t': sp.cos(t), 'mu': mu_, 'omega': om,
+               'm': sp.Rational(2 * kk + 1, 2), 'kappa': 0, 'fs': 1, 'ls': 1, 'gs': 1, 'Ws': 0,
+               'pow': sp.Pow, 'sqrt': sp.sqrt, 'fabs': sp.Abs}
+        for n in ['f', 'l', 'g', 'W']:
+            for suf in ['_r', '_t', '_rr', '_tt', '_rt', 'a_r', 'a_t']:
+                loc[n + suf] = 0
+        for n, v in D.items():
+            loc[n + 's'] = v
+            loc[n + '_r'] = loc[n + 'a_r'] = sp.diff(v, rr)
+            loc[n + '_t'] = loc[n + 'a_t'] = sp.diff(v, t)
+        d = lambda F: rr * sp.diff(F, rr) + F  # noqa: E731
+        q = kk + 1
+        want = {'D1': c2 * (d(G1) - q * G2 + (mu_ * G1 + om * H1) * rr),
+                'D2': s2 * (d(G2) - q * G1 - (mu_ * G2 + om * H2) * rr),
+                'D3': c2 * (d(H1) - q * H2 - (mu_ * H1 + om * G1) * rr),
+                'D4': s2 * (d(H2) - q * H1 + (mu_ * H2 + om * G2) * rr)}
+        for row in ['D1', 'D2', 'D3', 'D4']:
+            e = sp.nsimplify(sp.sympify(re.search(r'^res_%s = (.*);$' % row, txt, re.M).group(1), locals=loc))
+            diff = sp.simplify(sp.expand_trig(sp.expand(e / sk - want[row])))
+            report(f"m={2 * kk + 1}/2: {row}-row = angular factor x radial ODE", diff == 0)
+    # origin: r G1' + G1 = (k+1) G2, r G2' + G2 = (k+1) G1 at leading order -> G1 = G2 ~ r^k
+    # (the other solution, G1 = -G2 ~ r^(-k-2), is singular)
+    p_, kq = sp.symbols('p k', nonnegative=True)
+    sol = sp.solve([(p_ + 1) - (kq + 1)], p_)
+    report("origin: regular exponent p = k (G1 = G2 ~ r^k)", sol == {p_: kq})
+
+
 if __name__ == '__main__':
+    if '--dirac' in sys.argv:
+        check_dirac()
+        print("[dipolar] ALL OK" if all(OK) else "[dipolar] FAILURES")
+        sys.exit(0 if all(OK) else 1)
     if '--proca' in sys.argv:
         check_proca()
         print("[dipolar] ALL OK" if all(OK) else "[dipolar] FAILURES")
