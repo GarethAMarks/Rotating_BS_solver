@@ -123,6 +123,10 @@ private:
         double R99_K = 0, R99_Q = 0;  // circular radii containing 99% of M / Q (Siemonsen & East)
         LightRings lr;                // equatorial light rings (light_rings = 1 only)
         Ergoregion ergo;              // ergoregion (ergoregion = 1 only)
+        // Black-hole mode (bh_rh > 0). mass_komar = M_H + M_phi and angmom = J_H + J_phi there;
+        // mass_asym / angmom_asym (the ADM values) check them (Smarr).
+        double rH = 0, Omega_H = 0, T_H = 0, A_H = 0, M_H = 0, J_H = 0, M_phi = 0, J_phi = 0;
+        double T_H_spread = 0;        // max |T_H(theta) / mean - 1| on the horizon (0 for a regular horizon)
     };
 
     BSParams p_;
@@ -134,6 +138,28 @@ private:
     Vec rbar_, r_, theta_;  // rbar_: the uniform xi nodes
     Vec xi_r_, xi_rr_;      // d xi/dr, d^2 xi/dr^2 at the radial nodes (0 at r = infinity)
     Vec x_;                 // current state
+    // Black-hole mode: r_ holds the grid coordinate rho = r - rH^2/r (the radial map acts on it); the
+    // isotropic radius r follows from rho and the current rH (bh_coords).
+    bool bh_ = false;
+    double rH_ = 0.0;
+    // bh_rh_free_: continuation in the horizon radius at fixed omega -- the scalar unknown x.back() is
+    // then rH and omega is omega_fixed_ (otherwise x.back() is omega and rH is rH_).
+    bool bh_rh_free_ = false;
+    double omega_fixed_ = 0.0;
+    double omega_of(const Vec& x) const { return bh_rh_free_ ? omega_fixed_ : x.back(); }
+    double rH_of(const Vec& x) const { return bh_rh_free_ ? x.back() : rH_; }
+    // isotropic radius r of node i and rho'(r), rho''(r) for horizon radius rH (black-hole mode)
+    void bh_coords(int i, double rH, double& r, double& J1, double& J2) const;
+    // Physical metric functions and isotropic radius at a node (black-hole mode: f = P F, l = Q L).
+    void phys(const Vec& x, int i, int j, double& r, double& f, double& l, double& g, double& W) const;
+    double rphys(const Vec& x, int i) const { double r, a, b; bh_coords(i, rH_of(x), r, a, b); return r; }
+    // Black-hole rows of an interior or equatorial node (bh_equations.inc).
+    void bh_node_rows(const Vec& x, int i, int j, double* Rn, double* Sn) const;
+    // Horizon quantities into o (T_H, A_H, Omega_H, J_H, M_H).
+    void bh_horizon(const Vec& x, Observables& o) const;
+    // Kerr in these coordinates with horizon rH_ and |Omega_H| = Omega (a < 0: rotation toward -varphi,
+    // as the stars): writes F, L = 1, g, W into x (matter untouched); returns M and a.
+    void kerr_metric(Vec& x, double Omega, double& M, double& a) const;
     double kappa_ = 0.0;
     Constraint constraint_ = Constraint::Omega;
     double omega_target_ = 0.0, charge_target_ = 0.0;

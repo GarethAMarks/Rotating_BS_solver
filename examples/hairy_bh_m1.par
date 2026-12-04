@@ -1,0 +1,30 @@
+# Kerr black holes with synchronised scalar hair (Herdeiro & Radu 2014), mini potential, m = 1,
+# kappa = 8 pi, at fixed omega = 0.975: from a boson star with a tiny horizon (isotropic rH = 0.002)
+# along the horizon radius (bh_continuation = rh) until the hair disappears on the Kerr existence line
+# (phi_max < bh_phi_min): rH = 0.045562, M = 0.408799, J = 0.162923. tools/kerr_clouds.py 0.975 gives
+# the Kerr black hole with a scalar cloud at this frequency independently: rH = 0.045560,
+# M = 0.408799, J = 0.162912. On the way the family passes Herdeiro & Radu's configuration with
+# M = 0.415 (M_H = 0.393, J = 0.172, J_H = 0.150; ours 0.3938, 0.1715, 0.1510). ~110 models; about 3
+# minutes on 2 cores. Families2d.dat gets the horizon columns (rH Omega_H T_H A_H M_H J_H M_phi
+# J_phi smarr J_check T_H_spread); smarr and J_check stay ~1e-4 along the family.
+# The grid is in rho = r - rH^2/r; the log band (radial_log_fraction) resolves the horizon scale.
+# Run from the repository root:  ./rotating_bs_solver examples/hairy_bh_m1.par
+sequence_mode = rotating
+continuation_mode = arclength
+potential = mini
+matter = scalar
+m_azimuthal = 1
+Nr = 300
+Ntheta = 31
+radial_grid = adaptive
+radial_log_fraction = 0.3
+kappa_target = 25.132741228718345
+omega_target = 0.975
+rot_seed_amp = 0.02
+rot_seed_width = 5
+max_newton_iters = 30
+bh_rh = 0.002
+bh_rh_step = 0.002
+bh_continuation = rh
+bh_phi_min = 2e-5
+arclength_max_steps = 300

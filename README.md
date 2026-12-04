@@ -59,6 +59,9 @@ differ by more than 0.5%. $G=\mu=1$.*
   - the Komar mass against the asymptotic mass, and $J$ against $mQ$;
   - Proca's Lorenz condition.
 - **Restarts** from any saved 2D profile onto a different grid (`init_file`).
+- **Black holes with synchronised scalar hair** (`bh_rh > 0`): Kerr black holes with scalar hair
+  (Herdeiro & Radu 2014), from the boson star to the Kerr limit, with horizon quantities and Smarr
+  and first-law checks; see [hairy black holes](#black-holes-with-synchronised-scalar-hair).
 
 ## Building
 
@@ -104,6 +107,7 @@ inside are relative to it:
 | `examples/dipolar_proca_m1.par` | spinning dipolar Proca stars, $m=1$: $M_{\max}=1.356$, $\omega_{\min}=0.661$, light rings and ergoregion | ~1.5 h (2 threads) |
 | `examples/dipolar_dirac_m32.par` | spinning dipolar Dirac stars, $m=\frac32$: $M_{\max}=1.995$, $\omega_{\min}=0.752$, backbending to $\omega\to1$ | ~1.5 h (1 thread) |
 | `examples/dipolar_dirac.par` | dipolar (two-lobe) Dirac stars, one spinor, $m=\frac12$: $M_{\max}=1.154$, $\omega_{\min}=0.726$ | ~15 min (1 thread) |
+| `examples/hairy_bh_m1.par` | Kerr black holes with scalar hair, $m=1$, $\omega=0.975$: from a boson star with a tiny horizon to the Kerr existence line ($M=0.4088$), through Herdeiro & Radu's $M=0.415$ configuration | ~3 min (2 cores) |
 | `examples/proca_m1.par` | rotating Proca stars, $m=1$, from a radial seed: $M_{\max}=1.124$ | ~13 min |
 | `examples/dirac_ground.par` | rotating Dirac stars, $m=\frac12$, ground state, from a radial seed: $M_{\max}=0.754$, $\omega_{\min}=0.680$ | ~3 min |
 
@@ -370,6 +374,70 @@ $m=\frac32$ (240×31), with the $m=\frac32$ Dirac ground state for comparison.*
 - No published numbers exist for any of these families. A literature search also found no
   single-spinor $m=\frac32$ ground-state family with numbers to compare with.
 
+### Black holes with synchronised scalar hair
+
+![Kerr black holes with scalar hair](docs/figures/hairy_bh.png)
+
+*Left: the $m=1$ domain in the $(\omega, M)$ plane. Boson stars (rotating mini, $m=1$), the Kerr
+existence line (black holes that carry a linear scalar cloud, from `tools/kerr_clouds.py`), extremal
+Kerr $M=1/2\omega$, and three lines of hairy black holes at fixed $\omega$ (vertical, from the boson
+star at the bottom). Stars: the configurations tabulated by Cunha et al. (2015). Right: the horizon's
+share of the mass along those lines. $G=\mu=1$.*
+
+`bh_rh > 0` puts an event horizon at the isotropic radius $r=r_H$ (Herdeiro & Radu 2014). The
+scalar field co-rotates with the horizon, $\omega=m\Omega_H$, and is regular there; the metric is the
+same Lewis–Papapetrou form, so $r_H\to0$ is a boson star and $\phi\to0$ a Kerr black hole.
+Scalar matter, any potential, $m\ge1$.
+
+- **Unknowns.** $f=P\,F$, $l=Q\,L$ with $P=\big(\frac{r-r_H}{r+r_H}\big)^2$, $Q=(1-r_H^2/r^2)^2$, and $g$,
+  $W$, $\phi$. Schwarzschild is $F=L=g=1$; Kerr has $L=1$. $P$ and $Q$ respect the inversion
+  $r\to r_H^2/r$ that swaps the two sides of the Einstein–Rosen bridge, so $F,L,g,\phi,W/r$ are even
+  in $\rho=r-r_H^2/r$, which is the radial grid coordinate ($\rho=r$ for $r_H=0$; the radial maps act
+  on $\rho$). The $f$ and $l$ rows are divided by $P$ and $Q$, and $W$ enters the rows through
+  $Z=rW_{,r}-W$ and $Y=mW+\omega r$, which vanish on the horizon, so the near-horizon rows carry no
+  cancelling $1/(r-r_H)^2$ terms (`bh_equations.inc`).
+- **Horizon rows.** `tools/derive_hairy_bh.py` expands the equations about $r_H$: they are regular
+  if and only if $W/r=-\omega/m$ there (synchronisation, a rigidly rotating horizon) and
+  $\partial_rF=\partial_rL=\partial_rg=\partial_r\phi=\partial_r(W/r)=0$. The solver imposes
+  $W=-\omega r_H/m$ and the four Neumann conditions; $\partial_r(W/r)=0$ follows from the field
+  equation. On the axis $g=1$ and $\phi=0$ take precedence. (The solver's stars rotate toward
+  $-\varphi$, $W<0$; $\Omega_H=\omega/m>0$ is reported.)
+- **Horizon quantities.** $T_H=F/(16\pi r_H\sqrt{Lg})$ on the horizon (constant for a regular
+  horizon; `T_H_spread` reports its variation), $A_H=32\pi r_H^2\int_0^{\pi/2}L\sqrt g\,F^{-1}\sin\theta\,d\theta$,
+  $J_H$ from the Komar integral $\int r^2(rW_{,r}-W)\,l^{3/2}\sin^3\theta/(8f^2)\,d\theta$ a few cells
+  out minus the matter's $J$ inside, $M_H=2T_HS+2\Omega_HJ_H$ ($S=A_H/4G$). All four reproduce Kerr
+  exactly in the derivation script and to truncation error on the grid (`BS_BH_KERR_TEST=1`).
+- **Checks per model.** `smarr` $=\big(2T_HS+2\Omega_H(J-mQ)+M_\phi\big)/M-1$ with the ADM $M$, $J$
+  (Herdeiro & Radu's Smarr relation), `J_check` $=(J_H+J_\phi)/J-1$, and the first law
+  $dM=T_HdS+\Omega_HdJ$ between neighbouring models (`first_law_tol`, replacing $dM=\omega dQ$).
+- **Families.** `bh_continuation = rh` (with `continuation_mode = arclength`) follows $r_H$ at fixed
+  $\omega$ through its turning points: the scalar unknown becomes $r_H$. It starts from a boson star
+  with a tiny horizon (`bh_rh` ~ 0.002, from the analytic seed or an `init_file` of a boson star) and
+  stops when $\phi_{\max}<$ `bh_phi_min` (the existence line), when $r_H\to0$, or at `bh_rh_target`.
+  `bh_continuation = omega` (default) follows $\omega$ at fixed $r_H$. `bh_rh_target` without
+  arclength marches $r_H$ in plain steps; `bh_seed_kerr = 1` seeds the metric with Kerr.
+- **What the $m=1$ families do.** For $\omega\gtrsim0.9585$ the fixed-$\omega$ line runs from the
+  boson star to the Kerr existence line. Below it there is no Kerr endpoint: at $\omega=0.82$ the line
+  turns in $r_H$ and runs toward an extremal hairy black hole ($T_H\to0$, isotropic $r_H\to0$); at
+  $\omega=0.68$ it ends on a second boson star of the same frequency.
+
+Results ($m=1$, mini, $\kappa=8\pi$, 300×31 with a 30% log band; Smarr and `J_check` $\lesssim10^{-4}$,
+$5\times10^{-4}$ at $\omega=0.68$):
+
+| check | solver | reference |
+|---|---|---|
+| exact Kerr on the grid, $r_H=0.1$, $\Omega_H=0.3$ (200×31) | $M_H$, $J_H$, $T_H$, $A_H$ to $2\times10^{-9}$, $10^{-6}$, $10^{-15}$, $4\times10^{-8}$; residual/scale falls 8× per grid doubling | Kerr |
+| Kerr endpoint of the $\omega=0.975$ line | $r_H=0.045562$, $M=0.408799$, $J=0.162923$ (400×41: 0.045561, 0.408799, 0.162919) | Kerr with a scalar cloud (`tools/kerr_clouds.py`): 0.045560, 0.408799, 0.162912 |
+| $\omega=0.975$, $M=0.415$ | $M_H=0.3938$, $J=0.1715$, $J_H=0.1510$ | Cunha et al. (2015) config. I: 0.393, 0.172, 0.150 |
+| $\omega=0.82$, $M=0.933$ | $M_H=0.2342$, $J=0.7403$, $J_H=0.1145$ | config. II: 0.234, 0.740, 0.115 |
+| $\omega=0.68$, $M=0.975$ | $M_H=0.0177$, $J=0.8508$, $J_H=0.0021$ | config. III: 0.018, 0.85, 0.002 |
+| first law along the three lines | $\int(T_HdS+\Omega_HdJ)$ = $\Delta M$ to $10^{-4}$ ($8\times10^{-4}$ at 0.68) | – |
+
+The configurations' frequencies are not printed in Cunha et al.; 0.82 and 0.68 are those of
+Herdeiro & Radu's (2015) configurations IV and V, and the tabulated $M$, $J$ fall on our lines at those
+$\omega$ to all printed digits. (Their table's "$J_H/J=2.4\%$" for config. III disagrees with its own
+$J_H/J=0.002/0.85$; ours is 0.25%.)
+
 ### The 1D solver (`sequence_mode = spherical`)
 
 - **Unknowns.** The fields $\phi$, $f$ and $l$ on a uniform grid in $\bar r=r/(1+r)\in[0,1]$, plus two
@@ -410,6 +478,9 @@ All files are written to the current directory.
   | `ergo_gtt_max` | largest $g_{tt}$ on the grid; $>0$ means an ergoregion (with `ergoregion = 1`) |
   | `lorenz` | Proca only: violation of $\nabla\cdot A=0$, relative |
 
+  Black-hole mode appends `rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread`; there
+  `mass_komar` $=M_H+M_\phi$ and `angmom` $=J_H+J_\phi$, while `mass_asym`, `angmom_asym` are the ADM values
+  (see [hairy black holes](#black-holes-with-synchronised-scalar-hair)).
   Only models at the target $\kappa$ are written, not the $\kappa$-ramp stages. Comparing `mass_komar` with `mass_asym`, and `angmom` with $m\,$`charge`, is a quick accuracy check.
 - **`bs2d.dat`**: profile of the latest model, used as the restart point. Columns
   `i j r theta f l g W <fields>`. The header records $\omega$ and the radial map.
@@ -598,6 +669,12 @@ These change speed and memory, not the solutions.
 | `core_resolution_tol` | `0.1` | both | Stop when the core is unresolved: $f(r_1)/f(0)-1$ exceeds this. |
 | `wall_resolution_tol` | `0.2` | both | Stop when the star's wall is unresolved: the largest node-to-node jump of the matter amplitude, relative to its maximum, exceeds this. Adaptive grids handle thin walls; 0.5 is fine there. |
 | `first_law_tol` | `0.05` | 2D | Stop when neighbouring models violate $dM=\omega\,dQ$ by more than this (relative). The residual is $10^{-4}$–$10^{-3}$ on resolved stretches, so 0.01 suits adaptive grids. `0` disables the check. |
+| `bh_rh` | `0` | 2D | $>0$: black-hole mode, horizon at this isotropic radius ([hairy black holes](#black-holes-with-synchronised-scalar-hair)); scalar matter, $m\ge1$. |
+| `bh_continuation` | `omega` | 2D | Black holes, arclength: `omega` (fixed $r_H$) or `rh` (fixed $\omega$, $r_H$ as the continuation unknown). |
+| `bh_rh_step` | `0` | 2D | `rh` families: first step in $r_H$ (sign = direction; `0`: $0.1\,r_H$). $r_H$ march: first step. |
+| `bh_rh_target` | `0` | 2D | $>0$: `rh` families stop here; without arclength, march $r_H$ to it at fixed $\omega$. |
+| `bh_phi_min` | `1e-4` | 2D | Black holes: stop when $\phi_{\max}$ falls below this (Kerr limit). |
+| `bh_seed_kerr` | `0` | 2D | `1`: seed the metric with the Kerr black hole of this $r_H$ and $\Omega_H=\omega/m$. |
 | `corotating_radius` | `0` | 2D | $R>0$: difference $W+(\omega/m)\,r\,e^{-(r/R)^2}$ and add its exact derivatives back. Deep in a family the star sits in a throat where $W\approx-\omega r/m$ and the matter sees only $\omega r+mW=O(f)$; this removes the stencil error of the rigid-corotation part, which is otherwise amplified by $1/f$. About $0.1M$; `0` is off. |
 | `first_law_retries` | `2` | 2D | Halve the step this many times before stopping on a first-law violation. |
 
@@ -630,6 +707,7 @@ These change speed and memory, not the solutions.
 | `BS_NEWTON_VERBOSE=1` | Per Newton iteration: max residual per field, where it occurs, the step and the line-search factor. |
 | `BS_LU_STATS=1` | After each factorization: its kind, size, fill and the process memory. |
 | `BS_CHECK_JACOBIAN=1` | Compare the sparse Jacobian with a dense finite-difference one; use on small grids. |
+| `BS_BH_KERR_TEST=1` | Black-hole mode: put exact Kerr ($r_H$ = `bh_rh`, $\Omega_H=\omega/m$) on the grid, print the residual and $M$, $J$, $T_H$, $A_H$, $\Omega_H$ against Kerr, and stop. |
 | `BS_DUMP_JACOBIAN=file` | Write the factored matrices; `%03d` in the name keeps every one. |
 
 ## Symbolic derivation tools
@@ -643,6 +721,8 @@ and rebuild:
 | `tools/derive_matter.py proca --codegen` | `proca_equations.inc`, `proca_densities.inc` | the coefficient combinations reproduce the scalar equations exactly; the Proca equations proper (no gauge terms) |
 | `tools/derive_dirac.py --full --codegen` | `dirac_equations.inc`, `dirac_densities.inc` | the $\gamma$ representation in which the Dirac ansatz is consistent (`--rep`, `--pairing`); the spin connection is flat in flat space |
 | `tools/derive_dipolar.py` | – | odd-parity (dipolar) scalar stars: the reflection $\theta\to\pi-\theta$, $\phi\to-\phi$ maps the Einstein–Klein–Gordon system (and the solver's rows) into itself for any $U$; the densities are even; the regular expansion at $r=0$ starts with $r^{m+1}P^m_{m+1}(\cos\theta)$, giving the boundary rows; the $k_1(kr)\cos\theta$ decay; the seed's shape and peak. `--proca`: both Proca reflections ($s=\pm1$) map the Einstein–Proca rows into themselves with even densities, and the wrong assignment (all four fields odd) does not |
+| `tools/derive_hairy_bh.py --codegen bh_equations.inc` | `bh_equations.inc` | black-hole mode: the horizon expansion (synchronisation and the Neumann rows are necessary and sufficient for regular rows); exact Kerr solves the rows; $r_H=0$ gives the boson-star rows; Komar $M(r)$, $J(r)$ of Kerr at any $r$; $T_H$, $A_H$, $\Omega_H$, $J_H$ and Smarr of Kerr from the horizon formulas (~20 min) |
+| `tools/kerr_clouds.py w1 w2 ...` | – | independent Kerr existence line: Kerr black holes with a stationary scalar cloud at $\omega=m\Omega_H$ (spheroidal eigenvalue + radial shooting) |
 | `tools/make_dipolar_seed.py` | – | an odd `init_file` from a spherical `bs2d.dat`: two opposite-sign copies at $z=\pm d$ |
 | `tools/proca_spherical.py` | – | independent shooting code for spherical Proca stars; `--seed` writes isotropic seed profiles |
 | `tools/verify_cartesian.py` | – | the closed forms of `bs3d_cartesian.dat` (lapse, shift, $\gamma_{ij}$, $K_{ij}$, $\Phi$, $\Pi$, $\rho$, $S_i$) against a direct computation from the 4-metric written in Cartesian coordinates; the limits used at the origin and on the axis |
@@ -740,5 +820,13 @@ docs/                       development notes and figures
   non-spherical ground state of Proca stars*, Phys. Lett. B (2024), arXiv:2311.14800.
 - S.-X. Sun, S.-Y. Cui, L.-X. Huang, Y.-Q. Wang et al., *κ-Dirac stars*, Eur. Phys. J. C 84, 699
   (2024), arXiv:2310.10267.
+- C. Herdeiro, E. Radu, *Kerr black holes with scalar hair*, Phys. Rev. Lett. 112, 221101 (2014),
+  arXiv:1403.2757.
+- C. Herdeiro, E. Radu, *Construction and physical properties of Kerr black holes with scalar hair*,
+  Class. Quantum Grav. 32, 144001 (2015), arXiv:1501.04319.
+- P. Cunha, C. Herdeiro, E. Radu, H. Rúnarsson, *Shadows of Kerr black holes with scalar hair*,
+  Phys. Rev. Lett. 115, 211102 (2015), arXiv:1509.00021.
+- S. Hod, *Stationary scalar clouds around rotating black holes*, Phys. Rev. D 86, 104026 (2012),
+  arXiv:1211.3202.
 - P. Cunha, E. Berti, C. Herdeiro, *Light-ring stability for ultracompact objects*, Phys. Rev. Lett.
   (2017), arXiv:1708.04211.

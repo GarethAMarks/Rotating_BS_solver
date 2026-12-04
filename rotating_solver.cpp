@@ -180,6 +180,7 @@ void RotatingSolver::build_grid() {
             wq_[static_cast<size_t>(i) * Nt_ + j] =
                 wq_th_[static_cast<size_t>(j)] * wr[static_cast<size_t>(i)] / xi_r_[static_cast<size_t>(i)];
     }
+
 }
 
 RadialMap RotatingSolver::wanted_map(const Vec& x) const {
@@ -246,7 +247,8 @@ RadialMap RotatingSolver::wanted_map(const Vec& x) const {
     double c_log = 0.0;
     if (p_.radial_log_fraction > 0.0) {
         const double M = observables(x).mass_komar;
-        const double scale = (core > 0.0) ? std::min(core, hi) : hi;
+        double scale = (core > 0.0) ? std::min(core, hi) : hi;
+        if (bh_) scale = std::min(scale, rH_of(x));  // black holes: resolve the horizon scale too
         const double q = std::max(1.0001, p_.radial_log_quantum);
         const double c1 = std::pow(q, std::floor(std::log(p_.radial_log_inner * scale) / std::log(q)));
         const double c2 = p_.radial_log_outer_mass * std::max(M, hi);
@@ -597,6 +599,11 @@ void RotatingSolver::seed_analytic() {
         }
     }
     x_.back() = p_.omega_target;
+    if (bh_ && (p_.bh_seed_kerr || std::getenv("BS_BH_KERR_TEST"))) {
+        double M, a;
+        kerr_metric(x_, p_.omega_target / mval_, M, a);
+        std::cout << "[info] Kerr seed: M = " << M << ", a = " << a << " (a/M = " << a / M << ")\n";
+    }
     if (!p_.init_file.empty()) load_init_file();
 }
 
@@ -924,6 +931,20 @@ void RotatingSolver::node_rows(const Vec& x, int i, int j, double* Rn, double* S
         return;
     }
     bool metric_done = false;
+    if (bh_ && i == 0) {
+        // Horizon (tools/derive_hairy_bh.py): the hatted equations are regular there iff the horizon
+        // rotates rigidly with W / r = Omega_H = -omega / m (synchronisation) and d_r F = d_r L = d_r g =
+        // d_r phi = 0. On the axis g = 1 (no conical singularity) and phi = 0 (m >= 1) take precedence.
+        double rv = row_d1r0(j, F_f, sc); set(idx(i, j, F_f), rv, sc);
+        rv = row_d1r0(j, F_l, sc); set(idx(i, j, F_l), rv, sc);
+        if (j == 0) set(idx(i, j, F_g), gv - 1.0, std::abs(gv) + 1.0);
+        else { rv = row_d1r0(j, F_g, sc); set(idx(i, j, F_g), rv, sc); }
+        const double WH = -omega_of(x) * rH_of(x) / m;
+        set(idx(i, j, F_W), Wv - WH, std::abs(Wv) + std::abs(WH));
+        if ((j == 0 && axis_zero_[F_p]) || (j == Nt_ - 1 && eq_sign_[F_p] < 0)) set_zero(F_p);
+        else { rv = row_d1r0(j, F_p, sc); set(idx(i, j, F_p), rv, sc); }
+        return;
+    }
     if (i == 0) {
         // origin: d_r f = d_r l = 0, g = 1, W = 0; matter fields 0 (d_r = 0 for central m = 0 fields)
         double rv = row_d1r0(j, F_f, sc); set(idx(i, j, F_f), rv, sc);
@@ -981,6 +1002,7 @@ void RotatingSolver::node_rows(const Vec& x, int i, int j, double* Rn, double* S
         return;
     }
 
+    if (bh_) { bh_node_rows(x, i, j, Rn, Sn); return; }
     // Interior and equator (mirrored ghosts there): field equations.
     [[maybe_unused]] const double fs = fv, ls = lv, gs = gv, Ws = Wv;
     [[maybe_unused]] const double r = r_[static_cast<size_t>(i)];
@@ -1094,6 +1116,178 @@ void RotatingSolver::node_rows(const Vec& x, int i, int j, double* Rn, double* S
         }
 }
 
+void RotatingSolver::bh_coords(int i, double rH, double& r, double& J1, double& J2) const {
+    const double rho = r_[static_cast<size_t>(i)];
+    // r from rho = r - rH^2 / r (r >= rH), written to avoid cancellation for rho >> rH
+    r = 0.5 * (rho + std::sqrt(rho * rho + 4.0 * rH * rH));
+    J1 = 1.0;
+    J2 = 0.0;
+    if (i == Nr_ - 1 || !(r < 1e11)) return;  // the node at infinity
+    J1 = 1.0 + rH * rH / (r * r);
+    J2 = -2.0 * rH * rH / (r * r * r);
+}
+void RotatingSolver::phys(const Vec& x, int i, int j, double& r, double& f, double& l, double& g, double& W) const {
+    f = x[idx(i, j, F_f)];
+    l = x[idx(i, j, F_l)];
+    g = x[idx(i, j, F_g)];
+    W = x[idx(i, j, F_W)];
+    if (!bh_) { r = r_[static_cast<size_t>(i)]; return; }
+    const double rH = rH_of(x);
+    r = rphys(x, i);
+    if (i == Nr_ - 1) return;
+    const double P = std::pow((r - rH) / (r + rH), 2), Q = std::pow(1.0 - rH * rH / (r * r), 2);
+    f *= P;
+    l *= Q;
+}
+
+void RotatingSolver::kerr_metric(Vec& x, double Omega, double& M, double& a) const {
+    // rH = sqrt(M^2 - a^2) / 2, r+ = M + 2 rH, Omega_H = |a| / (r+^2 + a^2): bisection on |a| (the
+    // slow branch, |a| < M; Omega_H(|a|) rises from 0 to its maximum near extremality)
+    auto Om = [&](double b) { const double Mx = std::sqrt(b * b + 4.0 * rH_ * rH_), rp = Mx + 2.0 * rH_; return b / (rp * rp + b * b); };
+    double lo = 0.0, hi = 1.0;
+    while (Om(hi) < Omega && hi < 1e6 && Om(2.0 * hi) > Om(hi)) hi *= 2.0;
+    for (int it = 0; it < 200; ++it) { const double mid = 0.5 * (lo + hi); (Om(mid) < Omega ? lo : hi) = mid; }
+    const double b = 0.5 * (lo + hi);
+    if (std::abs(Om(b) - Omega) > 1e-10 * Omega)
+        std::cout << "[warn] Kerr seed: no Kerr black hole with rH = " << rH_ << " rotates as fast as Omega_H = " << Omega
+                  << " (max ~" << Om(b) << ")\n";
+    a = -b;
+    M = std::sqrt(b * b + 4.0 * rH_ * rH_);
+    for (int i = 0; i < Nr_; ++i)
+        for (int j = 0; j < Nt_; ++j) {
+            double F = 1.0, g = 1.0, W = 0.0;
+            if (i < Nr_ - 1) {
+                const double r = rphys(x, i), th = theta_[static_cast<size_t>(j)];
+                const double sn = std::sin(th), cs = std::cos(th);
+                const double rbl = r + M + rH_ * rH_ / r;
+                const double D = std::pow(r - rH_ * rH_ / r, 2);  // Delta
+                const double Sg = rbl * rbl + a * a * cs * cs;
+                const double A = std::pow(rbl * rbl + a * a, 2) - a * a * D * sn * sn;
+                // F = f / P with f = Delta Sigma / A, P = ((r - rH)/(r + rH))^2: Delta / P = (r + rH)^4 / r^2
+                F = std::pow(r + rH_, 4) / (r * r) * Sg / A;
+                g = Sg * Sg / A;
+                W = 2.0 * M * a * rbl * r / A;
+            }
+            x[idx(i, j, F_f)] = F;
+            x[idx(i, j, F_l)] = 1.0;
+            x[idx(i, j, F_g)] = g;
+            x[idx(i, j, F_W)] = W;
+        }
+}
+
+void RotatingSolver::bh_horizon(const Vec& x, Observables& o) const {
+    // Horizon quantities (tools/derive_hairy_bh.py; checked there on Kerr):
+    //   Omega_H = -W / r at rH (= omega / m; sign: the solver's stars rotate toward -varphi),
+    //   T_H = F / (16 pi rH sqrt(L g)) (constant on a regular horizon),
+    //   A_H = 2 pi int_0^pi 16 rH^2 L sqrt(g) / F sin(theta) dtheta,
+    //   J_H = int_0^pi 128 rH^5 L^(3/2) w2 sin^3(theta) / F^2 dtheta (Komar, W/r = -Omega_H + w2 rho^2), M_H = 2 T_H S + 2 Omega_H J_H,
+    // with S = A_H / (4 G), G = kappa / (8 pi). M_phi, J_phi are the matter volume integrals.
+    const double G = kappa_ / (8.0 * kPi);
+    const std::vector<double> wt = simpson_weights(Nt_, ht_);
+    const double rH_ = rH_of(x);
+    o.rH = rH_;
+    o.Omega_H = omega_of(x) / mval_;
+    double Tsum = 0.0, wsum = 0.0, Tmin = 1e300, Tmax = -1e300, A = 0.0, JH = 0.0;
+    for (int j = 0; j < Nt_; ++j) {
+        const double F = x[idx(0, j, F_f)], L = x[idx(0, j, F_l)], g = x[idx(0, j, F_g)];
+        const double sn = std::sin(theta_[static_cast<size_t>(j)]);
+        const double T = F / (16.0 * kPi * rH_ * std::sqrt(L * g));
+        Tsum += wt[static_cast<size_t>(j)] * sn * T;
+        wsum += wt[static_cast<size_t>(j)] * sn;
+        Tmin = std::min(Tmin, T);
+        Tmax = std::max(Tmax, T);
+        A += 2.0 * wt[static_cast<size_t>(j)] * 2.0 * kPi * 16.0 * rH_ * rH_ * L * std::sqrt(g) / F * sn;
+    }
+    // J_H: the Komar integral over the sphere at node k, J(r_k) = int_0^pi r^2 (r W_r - W) l^(3/2) sin^3 / (8 f^2)
+    // dtheta (tools/derive_hairy_bh.py), minus the matter's J between the horizon and r_k. Taken a few
+    // cells out, where the one-sided horizon stencils no longer enter.
+    {
+        int k = std::max(4, (Nr_ / 10) & ~1);
+        k = std::min(k, (Nr_ - 3) & ~1);
+        double JK = 0.0, Jin = 0.0;
+        for (int j = 0; j < Nt_; ++j) {
+            double r, f, l, g, W, W_r, W_rr, a1, a2, rr, J1, J2;
+            phys(x, k, j, r, f, l, g, W);
+            deriv_r(x, k, j, F_W, W_r, W_rr, a1, a2);
+            bh_coords(k, rH_, rr, J1, J2);
+            W_r *= J1;
+            const double sn = std::sin(theta_[static_cast<size_t>(j)]);
+            JK += 2.0 * wt[static_cast<size_t>(j)] * r * r * (r * W_r - W) * std::pow(l, 1.5) * sn * sn * sn / (8.0 * f * f);
+        }
+        const std::vector<double> wr = simpson_weights(k + 1, hr_);
+        for (int i = 0; i <= k; ++i)
+            for (int j = 0; j < Nt_; ++j) {
+                double dk, dq, da;
+                node_densities(x, i, j, dk, dq, da);
+                Jin += wq_th_[static_cast<size_t>(j)] * wr[static_cast<size_t>(i)] / xi_r_[static_cast<size_t>(i)] * da;
+            }
+        JH = JK - Jin * (kappa_ / (8.0 * kPi));  // geometric units, as JK
+    }
+    o.T_H = Tsum / wsum;
+    o.T_H_spread = std::max(Tmax / o.T_H - 1.0, 1.0 - Tmin / o.T_H);
+    o.A_H = A;
+    o.J_H = JH / G;
+    o.M_phi = o.mass_komar;
+    o.J_phi = o.angmom;
+    o.M_H = 2.0 * o.T_H * o.A_H / (4.0 * G) + 2.0 * o.Omega_H * o.J_H;
+    o.mass_komar = o.M_phi + o.M_H;
+    o.angmom = o.J_phi + o.J_H;
+}
+
+void RotatingSolver::bh_node_rows(const Vec& x, int i, int j, double* Rn, double* Sn) const {
+    // Interior (and equatorial, with mirrored ghosts) rows of black-hole mode: the f, l rows divided
+    // by P, Q and written for F, L (bh_equations.inc). The stencils give d/drho; the equations take
+    // d/dr = rho' d/drho, d^2/dr^2 = rho'^2 d^2/drho^2 + rho'' d/drho.
+    const size_t base = idx(i, j, 0);
+    auto set = [&](size_t row, double rv, double sv) {
+        Rn[row - base] = rv;
+        if (Sn) Sn[row - base] = sv;
+    };
+    [[maybe_unused]] const bool want_scale = (Sn != nullptr);
+    [[maybe_unused]] const double omega = omega_of(x), kappa = kappa_, m = mval_, rH = rH_of(x);
+    double r, J1, J2;
+    bh_coords(i, rH, r, J1, J2);
+    [[maybe_unused]] const double sin_t = std::sin(theta_[static_cast<size_t>(j)]);
+    [[maybe_unused]] const double cos_t = std::cos(theta_[static_cast<size_t>(j)]);
+    auto dr = [&](int a, double& d1, double& d2, double& a1, double& a2) {
+        deriv_r(x, i, j, a, d1, d2, a1, a2);
+        d2 = J1 * J1 * d2 + J2 * d1;
+        a2 = J1 * J1 * a2 + std::abs(J2) * a1;
+        d1 *= J1;
+        a1 *= J1;
+    };
+    [[maybe_unused]] const double Fs = x[idx(i, j, F_f)], Ls = x[idx(i, j, F_l)], gs = x[idx(i, j, F_g)],
+                                  Ws = x[idx(i, j, F_W)], ps = x[idx(i, j, F_p)];
+    [[maybe_unused]] double F_r, F_rr, Fa_r, Fa_rr, F_t, F_tt, Fa_t, Fa_tt;
+    [[maybe_unused]] double L_r, L_rr, La_r, La_rr, L_t, L_tt, La_t, La_tt;
+    [[maybe_unused]] double g_r, g_rr, ga_r, ga_rr, g_t, g_tt, ga_t, ga_tt;
+    [[maybe_unused]] double W_r, W_rr, Wa_r, Wa_rr, W_t, W_tt, Wa_t, Wa_tt;
+    [[maybe_unused]] double p_r, p_rr, pa_r, pa_rr, p_t, p_tt, pa_t, pa_tt;
+    dr(F_f, F_r, F_rr, Fa_r, Fa_rr); deriv_t(x, i, j, F_f, F_t, F_tt, Fa_t, Fa_tt);
+    dr(F_l, L_r, L_rr, La_r, La_rr); deriv_t(x, i, j, F_l, L_t, L_tt, La_t, La_tt);
+    dr(F_g, g_r, g_rr, ga_r, ga_rr); deriv_t(x, i, j, F_g, g_t, g_tt, ga_t, ga_tt);
+    dr(F_W, W_r, W_rr, Wa_r, Wa_rr); deriv_t(x, i, j, F_W, W_t, W_tt, Wa_t, Wa_tt);
+    dr(F_p, p_r, p_rr, pa_r, pa_rr); deriv_t(x, i, j, F_p, p_t, p_tt, pa_t, pa_tt);
+    [[maybe_unused]] const double U = potential_U(p_, ps);
+    [[maybe_unused]] const double dU = potential_dU(p_, ps);
+    [[maybe_unused]] const double dUa = potential_dU_abs_terms(p_, ps);
+    // W through Z = r W_r - W = r^2 d_r(W/r) and Y = m W + omega r, which vanish at the horizon
+    [[maybe_unused]] const double Zs = r * W_r - Ws, Ys = m * Ws + omega * r;
+    double res_f, res_l, res_g, res_W, res_p;
+    double scale_f = 0, scale_l = 0, scale_g = 0, scale_W = 0, scale_p = 0;
+#include "bh_equations.inc"
+    set(idx(i, j, F_f), res_f, scale_f);
+    set(idx(i, j, F_l), res_l, scale_l);
+    set(idx(i, j, F_g), res_g, scale_g);
+    set(idx(i, j, F_W), res_W, scale_W);
+    if (j == Nt_ - 1 && eq_sign_[F_p] < 0) {
+        const double v = x[idx(i, j, F_p)];
+        set(idx(i, j, F_p), v, std::abs(v));
+    } else {
+        set(idx(i, j, F_p), res_p, scale_p);
+    }
+}
+
 void RotatingSolver::residual(const Vec& x, Vec& R, Vec* S) const {
     const size_t n = n_unknowns();
     R.assign(n, 0.0);
@@ -1129,13 +1323,18 @@ void RotatingSolver::residual(const Vec& x, Vec& R, Vec* S) const {
 
 void RotatingSolver::node_densities(const Vec& x, int i, int j, double& komar, double& charge, double& angmom,
                                     double* lorenz_out, double* lorenz_scale_out) const {
-    [[maybe_unused]] const double omega = x.back(), m = mval_;
-    [[maybe_unused]] const double fs = x[idx(i, j, F_f)], ls = x[idx(i, j, F_l)], gs = x[idx(i, j, F_g)],
-                                  Ws = x[idx(i, j, F_W)];
-    [[maybe_unused]] const double r = r_[static_cast<size_t>(i)];
+    [[maybe_unused]] const double omega = omega_of(x), m = mval_;
+    double fs, ls, gs, Ws, r;
+    phys(x, i, j, r, fs, ls, gs, Ws);
     [[maybe_unused]] const double sin_t = std::sin(theta_[static_cast<size_t>(j)]);
     [[maybe_unused]] const double cos_t = std::cos(theta_[static_cast<size_t>(j)]);
     double dens_komar = 0, dens_charge = 0, dens_angmom = 0;
+    if (bh_ && i == 0) {  // horizon: the densities vanish like rho (sqrt(-g) / f^2 ~ rho^-1, (omega r + m W)^2 ~ rho^4)
+        komar = charge = angmom = 0.0;
+        if (lorenz_out) *lorenz_out = 0.0;
+        if (lorenz_scale_out) *lorenz_scale_out = 0.0;
+        return;
+    }
     if (matter_ == Matter::Scalar) {
         [[maybe_unused]] const double ps = x[idx(i, j, F_p)];
         [[maybe_unused]] const double U = potential_U(p_, ps);
@@ -1183,6 +1382,13 @@ void RotatingSolver::node_densities(const Vec& x, int i, int j, double& komar, d
 #include "proca_densities.inc"
         if (lorenz_out) *lorenz_out = lorenz;
         if (lorenz_scale_out) *lorenz_scale_out = lorenz_scale;
+    }
+    if (bh_) {  // quadrature weights are in rho: dr = drho / rho'(r)
+        double rr, J1, J2;
+        bh_coords(i, rH_of(x), rr, J1, J2);
+        dens_komar /= J1;
+        dens_charge /= J1;
+        dens_angmom /= J1;
     }
     komar = dens_komar;
     charge = dens_charge;
@@ -1236,7 +1442,7 @@ void RotatingSolver::charge_gradient(const Vec& x, Vec& grad) const {
 
 RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
     Observables o;
-    [[maybe_unused]] const double omega = x.back(), m = static_cast<double>(m_);
+    [[maybe_unused]] const double omega = omega_of(x), m = static_cast<double>(m_);
     o.omega = omega;
     std::vector<double> shell_M(static_cast<size_t>(Nr_), 0.0), shell_Q(static_cast<size_t>(Nr_), 0.0);
     double lor_max = 0.0, lor_scale_max = 0.0;
@@ -1281,14 +1487,22 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
     // (R99_K) or of the charge (R99_Q); cumulative trapezoid in xi, dr = dxi / xi'(r).
     auto r99 = [&](const std::vector<double>& shell) {
         std::vector<double> cum(static_cast<size_t>(Nr_), 0.0);
-        auto g = [&](int i) { return (i == Nr_ - 1) ? 0.0 : shell[static_cast<size_t>(i)] / xi_r_[static_cast<size_t>(i)]; };
+        auto g = [&](int i) {
+            if (i == Nr_ - 1) return 0.0;
+            const double v = shell[static_cast<size_t>(i)] / xi_r_[static_cast<size_t>(i)];
+            return v;
+        };
         for (int i = 1; i < Nr_; ++i) cum[static_cast<size_t>(i)] = cum[static_cast<size_t>(i) - 1] + 0.5 * hr_ * (g(i - 1) + g(i));
         const double target = 0.99 * cum.back();
         int k = 1;
         while (k < Nr_ - 1 && cum[static_cast<size_t>(k)] < target) ++k;
         const double t = (target - cum[static_cast<size_t>(k) - 1]) / std::max(1e-300, cum[static_cast<size_t>(k)] - cum[static_cast<size_t>(k) - 1]);
         const int je = je_;
-        auto circ = [&](int i) { return r_[static_cast<size_t>(i)] * std::sqrt(x[idx(i, je, F_l)] / x[idx(i, je, F_f)]); };
+        auto circ = [&](int i) {
+            double rr, ff, ll, gg, WW;
+            phys(x, i, je, rr, ff, ll, gg, WW);
+            return (ff > 0.0) ? rr * std::sqrt(ll / ff) : 0.0;
+        };
         return (1.0 - t) * circ(k - 1) + t * circ(k);
     };
     o.R99_K = r99(shell_M);
@@ -1299,10 +1513,12 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         const int je = je_;
         std::vector<double> rr, ff, ll, WW;
         for (int i = 1; i + 1 < Nr_; ++i) {
-            rr.push_back(r_[static_cast<size_t>(i)]);
-            ff.push_back(x[idx(i, je, F_f)]);
-            ll.push_back(x[idx(i, je, F_l)]);
-            WW.push_back(x[idx(i, je, F_W)]);
+            double r1, f1, l1, g1, W1;
+            phys(x, i, je, r1, f1, l1, g1, W1);
+            rr.push_back(r1);
+            ff.push_back(f1);
+            ll.push_back(l1);
+            WW.push_back(W1);
         }
         o.lr = find_light_rings(rr, ff, ll, WW);
     }
@@ -1311,15 +1527,18 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         for (int i = 1; i + 1 < Nr_; ++i)
             for (int j = 0; j < Nt_; ++j) {
                 const double sn = std::sin(theta_[static_cast<size_t>(j)]);
-                const double f = x[idx(i, j, F_f)], l = x[idx(i, j, F_l)], W = x[idx(i, j, F_W)];
+                double rr1, f, l, g1, W;
+                phys(x, i, j, rr1, f, l, g1, W);
                 gmax = std::max(gmax, -f + l * sn * sn * W * W / f);
             }
         std::vector<double> rr, ff, ll, WW;
         for (int i = 1; i + 1 < Nr_; ++i) {
-            rr.push_back(r_[static_cast<size_t>(i)]);
-            ff.push_back(x[idx(i, je_, F_f)]);
-            ll.push_back(x[idx(i, je_, F_l)]);
-            WW.push_back(x[idx(i, je_, F_W)]);
+            double r1, f1, l1, g1, W1;
+            phys(x, i, je_, r1, f1, l1, g1, W1);
+            rr.push_back(r1);
+            ff.push_back(f1);
+            ll.push_back(l1);
+            WW.push_back(W1);
         }
         o.ergo = find_ergoregion(rr, ff, ll, WW, gmax);
     }
@@ -1328,14 +1547,17 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
     // at the two outermost finite radii and averaged over theta; G = kappa / (8 pi).
     if (kappa_ > 0.0 && Nr_ > 4) {
         const int i1 = Nr_ - 2, i2 = Nr_ - 3;
-        const double r1 = r_[static_cast<size_t>(i1)], r2 = r_[static_cast<size_t>(i2)];
+        const double r1 = bh_ ? rphys(x, i1) : r_[static_cast<size_t>(i1)];
+        const double r2 = bh_ ? rphys(x, i2) : r_[static_cast<size_t>(i2)];
         const std::vector<double> wt = simpson_weights(Nt_, ht_);
         double MG = 0.0, JG2 = 0.0, wsum = 0.0;
         for (int j = 0; j < Nt_; ++j) {
-            const double y1 = 1.0 - x[idx(i1, j, F_f)], y2 = 1.0 - x[idx(i2, j, F_f)];
+            double rr1, f1, l1, g1, W1, f2, W2;
+            phys(x, i1, j, rr1, f1, l1, g1, W1);
+            phys(x, i2, j, rr1, f2, l1, g1, W2);
+            const double y1 = 1.0 - f1, y2 = 1.0 - f2;
             // y = 2a/r - b/r^2: solve the 2x2 system for a
             const double a = (y1 * r1 * r1 - y2 * r2 * r2) / (2.0 * (r1 - r2));
-            const double W1 = x[idx(i1, j, F_W)], W2 = x[idx(i2, j, F_W)];
             // W = c/r^2 + d/r^3: c = (W1 r1^3 - W2 r2^3) / (r1 - r2)
             const double cc = (W1 * r1 * r1 * r1 - W2 * r2 * r2 * r2) / (r1 - r2);
             MG += wt[static_cast<size_t>(j)] * a;
@@ -1349,6 +1571,7 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         // So W -> -2 J G / r^2 in this convention (checked: |J_asym / J| = 1 to the fit accuracy).
         o.angmom_asym = -JG2 / wsum / (2.0 * G);
     }
+    if (bh_) bh_horizon(x, o);
     return o;
 }
 
@@ -1780,7 +2003,9 @@ bool RotatingSolver::newton_solve(Vec& x) {
 void RotatingSolver::write_profile(const std::string& path, const Vec& x) const {
     std::ofstream out(path);
     out << "# rotating star profile: matter=" << p_.matter << " potential=" << p_.potential << " m=" << m_ << " kappa=" << std::setprecision(12) << kappa_
-        << " omega=" << x.back() << "\n";
+        << " omega=" << omega_of(x);
+    if (bh_) out << " rH=" << rH_of(x) << " (black hole: columns f, l hold F = f/P, L = l/Q; r is rho = r_iso - rH^2/r_iso)";
+    out << "\n";
     out << "# radial map xi(r): L=" << map_.L;
     for (int k = 0; k < 2; ++k) {
         const RadialMap::Cluster& cl = map_.cl[static_cast<size_t>(k)];
@@ -1922,7 +2147,13 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         out << "# kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters"
                " J_over_M2 R99_K R99_Q C_K C_Q"
             << (p_.light_rings ? " light_rings" : "") << (p_.ergoregion ? " ergo_gtt_max" : "")
-            << (matter_ == Matter::Proca ? " lorenz" : "") << "\n";
+            << (matter_ == Matter::Proca ? " lorenz" : "")
+            << (bh_ ? " rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread" : "") << "\n";
+        if (bh_)
+            out << "# black hole (G = kappa/8pi): mass_komar = M_H + M_phi, angmom = J_H + J_phi, with J_H the horizon"
+                   " Komar integral and M_H = 2 T_H S + 2 Omega_H J_H (S = A_H/4G); J_phi = m Q. mass_asym, angmom_asym:"
+                   " ADM. smarr = (2 T_H S + 2 Omega_H (J_ADM - J_phi) + M_phi)/M_ADM - 1 (Herdeiro & Radu Eq. 7);"
+                   " J_check = (J_H + J_phi)/J_ADM - 1; T_H_spread = max|T_H(theta)/T_H - 1|. rH: isotropic horizon radius\n";
     }
     const Observables o = observables(x);
     out << std::scientific << std::setprecision(12) << kappa_ << ' ' << o.omega << ' ' << o.phi_max << ' '
@@ -1947,6 +2178,19 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         }
     }
     if (matter_ == Matter::Proca) out << ' ' << o.lorenz;
+    if (bh_) {
+        // Smarr (Herdeiro & Radu 2014, Eq. 7): M = 2 T_H S + 2 Omega_H (J - m Q) + M_phi, with the ADM M, J
+        const double G = kappa_ / (8.0 * kPi);
+        const double smarr = (2.0 * o.T_H * o.A_H / (4.0 * G) + 2.0 * o.Omega_H * (o.angmom_asym - o.J_phi) + o.M_phi) /
+                             o.mass_asym - 1.0;
+        const double jcheck = o.angmom / o.angmom_asym - 1.0;
+        out << ' ' << o.rH << ' ' << o.Omega_H << ' ' << o.T_H << ' ' << o.A_H << ' ' << o.M_H << ' ' << o.J_H << ' '
+            << o.M_phi << ' ' << o.J_phi << ' ' << smarr << ' ' << jcheck << ' ' << o.T_H_spread;
+        std::cout << "[info]   black hole: rH = " << o.rH << "  Omega_H = " << o.Omega_H << "  T_H = " << o.T_H
+                  << "  A_H = " << o.A_H << "  M_H = " << o.M_H << "  J_H = " << o.J_H << "  M_phi = " << o.M_phi
+                  << "  J_phi = " << o.J_phi << "  M_ADM = " << o.mass_asym << "  J_ADM = " << o.angmom_asym
+                  << "  Smarr " << smarr << "  (J_H + J_phi)/J_ADM - 1 = " << jcheck << "  T_H spread " << o.T_H_spread << "\n";
+    }
     out << '\n';
 }
 
@@ -1997,9 +2241,58 @@ bool RotatingSolver::run_impl() {
         return false;
     }
     setup_matter();
+    bh_ = p_.bh_rh > 0.0;
+    rH_ = bh_ ? p_.bh_rh : 0.0;
+    if (bh_) {
+        if (matter_ != Matter::Scalar || m_ < 1) {
+            std::cout << "[error] Black-hole mode (bh_rh > 0) needs matter = scalar and m_azimuthal >= 1.\n";
+            return false;
+        }
+        if (p_.charge_target > 0.0) {
+            std::cout << "[warn] Black-hole mode: charge_target is not supported; ignored.\n";
+            p_.charge_target = 0.0;
+        }
+        if (p_.corotating_radius > 0.0) {
+            std::cout << "[warn] Black-hole mode: corotating_radius is not used.\n";
+            p_.corotating_radius = 0.0;
+        }
+        if (p_.output_cartesian_values) {
+            std::cout << "[warn] Black-hole mode: output_cartesian_values is not supported; off.\n";
+            p_.output_cartesian_values = false;
+        }
+        std::cout << "[info] Black-hole mode: horizon at isotropic radius rH = " << rH_
+                  << ", synchronised hair omega = m Omega_H\n";
+    }
     map_.L = (p_.radial_scale > 0.0) ? p_.radial_scale : 1.0;
     build_grid();
     seed_analytic();
+    if (bh_ && std::getenv("BS_BH_KERR_TEST")) {
+        // Exact Kerr (phi = 0) on this grid: the residual is the truncation error, and the horizon and
+        // asymptotic observables must reproduce M, J, T_H, A_H of Kerr.
+        kappa_ = std::max(0.0, p_.kappa_target);
+        for (int j = 0; j < Nt_; ++j) for (int i = 0; i < Nr_; ++i) x_[idx(i, j, F_p)] = 0.0;
+        double M, a;
+        kerr_metric(x_, x_.back() / mval_, M, a);
+        Vec R, Sc;
+        residual(x_, R, &Sc);
+        double rmax[5] = {0, 0, 0, 0, 0}, smax[5] = {0, 0, 0, 0, 0};
+        for (int i = 0; i < Nr_; ++i)
+            for (int j = 0; j < Nt_; ++j)
+                for (int k = 0; k < 4; ++k) {
+                    rmax[k] = std::max(rmax[k], std::abs(R[idx(i, j, k)]));
+                    smax[k] = std::max(smax[k], std::abs(R[idx(i, j, k)]) / std::max(1e-300, Sc[idx(i, j, k)]));
+                }
+        std::cout << "[kerr-test] max |R| (f, l, g, W rows): " << rmax[0] << ' ' << rmax[1] << ' ' << rmax[2] << ' ' << rmax[3]
+                  << "; max |R|/scale: " << smax[0] << ' ' << smax[1] << ' ' << smax[2] << ' ' << smax[3] << "\n";
+        const Observables o = observables(x_);
+        const double G = kappa_ / (8.0 * kPi), rp = M + std::sqrt(M * M - a * a), rm = M - std::sqrt(M * M - a * a);
+        std::cout << std::setprecision(12) << "[kerr-test] M: ADM " << o.mass_asym << ", M_H " << o.M_H << " (exact " << M / G << ")\n"
+                  << "[kerr-test] J: ADM " << o.angmom_asym << ", J_H " << o.J_H << " (exact " << -a * M / G << ")\n"
+                  << "[kerr-test] T_H " << o.T_H << " (exact " << (rp - rm) / (4.0 * kPi * (rp * rp + a * a)) << "), spread " << o.T_H_spread << "\n"
+                  << "[kerr-test] A_H " << o.A_H << " (exact " << 4.0 * kPi * (rp * rp + a * a) << ")\n"
+                  << "[kerr-test] Omega_H " << o.Omega_H << " (exact " << -a / (rp * rp + a * a) << ")\n";
+        return true;
+    }
     if (!p_.init_file.empty() && p_.radial_grid == "adaptive") {
         if (init_map_valid_) {
             // the profile's own radial map: with the same Nr the nodes coincide (no radial interpolation)
@@ -2046,7 +2339,7 @@ bool RotatingSolver::run_impl() {
     omega_target_ = p_.omega_target;
     // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
     // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
-    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0;  // free Proca: none
+    const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0 && !bh_;  // free Proca: none
     kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
     // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
     const double sigma_final = p_.sigma;
@@ -2120,6 +2413,68 @@ bool RotatingSolver::run_impl() {
     }
     append_family(fam, x_, true);
     write_profile("bs2d.dat", x_);
+
+    // Black holes: march the horizon radius at fixed omega (secant predictor in rH, step control).
+    if (bh_ && p_.bh_rh_target > 0.0 && std::abs(p_.bh_rh_target - rH_) > 1e-14) {
+        const double target = p_.bh_rh_target;
+        double step = (p_.bh_rh_step != 0.0) ? std::abs(p_.bh_rh_step) : std::abs(target - rH_) / 20.0;
+        const double dir = (target > rH_) ? 1.0 : -1.0;
+        Vec x_prev;
+        double rh_prev = 0.0;
+        bool reached = false;
+        while (!reached) {
+            const Vec x_cur = x_;
+            const double rh_cur = rH_;
+            const double rh_new = (dir * (target - rh_cur) <= step) ? target : rh_cur + dir * step;
+            rH_ = rh_new;
+            build_grid();
+            if (!x_prev.empty()) {
+                const double s = (rh_new - rh_cur) / (rh_cur - rh_prev);
+                for (size_t k = 0; k < x_.size(); ++k) x_[k] = x_cur[k] + s * (x_cur[k] - x_prev[k]);
+            }
+            const bool ok = newton_solve(x_);
+            const double pm = ok ? observables(x_).phi_max : 0.0;
+            if (!ok || pm < p_.bh_phi_min) {
+                x_ = x_cur;
+                rH_ = rh_cur;
+                build_grid();
+                step *= 0.5;
+                if (ok) std::cout << "[info] rH march: phi_max " << pm << " < bh_phi_min at rH = " << rh_new << " (Kerr limit)\n";
+                if (step < 1e-7 * std::max(1.0, std::abs(target)) || (ok && step < 1e-4 * std::abs(target))) {
+                    std::cout << "[info] rH march stopped at rH = " << rH_ << "\n";
+                    break;
+                }
+                continue;
+            }
+            x_prev = x_cur;
+            rh_prev = rh_cur;
+            reached = (rh_new == target);
+            if (p_.radial_grid == "adaptive") {
+                const RadialMap want = wanted_map(x_);
+                if (map_drifted(want)) regrid(want, {&x_, &x_prev}, [&]() { return newton_solve(x_); });
+            }
+            append_family(fam, x_, false);
+            report("rH step");
+            std::cout << "[info]   rH = " << rH_ << ", step " << step << "\n";
+            write_profile("bs2d.dat", x_);
+            if (last_iterations_ <= 4) step *= 1.5;
+        }
+    }
+
+    if (bh_ && p_.bh_continuation == "rh") {
+        if (p_.continuation_mode != "arclength") {
+            std::cout << "[error] bh_continuation = rh needs continuation_mode = arclength.\n";
+            return false;
+        }
+        // the scalar unknown becomes rH (omega fixed): the arclength machinery runs unchanged on it
+        omega_fixed_ = x_.back();
+        bh_rh_free_ = true;
+        x_.back() = rH_;
+        const double st = (p_.bh_rh_step != 0.0) ? p_.bh_rh_step : 0.1 * rH_;
+        p_.delta_omega = -st;  // run_arclength steps to x.back() - delta_omega
+        std::cout << "[info] Black-hole family in rH at fixed omega = " << omega_fixed_ << ", first step " << st << "\n";
+        return run_arclength(fam);
+    }
 
     // single_model_phi_max > 0: follow the family by arclength (through folds) to the model with that phi_max.
     if (p_.continuation_mode == "arclength" || p_.single_model_phi_max > 0.0) return run_arclength(fam);
@@ -2242,7 +2597,7 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
     }
     // Right next to the fold the fixed-omega solve can fail both ways; the backward step is tried
     // first, then the forward one.
-    bool back_start = !p_.init_file.empty();
+    bool back_start = !p_.init_file.empty() && !bh_rh_free_;
     bool ok = !init_prev_.empty();  // a restart pair needs no omega step
     for (int pass = 0; pass < (back_start ? 2 : 1) && !ok; ++pass) {
         double d = (back_start && pass == 0) ? -dw : dw;
@@ -2341,8 +2696,21 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
             const double dM = o_new.mass_komar - o_cur.mass_komar, dQ = o_new.charge - o_cur.charge;
             const double wm = 0.5 * (o_new.omega + o_cur.omega), Qm = 0.5 * (o_new.charge + o_cur.charge);
             const double dw = o_new.omega - o_cur.omega;
-            const double viol = std::abs(dM - wm * dQ) /
-                                std::max(1e-300, std::abs(dM) + wm * std::abs(dQ) + Qm * std::abs(dw));
+            double viol = std::abs(dM - wm * dQ) /
+                          std::max(1e-300, std::abs(dM) + wm * std::abs(dQ) + Qm * std::abs(dw));
+            if (bh_) {
+                // Black holes: dM = T_H dS + Omega_H dJ (S = A_H / 4, G = 1 units: kappa / 8 pi)
+                const double G = kappa_ / (8.0 * kPi);
+                // T dS = (T S) d ln S: T S varies slowly where T ~ 1/rH and S ~ rH^2 (small horizons),
+                // so its midpoint is accurate even for steps that change rH by a large factor
+                const double S1 = o_cur.A_H / (4.0 * G), S2 = o_new.A_H / (4.0 * G);
+                const double TdS = 0.5 * (o_new.T_H * S2 + o_cur.T_H * S1) * std::log(S2 / S1);
+                const double Om = 0.5 * (o_new.Omega_H + o_cur.Omega_H), dJ = o_new.angmom_asym - o_cur.angmom_asym;
+                const double Jm = 0.5 * (o_new.angmom_asym + o_cur.angmom_asym);
+                const double dMa = o_new.mass_asym - o_cur.mass_asym;
+                viol = std::abs(dMa - TdS - Om * dJ) /
+                       std::max(1e-300, std::abs(dMa) + std::abs(TdS) + Om * std::abs(dJ) + Jm * std::abs(dw) / m_);
+            }
             if (viol > p_.first_law_tol) {
                 // The midpoint rule's own error grows with the step on a sharply curving branch:
                 // retry shorter first (this can only postpone a stop, never cause one).
@@ -2447,7 +2815,18 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
                 x_ = x_cur;
             }
         }
-        const double w = x_.back();
+        if (bh_ && o_cur.phi_max < p_.bh_phi_min) {
+            std::cout << "[info] Arclength: phi_max = " << o_cur.phi_max << " < bh_phi_min: Kerr limit (existence line) reached; stopping.\n";
+            break;
+        }
+        if (bh_rh_free_) {
+            const double rh = x_.back();
+            if (rh <= 1e-3 * std::abs(p_.delta_omega) || (p_.bh_rh_target > 0.0 && rh >= p_.bh_rh_target)) {
+                std::cout << "[info] Arclength: rH = " << rh << " left (0, bh_rh_target); stopping.\n";
+                break;
+            }
+        }
+        const double w = bh_rh_free_ ? o_cur.omega : x_.back();
         const double w_max = (p_.arclength_omega_max > 0.0) ? std::min(mB, p_.arclength_omega_max) : mB;
         if (w <= p_.arclength_omega_min || w >= w_max) {
             std::cout << "[info] Arclength: omega = " << w << " left (" << p_.arclength_omega_min << ", " << w_max

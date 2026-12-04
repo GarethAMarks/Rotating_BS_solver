@@ -963,6 +963,25 @@ the project files `boson_star_dipolar/data/`):
 - Weak-field ratios at equal $\omega$ (see README): all tend to 1, linearly in $1-\omega$ to within
   the scatter of the scalar references (which have fewer points near $\omega=1$).
 
+## Black holes with synchronised scalar hair (December 2026)
+
+- Formulation and checks: README, *Black holes with synchronised scalar hair*;
+  `tools/derive_hairy_bh.py` (horizon expansion, Kerr, Komar, horizon quantities, codegen).
+- Grid coordinate $\rho=r-r_H^2/r$ makes the regular unknowns even at the horizon; the existing
+  one-sided 2nd-order Neumann rows at $i=0$ are reused. The radial map (clusters, log band) acts on
+  $\rho$; the log band's inner scale also takes $r_H$ into account.
+- First version of $J_H$ fitted $W/r+\Omega_H=w_2\rho^2+w_4\rho^4$ from nodes 1, 2 and the horizon
+  Komar density $128r_H^5L^{3/2}w_2\sin^3\theta/F^2$: exact on Kerr but 25% off on hairy solutions
+  (near-horizon stencils), which showed up as a 1e-3 Smarr violation that did not converge with Nr.
+  Komar at node $\approx N_r/10$ minus the inner matter $J$ converges ($J$ check 9e-5, 2e-5, 1e-5 at
+  Nr 150, 300, 450).
+- First law for black holes: midpoint $T\,\Delta S$ errs by 10% on steps that double a small $r_H$
+  ($T\sim1/r_H$, $S\sim r_H^2$); the guard uses $(TS)_{\rm mid}\,\Delta\ln S$ (max 1%, median 1e-4).
+- Before the horizon-size continuation was added, a plain march in $r_H$ at $\omega=0.9$ stalled at a
+  fold ($r_H\approx0.0599$): below $\omega\approx0.9585$ the fixed-$\omega$ lines turn in $r_H$.
+- Open: Proca hair (same horizon rows for the metric; the Proca horizon expansion is not derived);
+  $m\ge2$ families; the near-extremal end of the $\omega<0.9585$ lines needs a throat-adapted grid.
+
 ## Next implementation milestones
 
 1. Rotating:
