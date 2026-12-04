@@ -15,7 +15,7 @@
 //   T.T = (2/(A B)) [(ka + B r s v_r)^2 + (kb + B s v_th)^2]  (K_ij = ka (n e + e n) + kb (th e + e th)),
 //   (B/A) [v_rr + (4/r + 3B_r/(2B)) v_r + (v_thth + (3 cot + 3B_th/(2B)) v_th)/r^2]
 //        = kappa (psi^6 - 1) S_varphi / (r s)^2,  S_varphi / (r s)^2 = -2 m (omega + m W/r) q^2 / sqrt(f).
-// rsf_conformal_matter = 1: the star's Pi is scaled as psi^-6 Pibar instead (|Pi|^2 -> psi^-12 |Pibar|^2,
+// rsf_conformal_matter = 1 (default): the star's Pi is scaled as psi^-6 Pibar instead (|Pi|^2 -> psi^-12 |Pibar|^2,
 // S_i -> psi^-6 Sbar_i), so the momentum source vanishes (v = 0) and Q is unchanged.
 // psi = 1, v = 0 solves them exactly without the RSF (the star's truncation error drops out).
 // Boundary rows as for f: d_r = 0 at r = 0, d_theta = 0 on the axis, psi = 1, v = 0 at infinity;

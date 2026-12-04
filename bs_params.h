@@ -186,10 +186,10 @@ struct BSParams {
     double rsf_amplitude = 0.0, rsf_r0 = 20.0, rsf_width = 2.0, rsf_sz = 1.0, rsf_srho = 1.0;
     int rsf_ring_power = 0;
     double rsf_tol = 1e-11;  // Newton tolerance on max |update| of psi and v
-    // 1: hold the star's matter fixed in the conformal sense instead (Pi = psi^-6 Pibar, York's
-    // scaling): the charge Q and the momentum constraint are then unchanged (v = 0); 0 (default):
-    // the physical Phi and Pi are held fixed, Q changes by the ring's psi^6 - 1 at the star
-    bool rsf_conformal_matter = false;
+    // 1 (default): hold the star's matter fixed in the conformal sense (Pi = psi^-6 Pibar, York's
+    // scaling): the charge Q and the momentum constraint are then unchanged (v = 0); 0: the
+    // physical Phi and Pi are held fixed, Q changes by the ring's psi^6 - 1 at the star
+    bool rsf_conformal_matter = true;
     bool rsf_solve = true;   // 0: no constraint solve (psi = 1, v = 0: plain superposition, for comparison)
     bool full_cartesian_grid = false;
     int cartesian_nphi = 16;

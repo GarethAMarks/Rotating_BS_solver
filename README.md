@@ -463,10 +463,11 @@ star's own slice, which is maximal:
 - the star's own constraints are subtracted (`ring_data.cpp` has the equations), so $\psi=1$, $v=0$
   is exact without the ring, and the star's truncation error does not enter.
 
-By default the physical $\Phi$ and $\Pi$ of the star are held fixed. Its charge then changes by the
-factor $\psi^6$ of the ring's potential (about $3\times10^{-3}$ in the example below), and $v$ absorbs
-the change in the momentum constraint. With `rsf_conformal_matter = 1`, $\Pi$ is instead scaled as
-$\psi^{-6}\bar\Pi$ (York's scaling): $Q$ is unchanged and $v=0$. Either way, the field profiles are
+By default (`rsf_conformal_matter = 1`) the star's $\Pi$ is scaled as $\psi^{-6}\bar\Pi$ (York's
+scaling), so its Noether charge $Q$ is unchanged and $v=0$. With `rsf_conformal_matter = 0` the
+physical $\Phi$ and $\Pi$ of the star are held fixed instead. Its charge then changes by the factor
+$\psi^6$ of the ring's potential (about $3\times10^{-3}$ in the example below), and $v$ absorbs the
+change in the momentum constraint. Either way, the field profiles are
 fixed in coordinates, so the star sits in a coordinate frame rescaled by the ring's nearly constant
 interior $\psi^4$, which is a perturbation of relative size $\psi^4-1$.
 
@@ -750,7 +751,7 @@ These change speed and memory, not the solutions.
 | `rsf_ring` | `0` | `1`: add a massless real scalar field ring to the final model and solve the constraints again with the matter held fixed (see [real scalar field rings](#real-scalar-field-rings-rsf_ring)). Needs `output_cartesian_values = 1`, scalar matter, no black hole. |
 | `rsf_amplitude`, `rsf_r0`, `rsf_width` | `0`, `20`, `2` | $a$, $r_0$, $w$ of the profile. |
 | `rsf_sz`, `rsf_srho`, `rsf_ring_power` | `1`, `1`, `0` | $s_z$, $s_\rho$, $p$ of the profile. |
-| `rsf_conformal_matter` | `0` | `1`: scale the star's $\Pi$ as $\psi^{-6}$ (keeps $Q$; $v=0$) instead of holding it fixed. |
+| `rsf_conformal_matter` | `1` | `1`: scale the star's $\Pi$ as $\psi^{-6}$ (keeps $Q$; $v=0$); `0`: hold the physical $\Pi$ fixed. |
 | `rsf_solve` | `1` | `0`: skip the constraint solve (plain superposition, for comparison). |
 | `rsf_tol` | `1e-11` | Newton tolerance on the largest update of $\psi$ and $v$. |
 
