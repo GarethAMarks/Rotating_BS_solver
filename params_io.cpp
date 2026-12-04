@@ -81,6 +81,12 @@ BSParams read_params(const std::string& file_path) {
     fill_parameter(line, std::string("first_law_tol = "), p.first_law_tol, true);
     fill_parameter(line, std::string("first_law_retries = "), p.first_law_retries, true);
     fill_parameter(line, std::string("corotating_radius = "), p.corotating_radius, true);
+    fill_parameter(line, std::string("bh_rh = "), p.bh_rh, true);
+    fill_parameter(line, std::string("bh_rh_target = "), p.bh_rh_target, true);
+    fill_parameter(line, std::string("bh_rh_step = "), p.bh_rh_step, true);
+    fill_parameter(line, std::string("bh_phi_min = "), p.bh_phi_min, true);
+    fill_parameter(line, std::string("bh_seed_kerr = "), p.bh_seed_kerr, true);
+    fill_parameter(line, std::string("bh_continuation = "), p.bh_continuation, true);
     fill_parameter(line, std::string("write_bsdata_per_step = "), p.write_bsdata_per_step, true);
 
     fill_parameter(line, std::string("use_qball_bootstrap = "), p.use_qball_bootstrap, true);

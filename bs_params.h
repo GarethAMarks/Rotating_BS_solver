@@ -98,6 +98,23 @@ struct BSParams {
     int first_law_retries = 2;         // halve the step this many times before stopping on a violation
     double first_law_tol = 0.05;       // rotating: stop once consecutive models violate dM = omega dQ by more
                                        // than this (relative; 0 disables)
+    // Black holes with synchronised scalar hair (rotating solver, scalar matter, m >= 1):
+    // bh_rh > 0 puts an event horizon at the isotropic radius r = bh_rh (Herdeiro & Radu 2014). The
+    // field rotates with the horizon, omega = m Omega_H; the unknowns are F = f / P, L = l / Q (P, Q:
+    // Schwarzschild-like horizon factors) on a grid in rho = r - rH^2 / r. See tools/derive_hairy_bh.py.
+    double bh_rh = 0.0;
+    // > 0: after the first model, march the horizon radius at fixed omega from bh_rh to this value
+    // (toward the Kerr limit when larger; it stops early when phi_max falls below bh_phi_min).
+    double bh_rh_target = 0.0;
+    double bh_rh_step = 0.0;       // first step of that march (0: (bh_rh_target - bh_rh) / 20)
+    double bh_phi_min = 1e-4;
+    // 1: seed the metric with the Kerr black hole of this rH and Omega_H = omega_target / m (the
+    // scalar seed rot_seed_amp / rot_seed_width on top). Otherwise the metric starts flat (F = L = g = 1).
+    int bh_seed_kerr = 0;
+    // Black-hole families (continuation_mode = arclength): "omega" follows omega at fixed rH; "rh"
+    // follows rH at fixed omega (through its turning points; first step bh_rh_step, sign = direction),
+    // stopping at rH -> 0 (boson star), at bh_rh_target if > 0, or at phi_max < bh_phi_min (Kerr).
+    std::string bh_continuation = "omega";      // stop a black-hole family once phi_max falls below this (Kerr limit)
     // Target kappa to continue to (default: 8*pi ~ natural units G=1)
     double kappa_target = 25.132741228718345; // 8*pi
 
