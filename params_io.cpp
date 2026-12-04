@@ -111,6 +111,16 @@ BSParams read_params(const std::string& file_path) {
         fill_parameter(line, std::string("light_rings = "), p.light_rings, true);
         fill_parameter(line, std::string("ergoregion = "), p.ergoregion, true);
         fill_parameter(line, std::string("output_cartesian_values = "), p.output_cartesian_values, true);
+        fill_parameter(line, std::string("rsf_ring = "), p.rsf_ring, true);
+        fill_parameter(line, std::string("rsf_amplitude = "), p.rsf_amplitude, true);
+        fill_parameter(line, std::string("rsf_r0 = "), p.rsf_r0, true);
+        fill_parameter(line, std::string("rsf_width = "), p.rsf_width, true);
+        fill_parameter(line, std::string("rsf_sz = "), p.rsf_sz, true);
+        fill_parameter(line, std::string("rsf_srho = "), p.rsf_srho, true);
+        fill_parameter(line, std::string("rsf_ring_power = "), p.rsf_ring_power, true);
+        fill_parameter(line, std::string("rsf_tol = "), p.rsf_tol, true);
+        fill_parameter(line, std::string("rsf_solve = "), p.rsf_solve, true);
+        fill_parameter(line, std::string("rsf_conformal_matter = "), p.rsf_conformal_matter, true);
         fill_parameter(line, std::string("full_cartesian_grid = "), p.full_cartesian_grid, true);
         fill_parameter(line, std::string("cartesian_nphi = "), p.cartesian_nphi, true);
         fill_parameter(line, std::string("radial_scale = "), p.radial_scale, true);
