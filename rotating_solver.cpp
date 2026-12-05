@@ -2057,19 +2057,8 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
         out << "# varphi = 0 half-plane (y = 0, x >= 0). At azimuth varphi, with R = rotation by varphi about z:"
                " beta^i, S_i -> R v; gamma_ij, K_ij -> R T R^T; (Phi, Pi) -> e^{i m varphi} (Phi, Pi), m = "
             << mval_ << "; alpha, rho unchanged\n";
-    const bool ring = ring_active_ && scalar;
-    const double cscale = ring ? ring_scale_ : 1.0;
-    if (ring)
-        out << "# with a massless real scalar field psi_rsf (action -(1/2) dpsi dpsi, Pi_rsf = n^a d_a psi_rsf, axisymmetric,"
-               " unchanged by rotations) and the constraints re-solved (rsf_ring): gamma = psi^4 gamma_star,"
-               " K_ij = psi^-2 (A_star + L V)_ij; rho and S_i include psi_rsf; alpha, beta^i, Phi, Pi of the star."
-               " rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0 << " rsf_width=" << p_.rsf_width
-            << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho << " rsf_ring_power=" << p_.rsf_ring_power
-            << " rsf_match_interior=" << p_.rsf_match_interior << " (coordinates = " << cscale
-            << " x the star's, psi_inf = " << psi_inf_ << ")\n";
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
-    if (ring) out << " psi_rsf Pi_rsf";
     out << "\n" << std::scientific << std::setprecision(12);
     std::vector<double> cph(static_cast<size_t>(nphi)), sph(static_cast<size_t>(nphi));
     for (int k = 0; k < nphi; ++k) {
@@ -2097,14 +2086,6 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                     v *= sg; dr *= sg; dt *= -sg; drt *= -sg;
                 }
             };
-            auto fld_ring = [&](int a, double& v, double& dr, double& dt, double& drt) {
-                double d2, a1, a2, ad;
-                v = ring_[idx(i, j, a)];
-                deriv_r(ring_, i, j, a, dr, d2, a1, a2);
-                deriv_t(ring_, i, j, a, dt, d2, a1, a2);
-                deriv_rt(ring_, i, j, a, drt, ad);
-                if (mirror) { dt = -dt; drt = -drt; }  // psi, v even about the equator
-            };
             double f, l, g, W, fr, ft, frt, dum;
             fld(F_f, f, fr, ft, frt);
             fld(F_l, l, dum, dum, dum);
@@ -2113,37 +2094,9 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
             fld(F_W, W, Wr, Wt, Wrt);
             const double Wor = (i == 0) ? Wr : W / r;       // W / r
             const double Wtor = (i == 0) ? Wrt : Wt / r;    // W_theta / r
-            const double sf = std::sqrt(f);
-            double A = l * g / f, B = l / f;
+            const double sf = std::sqrt(f), A = l * g / f, B = l / f;
             const double kc = -l * s / (2.0 * f * sf);
-            double ka = kc * (Wr - Wor), kb = kc * Wtor;
-            double rsf = 0.0, rsf_grad = 0.0, pi_scale = 1.0;  // Pi = pi_scale x the star's Pi
-            double An = A, Bn = B;
-            if (ring) {
-                // gamma = psi^4 gammabar, K_ij = psi^-2 (Abar + L V)_ij with (L V)_{r varphi} = B r^2 s^2 v_r,
-                // (L V)_{theta varphi} = B r^2 s^2 v_theta, i.e. ka += B r s v_r, kb += B s v_theta
-                double ps, v, vr, vt, dum2;
-                fld_ring(F_f, ps, dum2, dum2, dum2);
-                fld_ring(F_l, v, vr, vt, dum2);
-                ka = (ka + B * r * s * vr) / (ps * ps);
-                kb = (kb + B * s * vt) / (ps * ps);
-                const double p4 = ps * ps * ps * ps;
-                A *= p4;
-                B *= p4;
-                double R0r, R0t;
-                rsf_profile(r, th, rsf, R0r, R0t);
-                if (p_.rsf_conformal_matter) pi_scale = 1.0 / (p4 * ps * ps);
-                rsf_grad = (R0r * R0r + ((i == 0) ? 0.0 : R0t * R0t / (r * r))) / A;
-                // output coordinates x_out = sc x (rsf_match_interior; sc = psi_inf^2): covariant
-                // tensors / sc^2 (gamma = (psi/psi_inf)^4 gammabar), beta^i x sc, S_i / sc
-                const double sc2 = cscale * cscale;
-                An = A;  // rho below needs the solve-coordinate components (derivatives are in them)
-                Bn = B;
-                A /= sc2;
-                B /= sc2;
-                ka /= sc2;
-                kb /= sc2;
-            }
+            const double ka = kc * (Wr - Wor), kb = kc * Wtor;
             double p = 0, pr = 0, ptor = 0, q = 0, U = 0;
             if (scalar) {
                 double pt, prt;
@@ -2157,16 +2110,14 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                 U = potential_U(p_, std::abs(p));
             }
             const double wq = omega + m * Wor;
-            const double rho = (scalar ? pi_scale * pi_scale * wq * wq * p * p / f + (pr * pr + ptor * ptor) / An + m * m * q * q / Bn + U : 0.0)
-                               + 0.5 * rsf_grad;
-            const double Se = scalar ? -2.0 * pi_scale * m * wq * p * q / sf : 0.0;  // S_i = Se e_i
+            const double rho = scalar ? wq * wq * p * p / f + (pr * pr + ptor * ptor) / A + m * m * q * q / B + U : 0.0;
+            const double Se = scalar ? -2.0 * m * wq * p * q / sf : 0.0;  // S_i = Se e_i
             for (int k = 0; k < nphi; ++k) {
                 const double cp = cph[static_cast<size_t>(k)], sp = sph[static_cast<size_t>(k)];
                 const double n[3] = {s * cp, s * sp, c}, tv[3] = {c * cp, c * sp, -s}, e[3] = {-sp, cp, 0.0};
-                const double ro = cscale * r;
-                out << ro << ' ' << th << ' ' << 2.0 * M_PI * k / nphi << ' ' << ro * n[0] << ' ' << ro * n[1] << ' '
-                    << ro * n[2] << ' ' << sf;
-                for (int a = 0; a < 3; ++a) out << ' ' << -cscale * W * s * e[a];
+                out << r << ' ' << th << ' ' << 2.0 * M_PI * k / nphi << ' ' << r * n[0] << ' ' << r * n[1] << ' '
+                    << r * n[2] << ' ' << sf;
+                for (int a = 0; a < 3; ++a) out << ' ' << -W * s * e[a];
                 static const int ij[6][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 1}, {1, 2}, {2, 2}};
                 for (const auto& p2 : ij)
                     out << ' ' << (p2[0] == p2[1] ? A : 0.0) + (B - A) * e[p2[0]] * e[p2[1]];
@@ -2177,11 +2128,9 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                 if (scalar) {
                     const double cm = std::cos(m * 2.0 * M_PI * k / nphi), sm = std::sin(m * 2.0 * M_PI * k / nphi);
                     // Pi = i (wq / sqrt f) Phi
-                    const double pw = pi_scale * wq / sf;
-                    out << ' ' << p * cm << ' ' << p * sm << ' ' << -pw * p * sm << ' ' << pw * p * cm << ' ' << rho;
-                    for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a] / cscale;
+                    out << ' ' << p * cm << ' ' << p * sm << ' ' << -wq / sf * p * sm << ' ' << wq / sf * p * cm << ' ' << rho;
+                    for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a];
                 }
-                if (ring) out << ' ' << rsf << ' ' << 0.0;
                 out << '\n';
             }
         }
@@ -2250,13 +2199,7 @@ bool RotatingSolver::run() {
     const bool ok = run_impl();
     if (ok && p_.output_cartesian_values) {
         write_profile("bs2d.dat", x_);  // the same model: its header carries kappa and omega
-        if (p_.rsf_ring) {
-            write_cartesian("bs3d_cartesian_background.dat", x_);
-            if (!solve_rsf_ring(x_)) return false;
-        }
         write_cartesian("bs3d_cartesian.dat", x_);
-    } else if (ok && p_.rsf_ring) {
-        std::cout << "[warn] rsf_ring needs output_cartesian_values = 1; no ring data written.\n";
     }
     const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::cout << "[info] Newton iterations " << n_newton_its_ << ", GMRES iterations " << n_gmres_its_
@@ -2397,8 +2340,7 @@ bool RotatingSolver::run_impl() {
     // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
     // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
     const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0 && !bh_;  // free Proca: none
-    // a restart (init_file) holds a model at kappa_target already: no Q-ball start and kappa ramp
-    kappa_ = (qballs && p_.init_file.empty()) ? 0.0 : std::max(0.0, p_.kappa_target);
+    kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
     // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
     const double sigma_final = p_.sigma;
     const bool sigma_ramp = p_.potential == "solitonic" && p_.sigma_start > 0.0 && p_.sigma_start != sigma_final;

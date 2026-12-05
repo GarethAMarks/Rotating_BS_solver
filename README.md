@@ -438,79 +438,6 @@ Herdeiro & Radu's (2015) configurations IV and V, and the tabulated $M$, $J$ fal
 $\omega$ to all printed digits. (Their table's "$J_H/J=2.4\%$" for config. III disagrees with its own
 $J_H/J=0.002/0.85$; ours is 0.25%.)
 
-### Real scalar field rings (`rsf_ring`)
-
-Initial data for perturbing a rotating scalar star with infalling massless radiation, an
-axisymmetric version of the setup of Hawley & Choptuik (2000). With `rsf_ring = 1` (and
-`output_cartesian_values = 1`) the final model gets a massless real scalar field $\psi_R$ with action
-$-\frac12(\partial\psi_R)^2$, time-symmetric ($\Pi_R=0$, so half of it falls in):
-
-$$\psi_R=a\Big(\frac{\rho}{r_0}\Big)^{2p}\Big[e^{-(R-r_0)^2/w^2}+e^{-(R+r_0)^2/w^2}\Big],\qquad
-R=\sqrt{(z/s_z)^2+(\rho/s_\rho)^2},$$
-
-with $\rho=r\sin\theta$ and $z=r\cos\theta$. For $p=0$ and $s_z=s_\rho=1$ this is a spherical shell,
-the $m=0$ member of the ansatz of Choptuik et al. (2004) used by Marouda et al. (2025). $p>0$, or
-$s_z<s_\rho$, flattens it into a ring.
-
-The constraints are then solved again with the matter held fixed, by a conformal method on the
-star's own slice, which is maximal:
-
-- the physical data are $\gamma_{ij}=\psi^4\bar\gamma_{ij}$ and
-  $K^{ij}=\psi^{-10}(\bar A^{ij}+(\bar LV)^{ij})$, with $K=0$, $V=v\,\partial_\varphi$, and
-  $\bar\gamma$, $\bar A$ the star's;
-- the unknowns are $\psi(r,\theta)$ and $v(r,\theta)$, solved by Newton's method with a coloured
-  finite-difference Jacobian and an exact sparse LU;
-- the star's own constraints are subtracted (`ring_data.cpp` has the equations), so $\psi=1$, $v=0$
-  is exact without the ring, and the star's truncation error does not enter.
-
-By default (`rsf_conformal_matter = 1`) the star's $\Pi$ is scaled as $\psi^{-6}\bar\Pi$ (York's
-scaling), so its Noether charge $Q$ is unchanged and $v=0$. With `rsf_conformal_matter = 0` the
-physical $\Phi$ and $\Pi$ of the star are held fixed instead. Its charge then changes by the factor
-$\psi^6$ of the ring's potential (about $3\times10^{-3}$ in the example below), and $v$ absorbs the
-change in the momentum constraint.
-
-With $\psi\to1$ at infinity the star would sit in a metric rescaled by the ring's nearly constant
-interior $\psi^4$: its physical size grows by $\psi^2$ at fixed $Q$, so it is no longer in
-equilibrium and starts to breathe. By default (`rsf_match_interior = 1`) the solver avoids this. It
-sets $\psi=\psi_\infty$ at infinity, and iterates $\psi_\infty$ until the energy-weighted mean of
-$\psi$ over the star is 1. It then writes the data in coordinates rescaled by $\psi_\infty^2$, which
-are asymptotically flat again. The star then keeps the geometry of the isolated model, up to the
-variation of $\psi$ across it (the ring's tidal field). The ring parameters refer to the output
-coordinates. `rsf_match_interior = 0` keeps $\psi_\infty=1$.
-
-The log reports what the solve does to the star alone: its $Q$, its $J$ (both unchanged with
-`rsf_conformal_matter = 1`, and $J=mQ$), its energy $E_\star=\int\rho_\star\,dV$, and the mean and
-range of $\psi$ over it. It also reports the ADM masses of the star, of the star with the ring, and
-of the ring alone (from a second solve on a flat background, `rsf_isolated_reference`). For the
-example below with $r_0=40$:
-
-| | $a$ | mean $\psi$ on the star (range) | $E_\star/E_\star^{(0)}-1$ | $M_{\rm ring}$ | $M-M_\star-M_{\rm ring}$ |
-|---|---|---|---|---|---|
-| $\psi_\infty=1$ | 0.005 | 1.00040 (1.00038 to 1.00044) | $-5.7\times10^{-5}$ | 0.0373 | $-4.7\times10^{-5}$ |
-| matched | 0.005 | 1 (0.999985 to 1.000013) | $6\times10^{-8}$ | 0.0373 | $-5.1\times10^{-5}$ |
-| $\psi_\infty=1$ | 0.03 | 1.0148 (1.0143 to 1.0164) | $1.6\times10^{-3}$ | 1.365 | $2.0\times10^{-3}$ |
-| matched | 0.03 | 1 (0.9995 to 1.0004) | $2\times10^{-6}$ | 1.365 | $-1.9\times10^{-3}$ |
-
-Evolved with 2DChombo at $a=0.03$, $\max|\phi|$ of the unmatched star oscillates by 7% before the
-ring arrives (t < 28). The matched star stays at its initial value to $10^{-4}$.
-
-`bs3d_cartesian.dat` then holds the solved data, with the extra columns `psi_rsf` and `Pi_rsf`.
-The unperturbed star goes to `bs3d_cartesian_background.dat`. `rsf_solve = 0` writes the plain
-superposition, for comparison. `tools/check_cartesian_constraints.py` checks the result.
-
-Example: $m=1$ mini star with $\omega=0.9$ ($N_r=400$, $N_\theta=41$), and a ring with $a=0.005$,
-$r_0=30$, $w=4$, $p=2$ (peak $\psi_R=0.0052$, $\psi\le1.0006$):
-
-| data | $\|\mathcal H\|_2$ | $\|\mathcal M\|_2$ |
-|---|---|---|
-| star alone | $4.7\times10^{-9}$ | $2.1\times10^{-10}$ |
-| star + ring, superposed (`rsf_solve = 0`), $r_0=40$ | $1.6\times10^{-6}$ | $2.1\times10^{-10}$ |
-| star + ring, solved, $r_0=40$: $N_r=200,400,800$ | $1.1\times10^{-6},\ 1.1\times10^{-7},\ 6.4\times10^{-9}$ | $5\times10^{-9},\ 2\times10^{-10},\ 9\times10^{-12}$ |
-
-The solved data converge at about fourth order. The superposed data do not converge. The radial
-nodes are sparse at the ring's radius, because the adaptive map clusters them on the star, so
-$N_r$ has to resolve the width $w$ there.
-
 ### The 1D solver (`sequence_mode = spherical`)
 
 - **Unknowns.** The fields $\phi$, $f$ and $l$ on a uniform grid in $\bar r=r/(1+r)\in[0,1]$, plus two
@@ -771,14 +698,6 @@ These change speed and memory, not the solutions.
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |
 | `full_cartesian_grid` | `0` | `0`: `bs3d_cartesian.dat` holds the $\varphi=0$ half-plane, with the rotation rule for other $\varphi$ in its header. `1`: `cartesian_nphi` values of $\varphi$. |
 | `cartesian_nphi` | `16` | With `full_cartesian_grid = 1`: number of $\varphi$ points. The constraint checker needs an even value $\ge 8$. |
-| `rsf_ring` | `0` | `1`: add a massless real scalar field ring to the final model and solve the constraints again with the matter held fixed (see [real scalar field rings](#real-scalar-field-rings-rsf_ring)). Needs `output_cartesian_values = 1`, scalar matter, no black hole. |
-| `rsf_amplitude`, `rsf_r0`, `rsf_width` | `0`, `20`, `2` | $a$, $r_0$, $w$ of the profile. |
-| `rsf_sz`, `rsf_srho`, `rsf_ring_power` | `1`, `1`, `0` | $s_z$, $s_\rho$, $p$ of the profile. |
-| `rsf_conformal_matter` | `1` | `1`: scale the star's $\Pi$ as $\psi^{-6}$ (keeps $Q$; $v=0$); `0`: hold the physical $\Pi$ fixed. |
-| `rsf_match_interior` | `1` | `1`: choose $\psi_\infty$ so that $\psi=1$ on the star and rescale the output coordinates by $\psi_\infty^2$; `0`: $\psi_\infty=1$. |
-| `rsf_isolated_reference` | `1` | Also solve for the ring alone on a flat background, to report its ADM mass. |
-| `rsf_solve` | `1` | `0`: skip the constraint solve (plain superposition, for comparison). |
-| `rsf_tol` | `1e-11` | Newton tolerance on the largest update of $\psi$ and $v$. |
 
 ## Environment variables
 
@@ -865,7 +784,6 @@ bs_params.h                 all parameters and their defaults
 params_io.{h,cpp}           parameter file reader
 solver.{h,cpp}              1D spherical solver (BosonStarSolver)
 rotating_solver.{h,cpp}     2D rotating solver (RotatingSolver), grids, continuation, diagnostics
-ring_data.cpp               real scalar field ring around the final star: constraint solve (rsf_ring)
 *_equations.inc, *_densities.inc   generated field equations and densities (scalar, Proca, Dirac)
 potentials.{h,cpp}          scalar potentials
 linear_solvers.{h,cpp}      dense / banded / sparse linear algebra wrappers
@@ -912,9 +830,3 @@ docs/                       development notes and figures
   arXiv:1211.3202.
 - P. Cunha, E. Berti, C. Herdeiro, *Light-ring stability for ultracompact objects*, Phys. Rev. Lett.
   (2017), arXiv:1708.04211.
-- S. H. Hawley, M. W. Choptuik, *Boson stars driven to the brink of black hole formation*, Phys. Rev.
-  D 62, 104024 (2000), arXiv:gr-qc/0007039.
-- M. W. Choptuik, E. W. Hirschmann, S. L. Liebling, F. Pretorius, *Critical collapse of a complex
-  scalar field with angular momentum*, Phys. Rev. Lett. 93, 131101 (2004), arXiv:gr-qc/0405101.
-- K. Marouda, D. Cors, H. R. Rüter, A. Vañó-Viñuales, D. Hilditch, *Twist and higher modes of a
-  complex scalar field at the threshold of collapse* (2025), arXiv:2511.04649.
