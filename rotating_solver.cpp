@@ -2118,6 +2118,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
             const double kc = -l * s / (2.0 * f * sf);
             double ka = kc * (Wr - Wor), kb = kc * Wtor;
             double rsf = 0.0, rsf_grad = 0.0, pi_scale = 1.0;  // Pi = pi_scale x the star's Pi
+            double An = A, Bn = B;
             if (ring) {
                 // gamma = psi^4 gammabar, K_ij = psi^-2 (Abar + L V)_ij with (L V)_{r varphi} = B r^2 s^2 v_r,
                 // (L V)_{theta varphi} = B r^2 s^2 v_theta, i.e. ka += B r s v_r, kb += B s v_theta
@@ -2136,6 +2137,8 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                 // output coordinates x_out = sc x (rsf_match_interior; sc = psi_inf^2): covariant
                 // tensors / sc^2 (gamma = (psi/psi_inf)^4 gammabar), beta^i x sc, S_i / sc
                 const double sc2 = cscale * cscale;
+                An = A;  // rho below needs the solve-coordinate components (derivatives are in them)
+                Bn = B;
                 A /= sc2;
                 B /= sc2;
                 ka /= sc2;
@@ -2154,7 +2157,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                 U = potential_U(p_, std::abs(p));
             }
             const double wq = omega + m * Wor;
-            const double rho = (scalar ? pi_scale * pi_scale * wq * wq * p * p / f + (pr * pr + ptor * ptor) / A + m * m * q * q / B + U : 0.0)
+            const double rho = (scalar ? pi_scale * pi_scale * wq * wq * p * p / f + (pr * pr + ptor * ptor) / An + m * m * q * q / Bn + U : 0.0)
                                + 0.5 * rsf_grad;
             const double Se = scalar ? -2.0 * pi_scale * m * wq * p * q / sf : 0.0;  // S_i = Se e_i
             for (int k = 0; k < nphi; ++k) {
@@ -2394,7 +2397,8 @@ bool RotatingSolver::run_impl() {
     // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
     // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
     const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0 && !bh_;  // free Proca: none
-    kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
+    // a restart (init_file) holds a model at kappa_target already: no Q-ball start and kappa ramp
+    kappa_ = (qballs && p_.init_file.empty()) ? 0.0 : std::max(0.0, p_.kappa_target);
     // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
     const double sigma_final = p_.sigma;
     const bool sigma_ramp = p_.potential == "solitonic" && p_.sigma_start > 0.0 && p_.sigma_start != sigma_final;

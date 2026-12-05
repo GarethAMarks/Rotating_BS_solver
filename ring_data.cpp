@@ -304,6 +304,7 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
     // the coupled solve; with rsf_match_interior, iterate psi_inf (and the output scale psi_inf^2,
     // which moves the ring in the solve coordinates) until the star's mean psi is 1
     RingStats st{};
+    double pin_prev = 0.0, err_prev = 0.0;
     for (int outer = 0; outer < 40; ++outer) {
         ring_set_profile();
         if (!ring_newton(x, y, outer > 0)) return false;
@@ -313,7 +314,12 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
         std::cout << "[info] RSF ring: psi_inf " << std::setprecision(15) << psi_inf_ << ", mean psi on the star - 1 = "
                   << err << std::setprecision(6) << "\n";
         if (std::abs(err) < 1e-12) break;
-        psi_inf_ -= err;
+        // secant in psi_inf (a plain step psi_inf -= err to start)
+        double step = -err;
+        if (outer > 0 && err != err_prev) step = -err * (psi_inf_ - pin_prev) / (err - err_prev);
+        pin_prev = psi_inf_;
+        err_prev = err;
+        psi_inf_ += step;
         ring_scale_ = psi_inf_ * psi_inf_;
         if (outer == 39) { std::cout << "[error] RSF ring: interior matching did not converge\n"; return false; }
     }
