@@ -22,6 +22,11 @@
 // the output coordinates are then psi_inf^2 x the solve coordinates (write_cartesian).
 // Boundary rows as for f: d_r = 0 at r = 0, d_theta = 0 on the axis, psi = psi_inf, v = 0 at infinity;
 // the equator by mirror ghosts (psi, v even).
+// Black holes (bh_rh > 0): the same equations in the isotropic radius r (r_ holds rho = r - rH^2/r, so
+// d/dr = rho' d/drho, d^2/dr^2 = rho'^2 d^2/drho^2 + rho'' d/drho), the background from f = P F, l = Q L
+// with the signed lapse sP sqrt(F), and d_rho psi = d_rho v = 0 on the horizon: psi and v are even under
+// the inversion r -> rH^2/r, so the data stay symmetric across the bridge (with a mirror image of the
+// ring on the second sheet, inside the horizon).
 #include "rotating_solver.h"
 
 #include <cmath>
@@ -66,13 +71,17 @@ void RotatingSolver::ring_residual(const Vec& x, const Vec& y, Vec& R) const {
             if (i == 0) { R[k] = d1r0(j, F_f); R[k + 1] = d1r0(j, F_l); continue; }
             if (j == 0) { R[k] = d1t0(i, F_f); R[k + 1] = d1t0(i, F_l); continue; }
             const RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
-            const double r = r_[static_cast<size_t>(i)], th = theta_[static_cast<size_t>(j)];
+            double r, J1, J2;
+            ring_coords(i, r, J1, J2);
+            const double th = theta_[static_cast<size_t>(j)];
             const double s = std::sin(th), cot = std::cos(th) / s;
             double pr, prr, pt, ptt, vr, vrr, vt, vtt, a1, a2;
             deriv_r(y, i, j, F_f, pr, prr, a1, a2);
             deriv_t(y, i, j, F_f, pt, ptt, a1, a2);
             deriv_r(y, i, j, F_l, vr, vrr, a1, a2);
             deriv_t(y, i, j, F_l, vt, vtt, a1, a2);
+            prr = J1 * J1 * prr + J2 * pr; pr *= J1;  // d/drho -> d/dr (black holes; J1 = 1, J2 = 0 otherwise)
+            vrr = J1 * J1 * vrr + J2 * vr; vr *= J1;
             const double lap = (prr + (2.0 / r + 0.5 * b.Br / b.B) * pr + (ptt + (cot + 0.5 * b.Bt / b.B) * pt) / (r * r)) / b.A;
             const double KKbs = 2.0 / (b.A * b.B) * (b.ka * b.ka + b.kb * b.kb);
             const double Rbar = KKbs + 2.0 * kappa * (b.kin + b.grad + b.U);
@@ -93,9 +102,10 @@ void RotatingSolver::ring_set_profile() {
     for (int i = 1; i + 1 < Nr_; ++i)
         for (int j = 1; j < Nt_; ++j) {
             RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
+            double r, J1, J2;
+            ring_coords(i, r, J1, J2);
             double R0, R0r, R0t;
-            rsf_profile(r_[static_cast<size_t>(i)], theta_[static_cast<size_t>(j)], R0, R0r, R0t);
-            const double r = r_[static_cast<size_t>(i)];
+            rsf_profile(r, theta_[static_cast<size_t>(j)], R0, R0r, R0t);
             b.gradR = (R0r * R0r + R0t * R0t / (r * r)) / b.A;
         }
 }
@@ -123,15 +133,17 @@ RotatingSolver::RingStats RotatingSolver::ring_stats(const Vec& x, const Vec& y)
             st.J += w * a * mscale;
             if (i == 0 || j == 0) continue;  // r = 0, axis: zero volume
             const RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
-            const double r = r_[static_cast<size_t>(i)], sn = std::sin(theta_[static_cast<size_t>(j)]);
-            const double dV = w * b.A * std::sqrt(b.B) * r * r * sn * p6;  // sqrt(gamma) dr dth dvarphi
+            double r, J1, J2;
+            ring_coords(i, r, J1, J2);
+            const double sn = std::sin(theta_[static_cast<size_t>(j)]);
+            const double dV = w / J1 * b.A * std::sqrt(b.B) * r * r * sn * p6;  // sqrt(gamma) dr dth dvarphi
             const double kin = p_.rsf_conformal_matter ? b.kin / (p6 * p6) : b.kin;
             const double rs = kin + b.U + b.grad / p4;
             st.E_star += dV * rs;
             st.E_rsf += dV * 0.5 * b.gradR / p4;
             const double rb = b.kin + b.grad + b.U;
             if (rb > 1e-3 * rho_max) {
-                const double wr = w * b.A * std::sqrt(b.B) * r * r * sn * rb;
+                const double wr = w / J1 * b.A * std::sqrt(b.B) * r * r * sn * rb;
                 st.psi_star += wr * ps;
                 wsum += wr;
                 st.psi_min_star = std::min(st.psi_min_star, ps);
@@ -143,10 +155,10 @@ RotatingSolver::RingStats RotatingSolver::ring_stats(const Vec& x, const Vec& y)
     const int i = Nr_ - 3;
     double num = 0.0, den = 0.0;
     for (int j = 0; j < Nt_; ++j) {
-        double pr, prr, a1, a2;
+        double pr, prr, a1, a2, r, J1, J2;
         deriv_r(y, i, j, F_f, pr, prr, a1, a2);
-        const double r = r_[static_cast<size_t>(i)];
-        num += wq_th_[static_cast<size_t>(j)] * (-2.0 * r * r * pr);
+        ring_coords(i, r, J1, J2);
+        num += wq_th_[static_cast<size_t>(j)] * (-2.0 * r * r * J1 * pr);
         den += wq_th_[static_cast<size_t>(j)];
     }
     st.dM = num / den;
@@ -230,11 +242,12 @@ bool RotatingSolver::ring_newton(const Vec& x, Vec& y, bool quiet) const {
 }
 
 bool RotatingSolver::solve_rsf_ring(const Vec& x) {
-    if (matter_ != Matter::Scalar || bh_ || theta_full_) {
-        std::cout << "[error] rsf_ring needs scalar matter, no black hole and theta in [0, pi/2].\n";
+    if (matter_ != Matter::Scalar || theta_full_) {
+        std::cout << "[error] rsf_ring needs scalar matter and theta in [0, pi/2].\n";
         return false;
     }
-    const double omega = x.back(), m = mval_;
+    const double omega = omega_of(x), m = mval_, rH = bh_ ? rH_of(x) : 0.0;
+    if (bh_) rH_ = rH_of(x);  // ring_coords uses rH_ (rh families keep rH in x)
     psi_inf_ = 1.0;
     ring_scale_ = 1.0;
     // background at the nodes (interior formulas of write_cartesian; boundary nodes are not used)
@@ -242,21 +255,31 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
     double max_rsf = 0.0;
     for (int i = 1; i + 1 < Nr_; ++i) {
         for (int j = 1; j < Nt_; ++j) {
-            const double r = r_[static_cast<size_t>(i)], th = theta_[static_cast<size_t>(j)];
+            const double th = theta_[static_cast<size_t>(j)];
             const double s = std::sin(th);
-            double f, fr, ft, l, lr, lt, g, W, Wr, Wt, p, pr, pt, d2, a1, a2;
-            f = x[idx(i, j, F_f)]; l = x[idx(i, j, F_l)]; g = x[idx(i, j, F_g)]; W = x[idx(i, j, F_W)];
+            double r, J1, J2;
+            ring_coords(i, r, J1, J2);
+            // F, L: the stored metric functions (f, l without a black hole; with one f = P F, l = Q L)
+            double F, Fr, Ft, L, Lr, Lt, g, W, Wr, Wt, p, pr, pt, d2, a1, a2;
+            F = x[idx(i, j, F_f)]; L = x[idx(i, j, F_l)]; g = x[idx(i, j, F_g)]; W = x[idx(i, j, F_W)];
             p = x[idx(i, j, F_p)];
-            deriv_r(x, i, j, F_f, fr, d2, a1, a2); deriv_t(x, i, j, F_f, ft, d2, a1, a2);
-            deriv_r(x, i, j, F_l, lr, d2, a1, a2); deriv_t(x, i, j, F_l, lt, d2, a1, a2);
+            deriv_r(x, i, j, F_f, Fr, d2, a1, a2); deriv_t(x, i, j, F_f, Ft, d2, a1, a2);
+            deriv_r(x, i, j, F_l, Lr, d2, a1, a2); deriv_t(x, i, j, F_l, Lt, d2, a1, a2);
             deriv_r(x, i, j, F_W, Wr, d2, a1, a2); deriv_t(x, i, j, F_W, Wt, d2, a1, a2);
             deriv_r(x, i, j, F_p, pr, d2, a1, a2); deriv_t(x, i, j, F_p, pt, d2, a1, a2);
+            Fr *= J1; Lr *= J1; Wr *= J1; pr *= J1;
+            // P, Q, signed sqrt(P) and c = Q / P = (1 + rH/r)^4 with dc/dr
+            const double sP = bh_ ? (r - rH) / (r + rH) : 1.0, P = sP * sP;
+            const double Qf = bh_ ? std::pow(1.0 - rH * rH / (r * r), 2) : 1.0;
+            const double c = bh_ ? std::pow(1.0 + rH / r, 4) : 1.0;
+            const double cr = bh_ ? -4.0 * rH / (r * r) * std::pow(1.0 + rH / r, 3) : 0.0;
+            const double f = P * F, l = Qf * L;
             RingNode b;
-            b.A = l * g / f;
-            b.B = l / f;
-            b.Br = (lr * f - l * fr) / (f * f);
-            b.Bt = (lt * f - l * ft) / (f * f);
-            const double sf = std::sqrt(f), kc = -l * s / (2.0 * f * sf);
+            b.B = c * L / F;
+            b.A = b.B * g;
+            b.Br = cr * L / F + c * (Lr * F - L * Fr) / (F * F);
+            b.Bt = c * (Lt * F - L * Ft) / (F * F);
+            const double sf = sP * std::sqrt(F), kc = -l * s / (2.0 * f * sf);
             b.ka = kc * (Wr - W / r);
             b.kb = kc * Wt / r;
             const double q = (m == 0.0) ? 0.0 : p / (r * s);

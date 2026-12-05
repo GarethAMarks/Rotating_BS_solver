@@ -2203,6 +2203,8 @@ void RotatingSolver::write_cartesian_bh(const std::string& path, const Vec& x) c
     // increasing) and then r > rH. gamma_ij ~ psi^4 diverges at r -> 0 (the second sheet's infinity).
     const int ntf = 2 * (Nt_ - 1) + 1;  // theta in [0, pi]
     const double omega = omega_of(x), m = mval_, rH = rH_of(x);
+    const bool ring = ring_active_;
+    const double cscale = ring ? ring_scale_ : 1.0;  // output coordinates = cscale x solve coordinates
     std::ofstream out(path);
     out << "# conventions: ds^2 = -alpha^2 dt^2 + gamma_ij (dx^i + beta^i dt)(dx^j + beta^j dt);"
            " K_ij = -(1/(2 alpha)) (d_t gamma_ij - D_i beta_j - D_j beta_i)\n";
@@ -2211,39 +2213,66 @@ void RotatingSolver::write_cartesian_bh(const std::string& path, const Vec& x) c
     out << "# varphi = 0 half-plane (y = 0, x >= 0). At azimuth varphi, with R = rotation by varphi about z:"
            " beta^i, S_i -> R v; gamma_ij, K_ij -> R T R^T; (Phi, Pi) -> e^{i m varphi} (Phi, Pi), m = "
         << mval_ << "; alpha, rho unchanged\n";
-    out << std::setprecision(15) << "# black hole: bh_rh = " << rH << " omega = " << omega
+    if (ring)
+        out << "# with a massless real scalar field psi_rsf (action -(1/2) dpsi dpsi, Pi_rsf = n^a d_a psi_rsf, axisymmetric,"
+               " unchanged by rotations) and the constraints re-solved (rsf_ring): gamma = psi^4 gamma_star,"
+               " K_ij = psi^-2 (A_star + L V)_ij; rho and S_i include psi_rsf; alpha, beta^i, Phi, Pi of the black hole."
+               " psi, v and psi_rsf are even under the inversion (a mirror ring inside the horizon)."
+               " rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0 << " rsf_width=" << p_.rsf_width
+            << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho << " rsf_ring_power=" << p_.rsf_ring_power
+            << " rsf_match_interior=" << p_.rsf_match_interior << " (coordinates = " << cscale
+            << " x the solve's, psi_inf = " << psi_inf_ << ")\n";
+    out << std::setprecision(15) << "# black hole: bh_rh = " << cscale * rH << " omega = " << omega
         << " (isotropic horizon radius; both sheets of the bridge, r < rH is the image of r > rH under r -> rH^2/r;"
            " signed lapse alpha = (r - rH)/(r + rH) sqrt(F); conformal factor of Schwarzschild psi = 1 + rH/r)\n";
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz"
-           " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz\n";
+           " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz" << (ring ? " psi_rsf Pi_rsf" : "") << "\n";
     out << std::scientific << std::setprecision(12);
-    // one row; Wd = r d(W/r)/dr (= W_r - W/r), pth = d phi / d theta
+    // one row (solve coordinates in, output coordinates out); Wd = r d(W/r)/dr (= W_r - W/r),
+    // pth = d phi / d theta; ring: ps = psi, vr, vt = d_r v, d_theta v, R0, R0r, R0t = psi_rsf and its derivatives
     auto row = [&](double r, double sP, double F, double L, double g, double Wor, double Wd, double Wtor,
-                   double p, double pr, double pth, double th, double s, double c) {
+                   double p, double pr, double pth, double th, double s, double c,
+                   double ps, double vr, double vt, double R0, double R0r, double R0t) {
         const double P = sP * sP, Qf = std::pow(1.0 - rH * rH / (r * r), 2);
         const double f = P * F, l = Qf * L, al = sP * std::sqrt(F);
-        const double A = l * g / f, B = l / f;
+        double A = l * g / f, B = l / f;
         const double kc = -l * s / (2.0 * f * al);
-        const double ka = kc * Wd, kb = kc * Wtor;
+        double ka = kc * Wd, kb = kc * Wtor;
+        double pi_scale = 1.0, rsf_grad = 0.0;
+        if (ring) {
+            ka = (ka + B * r * s * vr) / (ps * ps);
+            kb = (kb + B * s * vt) / (ps * ps);
+            const double p4 = ps * ps * ps * ps;
+            A *= p4;
+            B *= p4;
+            if (p_.rsf_conformal_matter) pi_scale = 1.0 / (p4 * ps * ps);
+            rsf_grad = (R0r * R0r + R0t * R0t / (r * r)) / A;
+        }
+        const double An = A, Bn = B;  // solve-coordinate components for rho (derivatives are in them)
+        const double sc2 = cscale * cscale;
+        A /= sc2; B /= sc2; ka /= sc2; kb /= sc2;
         double q = 0.0;
         if (m != 0.0) q = (s > 0.0) ? p / (r * s) : pth / (r * c);
         const double U = potential_U(p_, std::abs(p));
         const double ptor = pth / r;
         const double wq = omega + m * Wor;
-        const double rho = wq * wq * p * p / f + (pr * pr + ptor * ptor) / A + m * m * q * q / B + U;
-        const double Se = -2.0 * m * wq * p * q / al;
+        const double rho = pi_scale * pi_scale * wq * wq * p * p / f + (pr * pr + ptor * ptor) / An
+                           + m * m * q * q / Bn + U + 0.5 * rsf_grad;
+        const double Se = -2.0 * pi_scale * m * wq * p * q / al;
         const double n[3] = {s, 0.0, c}, tv[3] = {c, 0.0, -s}, e[3] = {0.0, 1.0, 0.0};
-        out << r << ' ' << th << ' ' << 0.0 << ' ' << r * n[0] << ' ' << 0.0 << ' ' << r * n[2] << ' ' << al;
-        for (int a = 0; a < 3; ++a) out << ' ' << -Wor * r * s * e[a];
+        const double ro = cscale * r;
+        out << ro << ' ' << th << ' ' << 0.0 << ' ' << ro * n[0] << ' ' << 0.0 << ' ' << ro * n[2] << ' ' << al;
+        for (int a = 0; a < 3; ++a) out << ' ' << -cscale * Wor * r * s * e[a];
         static const int ij[6][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 1}, {1, 2}, {2, 2}};
         for (const auto& p2 : ij) out << ' ' << (p2[0] == p2[1] ? A : 0.0) + (B - A) * e[p2[0]] * e[p2[1]];
         for (const auto& p2 : ij) {
             const int a = p2[0], b = p2[1];
             out << ' ' << ka * (n[a] * e[b] + e[a] * n[b]) + kb * (tv[a] * e[b] + e[a] * tv[b]);
         }
-        const double pw = wq / al;  // Pi = i (wq / alpha) Phi
+        const double pw = pi_scale * wq / al;  // Pi = i (wq / alpha) Phi
         out << ' ' << p << ' ' << 0.0 << ' ' << 0.0 << ' ' << pw * p << ' ' << rho;
-        for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a];
+        for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a] / cscale;
+        if (ring) out << ' ' << R0 << ' ' << 0.0;
         out << '\n';
     };
     for (int pass = 0; pass < 2; ++pass) {
@@ -2276,19 +2305,32 @@ void RotatingSolver::write_cartesian_bh(const std::string& path, const Vec& x) c
                 fld(F_p, p, pr, pt);
                 const double Wor = W / r, Wd = Wr - Wor, Wtor = Wt / r;
                 const double sP = (r - rH) / (r + rH);
+                double ps = 1.0, vr = 0.0, vt = 0.0, R0 = 0.0, R0r = 0.0, R0t = 0.0;
+                if (ring) {
+                    double d2, a1, a2, dum;
+                    ps = ring_[idx(i, j, F_f)];
+                    deriv_r(ring_, i, j, F_l, vr, d2, a1, a2);
+                    vr *= J1;
+                    deriv_t(ring_, i, j, F_l, vt, d2, a1, a2);
+                    if (mirror) vt = -vt;  // v even about the equator
+                    rsf_profile(r, th, R0, R0r, R0t);
+                    (void)dum;
+                }
                 if (!inner) {
-                    row(r, sP, F, L, g, Wor, Wd, Wtor, p, pr, pt, th, s, c);
+                    row(r, sP, F, L, g, Wor, Wd, Wtor, p, pr, pt, th, s, c, ps, vr, vt, R0, R0r, R0t);
                 } else {
                     // image point r' = rH^2 / r: even fields keep their values, d/dr' = -(r/rH)^2 d/dr,
-                    // so r' d(W/r)/dr' = -r d(W/r)/dr and sP' = -sP
+                    // so r' d(W/r)/dr' = -r d(W/r)/dr and sP' = -sP (psi, v, psi_rsf are even too)
                     const double rp = rH * rH / r, k2 = (r / rH) * (r / rH);
-                    row(rp, -sP, F, L, g, Wor, -Wd, Wtor, p, -k2 * pr, pt, th, s, c);
+                    row(rp, -sP, F, L, g, Wor, -Wd, Wtor, p, -k2 * pr, pt, th, s, c, ps, -k2 * vr, vt, R0, -k2 * R0r,
+                        R0t);
                 }
             }
         }
     }
     std::cout << "[info] wrote " << path << " (black hole, both sheets: " << 2 * (Nr_ - 2) << " x " << ntf
-              << " points, r in [" << rH * rH / rphys(x, Nr_ - 2) << ", " << rphys(x, Nr_ - 2) << "])\n";
+              << " points, r in [" << cscale * rH * rH / rphys(x, Nr_ - 2) << ", " << cscale * rphys(x, Nr_ - 2)
+              << "])\n";
 }
 
 void RotatingSolver::append_family(const std::string& path, const Vec& x, bool header) const {

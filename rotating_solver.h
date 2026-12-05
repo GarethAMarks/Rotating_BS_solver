@@ -279,6 +279,11 @@ private:
     bool ring_active_ = false;
     Vec ring_;
     struct RingNode { double A, B, Br, Bt, ka, kb, kin, grad, U, mom, gradR; };
+    // physical (isotropic) radius of node i and d rho/dr, d^2 rho/dr^2 (1, 0 without a black hole)
+    void ring_coords(int i, double& r, double& J1, double& J2) const {
+        if (bh_) { bh_coords(i, rH_, r, J1, J2); return; }
+        r = r_[static_cast<size_t>(i)]; J1 = 1.0; J2 = 0.0;
+    }
     std::vector<RingNode> ring_bg_;
     void append_family(const std::string& path, const Vec& x, bool header) const;
 };
