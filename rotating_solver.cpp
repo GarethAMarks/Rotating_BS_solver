@@ -2025,6 +2025,7 @@ void RotatingSolver::write_profile(const std::string& path, const Vec& x) const 
 }
 
 void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) const {
+    if (bh_) { write_cartesian_bh(path, x); return; }
     // 3+1 split of the stationary metric with its own lapse alpha = sqrt(f) and shift
     // beta^varphi = -W/r, in Cartesian components (x, y, z; z = rotation axis), at t = 0, on the
     // spherical polar grid: the solver's r nodes (without r = infinity), theta on [0, pi] (the
@@ -2189,6 +2190,107 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
     std::cout << "[info] wrote " << path << " (" << Nr_ - 1 << " x " << ntf << " x " << nphi << " points)\n";
 }
 
+void RotatingSolver::write_cartesian_bh(const std::string& path, const Vec& x) const {
+    // Black-hole mode: the 3+1 data of write_cartesian on the whole Einstein-Rosen bridge. The metric
+    // f = P F, l = Q L with P = ((r - rH)/(r + rH))^2, Q = (1 - rH^2/r^2)^2 is invariant under the
+    // inversion r -> r' = rH^2/r (F, L, g, phi, W/r are even in rho = r - rH^2/r), so the solver's
+    // exterior nodes r > rH also give the second sheet at r' < rH: the same F, L, g, phi, W/r, with
+    // d/dr' = -(r/rH)^2 d/dr on even functions. The lapse is the signed one, alpha = sP sqrt(F),
+    // sP = (r - rH)/(r + rH) (odd under the inversion, zero on the bifurcation sphere), so that
+    // Pi = n^a d_a Phi and K_ij refer to one continuous future normal; alpha is only a gauge choice for
+    // the evolution, which may replace it (e.g. by psi^-2, psi = 1 + rH/r). The horizon node itself
+    // (alpha = 0, Pi and K_ij as 0/0 limits) is left out: the rows run over r' (second sheet,
+    // increasing) and then r > rH. gamma_ij ~ psi^4 diverges at r -> 0 (the second sheet's infinity).
+    const int ntf = 2 * (Nt_ - 1) + 1;  // theta in [0, pi]
+    const double omega = omega_of(x), m = mval_, rH = rH_of(x);
+    std::ofstream out(path);
+    out << "# conventions: ds^2 = -alpha^2 dt^2 + gamma_ij (dx^i + beta^i dt)(dx^j + beta^j dt);"
+           " K_ij = -(1/(2 alpha)) (d_t gamma_ij - D_i beta_j - D_j beta_i)\n";
+    out << "#   scalar: action -dPhi* dPhi - U(|Phi|), Phi = phi(r,theta) e^{i(omega t + m varphi)}; Pi = n^a d_a Phi"
+           " = (d_t Phi - beta^i d_i Phi)/alpha; rho = n^a n^b T_ab, S_i = -gamma_i^a n^b T_ab\n";
+    out << "# varphi = 0 half-plane (y = 0, x >= 0). At azimuth varphi, with R = rotation by varphi about z:"
+           " beta^i, S_i -> R v; gamma_ij, K_ij -> R T R^T; (Phi, Pi) -> e^{i m varphi} (Phi, Pi), m = "
+        << mval_ << "; alpha, rho unchanged\n";
+    out << std::setprecision(15) << "# black hole: bh_rh = " << rH << " omega = " << omega
+        << " (isotropic horizon radius; both sheets of the bridge, r < rH is the image of r > rH under r -> rH^2/r;"
+           " signed lapse alpha = (r - rH)/(r + rH) sqrt(F); conformal factor of Schwarzschild psi = 1 + rH/r)\n";
+    out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz"
+           " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz\n";
+    out << std::scientific << std::setprecision(12);
+    // one row; Wd = r d(W/r)/dr (= W_r - W/r), pth = d phi / d theta
+    auto row = [&](double r, double sP, double F, double L, double g, double Wor, double Wd, double Wtor,
+                   double p, double pr, double pth, double th, double s, double c) {
+        const double P = sP * sP, Qf = std::pow(1.0 - rH * rH / (r * r), 2);
+        const double f = P * F, l = Qf * L, al = sP * std::sqrt(F);
+        const double A = l * g / f, B = l / f;
+        const double kc = -l * s / (2.0 * f * al);
+        const double ka = kc * Wd, kb = kc * Wtor;
+        double q = 0.0;
+        if (m != 0.0) q = (s > 0.0) ? p / (r * s) : pth / (r * c);
+        const double U = potential_U(p_, std::abs(p));
+        const double ptor = pth / r;
+        const double wq = omega + m * Wor;
+        const double rho = wq * wq * p * p / f + (pr * pr + ptor * ptor) / A + m * m * q * q / B + U;
+        const double Se = -2.0 * m * wq * p * q / al;
+        const double n[3] = {s, 0.0, c}, tv[3] = {c, 0.0, -s}, e[3] = {0.0, 1.0, 0.0};
+        out << r << ' ' << th << ' ' << 0.0 << ' ' << r * n[0] << ' ' << 0.0 << ' ' << r * n[2] << ' ' << al;
+        for (int a = 0; a < 3; ++a) out << ' ' << -Wor * r * s * e[a];
+        static const int ij[6][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 1}, {1, 2}, {2, 2}};
+        for (const auto& p2 : ij) out << ' ' << (p2[0] == p2[1] ? A : 0.0) + (B - A) * e[p2[0]] * e[p2[1]];
+        for (const auto& p2 : ij) {
+            const int a = p2[0], b = p2[1];
+            out << ' ' << ka * (n[a] * e[b] + e[a] * n[b]) + kb * (tv[a] * e[b] + e[a] * tv[b]);
+        }
+        const double pw = wq / al;  // Pi = i (wq / alpha) Phi
+        out << ' ' << p << ' ' << 0.0 << ' ' << 0.0 << ' ' << pw * p << ' ' << rho;
+        for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a];
+        out << '\n';
+    };
+    for (int pass = 0; pass < 2; ++pass) {
+        const bool inner = pass == 0;
+        for (int ii = 1; ii + 1 < Nr_; ++ii) {
+            const int i = inner ? Nr_ - 1 - ii : ii;  // inner sheet: r' = rH^2 / r increasing
+            double r, J1, J2;
+            bh_coords(i, rH, r, J1, J2);
+            for (int jf = 0; jf < ntf; ++jf) {
+                const bool mirror = jf > Nt_ - 1;
+                const int j = mirror ? 2 * (Nt_ - 1) - jf : jf;
+                const double th = (jf == ntf - 1) ? M_PI : M_PI * jf / (ntf - 1);
+                const double s = (jf == 0 || jf == ntf - 1) ? 0.0 : std::sin(th), c = std::cos(th);
+                auto fld = [&](int a, double& v, double& dr, double& dt) {
+                    double d2, a1, a2;
+                    v = x[idx(i, j, a)];
+                    deriv_r(x, i, j, a, dr, d2, a1, a2);  // d/drho
+                    dr *= J1;                              // d/dr
+                    deriv_t(x, i, j, a, dt, d2, a1, a2);
+                    if (mirror) {
+                        const double sg = (eq_sign_[a] < 0) ? -1.0 : 1.0;
+                        v *= sg; dr *= sg; dt *= -sg;
+                    }
+                };
+                double F, L, g, W, Wr, Wt, p, pr, pt, dum1, dum2;
+                fld(F_f, F, dum1, dum2);
+                fld(F_l, L, dum1, dum2);
+                fld(F_g, g, dum1, dum2);
+                fld(F_W, W, Wr, Wt);
+                fld(F_p, p, pr, pt);
+                const double Wor = W / r, Wd = Wr - Wor, Wtor = Wt / r;
+                const double sP = (r - rH) / (r + rH);
+                if (!inner) {
+                    row(r, sP, F, L, g, Wor, Wd, Wtor, p, pr, pt, th, s, c);
+                } else {
+                    // image point r' = rH^2 / r: even fields keep their values, d/dr' = -(r/rH)^2 d/dr,
+                    // so r' d(W/r)/dr' = -r d(W/r)/dr and sP' = -sP
+                    const double rp = rH * rH / r, k2 = (r / rH) * (r / rH);
+                    row(rp, -sP, F, L, g, Wor, -Wd, Wtor, p, -k2 * pr, pt, th, s, c);
+                }
+            }
+        }
+    }
+    std::cout << "[info] wrote " << path << " (black hole, both sheets: " << 2 * (Nr_ - 2) << " x " << ntf
+              << " points, r in [" << rH * rH / rphys(x, Nr_ - 2) << ", " << rphys(x, Nr_ - 2) << "])\n";
+}
+
 void RotatingSolver::append_family(const std::string& path, const Vec& x, bool header) const {
     std::ofstream out(path, header ? std::ios::trunc : std::ios::app);
     if (header) {
@@ -2313,9 +2415,9 @@ bool RotatingSolver::run_impl() {
             std::cout << "[warn] Black-hole mode: corotating_radius is not used.\n";
             p_.corotating_radius = 0.0;
         }
-        if (p_.output_cartesian_values) {
-            std::cout << "[warn] Black-hole mode: output_cartesian_values is not supported; off.\n";
-            p_.output_cartesian_values = false;
+        if (p_.output_cartesian_values && p_.full_cartesian_grid) {
+            std::cout << "[warn] Black-hole mode: full_cartesian_grid is not supported; varphi = 0 only.\n";
+            p_.full_cartesian_grid = 0;
         }
         std::cout << "[info] Black-hole mode: horizon at isotropic radius rH = " << rH_
                   << ", synchronised hair omega = m Omega_H\n";

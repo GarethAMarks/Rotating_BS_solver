@@ -260,6 +260,8 @@ private:
     // 3+1 data in Cartesian components on the spherical polar grid (output_cartesian_values);
     // closed forms verified by tools/verify_cartesian.py.
     void write_cartesian(const std::string& path, const Vec& x) const;
+    // Black-hole mode: both sheets of the Einstein-Rosen bridge (inversion r -> rH^2/r), signed lapse.
+    void write_cartesian_bh(const std::string& path, const Vec& x) const;
 
     // Massless real scalar field ring added to the final model (rsf_ring; ring_data.cpp): the
     // constraint solve for the conformal factor psi and the shift-like potential v (V = v d_varphi),
