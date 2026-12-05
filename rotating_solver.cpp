@@ -2340,7 +2340,8 @@ bool RotatingSolver::run_impl() {
     // Dipolar (odd) stars: no flat-space start either. Two opposite-phase lobes repel and only
     // gravity holds them together; at kappa = 0 Newton pushes the lobes apart along the axis.
     const bool qballs = matter_ == Matter::Scalar && potential_has_qballs(p_) && p_.scalar_parity > 0 && !bh_;  // free Proca: none
-    kappa_ = qballs ? 0.0 : std::max(0.0, p_.kappa_target);
+    // a restart (init_file) holds a model at kappa_target already: no Q-ball start and kappa ramp
+    kappa_ = (qballs && p_.init_file.empty()) ? 0.0 : std::max(0.0, p_.kappa_target);
     // sigma_start > 0 (solitonic): start at this sigma, then ramp to sigma (step 2b below).
     const double sigma_final = p_.sigma;
     const bool sigma_ramp = p_.potential == "solitonic" && p_.sigma_start > 0.0 && p_.sigma_start != sigma_final;
