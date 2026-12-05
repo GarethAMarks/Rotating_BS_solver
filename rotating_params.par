@@ -120,6 +120,19 @@ ergoregion = 0                 # 1: max g_tt per model (column ergo_gtt_max; > 0
 output_cartesian_values = 0    # 1: also write bs3d_cartesian.dat for the final model: lapse, shift, gamma_ij, K_ij (Cartesian components), scalar Phi, Pi, rho, S_i
 full_cartesian_grid = 0        # 0: bs3d_cartesian.dat holds the varphi = 0 half-plane (rotation rule in its header) | 1: cartesian_nphi values of varphi
 cartesian_nphi = 16            # with full_cartesian_grid = 1: varphi points
+# massless real scalar field ring around the final star, constraints re-solved (README: real scalar field rings)
+rsf_ring = 0
+rsf_amplitude = 0.0
+rsf_r0 = 20.0
+rsf_width = 2.0
+rsf_sz = 1.0
+rsf_srho = 1.0
+rsf_ring_power = 0
+rsf_conformal_matter = 1
+rsf_match_interior = 1
+rsf_isolated_reference = 1
+rsf_solve = 1
+rsf_tol = 1e-11
 radial_grid = compactified     # compactified: xi = r/(L+r), L = radial_scale | adaptive: points clustered on the star's wall, follows the solution
 radial_scale = 1.0             # compactified: L (half the radial points lie inside r < L)
 radial_cluster_fraction = 0.4  # adaptive: fraction of radial points in the wall cluster

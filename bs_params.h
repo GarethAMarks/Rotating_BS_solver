@@ -171,6 +171,33 @@ struct BSParams {
     // half-plane (the header gives the rotation rule for other varphi); full_cartesian_grid = 1 writes
     // cartesian_nphi values of varphi. Conventions in the file header and docs/usage_guide.md.
     bool output_cartesian_values = false;
+    // Rotating solver, scalar matter: add a massless real scalar field (RSF) to the final model and
+    // re-solve the constraints with the matter held fixed (conformal thin-sandwich-like: physical
+    // gamma = psi^4 gamma_BS, A^ij = psi^-10 (A_BS^ij + (L V)^ij), K = 0, V = v d_varphi; the
+    // boson star's Phi and Pi and the RSF are fixed physical data). Time-symmetric RSF (Pi = 0):
+    //   psi_RSF = rsf_amplitude (rho/rsf_r0)^(2 rsf_ring_power) [G(R - rsf_r0) + G(R + rsf_r0)],
+    //   G(u) = exp(-u^2/rsf_width^2),  R = sqrt((z/rsf_sz)^2 + (rho/rsf_srho)^2)
+    // (rho = cylindrical radius, z along the axis): a shell of radius rsf_r0 (the m = 0 member of
+    // the ansatz of Choptuik et al. 2004, as in Marouda et al. 2025), pushed toward the equatorial
+    // plane, i.e. a ring, by rsf_ring_power > 0 and/or rsf_sz < rsf_srho. Writes bs3d_cartesian.dat
+    // with the solved data plus columns psi_rsf Pi_rsf (and the unperturbed star to
+    // bs3d_cartesian_background.dat). Needs output_cartesian_values = 1.
+    bool rsf_ring = false;
+    double rsf_amplitude = 0.0, rsf_r0 = 20.0, rsf_width = 2.0, rsf_sz = 1.0, rsf_srho = 1.0;
+    int rsf_ring_power = 0;
+    double rsf_tol = 1e-11;  // Newton tolerance on max |update| of psi and v
+    // 1 (default): hold the star's matter fixed in the conformal sense (Pi = psi^-6 Pibar, York's
+    // scaling): the charge Q and the momentum constraint are then unchanged (v = 0); 0: the
+    // physical Phi and Pi are held fixed, Q changes by the ring's psi^6 - 1 at the star
+    bool rsf_conformal_matter = true;
+    // 1 (default): choose the conformal factor at infinity psi_inf (instead of 1) so that psi = 1 on average
+    // over the star (weighted by its energy density), then rescale the coordinates by psi_inf^2 on
+    // output so the data are asymptotically flat: the star keeps the physical geometry of the
+    // isolated model (to the variation of psi across it), instead of sitting in a metric rescaled
+    // by the ring's interior psi^4 (0: psi_inf = 1). The ring parameters refer to the output coordinates.
+    bool rsf_match_interior = true;
+    bool rsf_isolated_reference = true;  // also solve for the ring alone (flat background) to get its mass
+    bool rsf_solve = true;   // 0: no constraint solve (psi = 1, v = 0: plain superposition, for comparison)
     bool full_cartesian_grid = false;
     int cartesian_nphi = 16;
     double radial_scale = 1.0;

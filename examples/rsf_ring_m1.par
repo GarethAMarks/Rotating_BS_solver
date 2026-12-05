@@ -1,0 +1,23 @@
+# m = 1 mini boson star (omega = 0.9) with a ring of massless real scalar field around it, the
+# constraints re-solved with the matter held fixed (README: real scalar field rings). Writes
+# bs3d_cartesian.dat (star + ring, for 2DChombo's RotatingBS_2D built with RSF=TRUE) and
+# bs3d_cartesian_background.dat (the star alone). About 15 s.
+sequence_mode = rotating
+potential = mini
+matter = scalar
+m_azimuthal = 1
+Nr = 400
+Ntheta = 41
+radial_grid = adaptive
+kappa_target = 25.132741228718345
+omega_target = 0.9
+rot_seed_amp = 0.02
+rot_seed_width = 6
+continuation_mode = omega
+delta_omega = 0
+output_cartesian_values = 1
+rsf_ring = 1
+rsf_amplitude = 0.005
+rsf_r0 = 30
+rsf_width = 4
+rsf_ring_power = 2

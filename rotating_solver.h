@@ -260,6 +260,24 @@ private:
     // 3+1 data in Cartesian components on the spherical polar grid (output_cartesian_values);
     // closed forms verified by tools/verify_cartesian.py.
     void write_cartesian(const std::string& path, const Vec& x) const;
+
+    // Massless real scalar field ring added to the final model (rsf_ring; ring_data.cpp): the
+    // constraint solve for the conformal factor psi and the shift-like potential v (V = v d_varphi),
+    // with the star's matter and the RSF held fixed. ring_ holds psi (slot F_f) and v (slot F_l) in
+    // the layout of x, so that the stencils and parity ghosts of x apply.
+    bool solve_rsf_ring(const Vec& x);
+    void rsf_profile(double r, double th, double& v, double& v_r, double& v_t) const;
+    void ring_residual(const Vec& x, const Vec& y, Vec& R) const;
+    bool ring_newton(const Vec& x, Vec& y, bool quiet) const;  // solve for psi, v at fixed psi_inf_, ring_scale_
+    void ring_set_profile();                                   // gradR of ring_bg_ from rsf_profile
+    struct RingStats { double Q, J, E_star, E_rsf, psi_star, psi_min_star, psi_max_star, dM; };
+    RingStats ring_stats(const Vec& x, const Vec& y) const;    // star-only integrals on the solved slice
+    double psi_inf_ = 1.0;     // psi at infinity in the solve coordinates (rsf_match_interior)
+    double ring_scale_ = 1.0;  // output coordinates = ring_scale_ x solve coordinates (psi_inf^2)
+    bool ring_active_ = false;
+    Vec ring_;
+    struct RingNode { double A, B, Br, Bt, ka, kb, kin, grad, U, mom, gradR; };
+    std::vector<RingNode> ring_bg_;
     void append_family(const std::string& path, const Vec& x, bool header) const;
 };
 
