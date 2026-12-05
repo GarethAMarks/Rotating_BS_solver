@@ -2058,12 +2058,15 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                " beta^i, S_i -> R v; gamma_ij, K_ij -> R T R^T; (Phi, Pi) -> e^{i m varphi} (Phi, Pi), m = "
             << mval_ << "; alpha, rho unchanged\n";
     const bool ring = ring_active_ && scalar;
+    const double cscale = ring ? ring_scale_ : 1.0;
     if (ring)
         out << "# with a massless real scalar field psi_rsf (action -(1/2) dpsi dpsi, Pi_rsf = n^a d_a psi_rsf, axisymmetric,"
                " unchanged by rotations) and the constraints re-solved (rsf_ring): gamma = psi^4 gamma_star,"
                " K_ij = psi^-2 (A_star + L V)_ij; rho and S_i include psi_rsf; alpha, beta^i, Phi, Pi of the star."
                " rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0 << " rsf_width=" << p_.rsf_width
-            << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho << " rsf_ring_power=" << p_.rsf_ring_power << "\n";
+            << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho << " rsf_ring_power=" << p_.rsf_ring_power
+            << " rsf_match_interior=" << p_.rsf_match_interior << " (coordinates = " << cscale
+            << " x the star's, psi_inf = " << psi_inf_ << ")\n";
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
     if (ring) out << " psi_rsf Pi_rsf";
@@ -2130,6 +2133,13 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                 rsf_profile(r, th, rsf, R0r, R0t);
                 if (p_.rsf_conformal_matter) pi_scale = 1.0 / (p4 * ps * ps);
                 rsf_grad = (R0r * R0r + ((i == 0) ? 0.0 : R0t * R0t / (r * r))) / A;
+                // output coordinates x_out = sc x (rsf_match_interior; sc = psi_inf^2): covariant
+                // tensors / sc^2 (gamma = (psi/psi_inf)^4 gammabar), beta^i x sc, S_i / sc
+                const double sc2 = cscale * cscale;
+                A /= sc2;
+                B /= sc2;
+                ka /= sc2;
+                kb /= sc2;
             }
             double p = 0, pr = 0, ptor = 0, q = 0, U = 0;
             if (scalar) {
@@ -2150,9 +2160,10 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
             for (int k = 0; k < nphi; ++k) {
                 const double cp = cph[static_cast<size_t>(k)], sp = sph[static_cast<size_t>(k)];
                 const double n[3] = {s * cp, s * sp, c}, tv[3] = {c * cp, c * sp, -s}, e[3] = {-sp, cp, 0.0};
-                out << r << ' ' << th << ' ' << 2.0 * M_PI * k / nphi << ' ' << r * n[0] << ' ' << r * n[1] << ' '
-                    << r * n[2] << ' ' << sf;
-                for (int a = 0; a < 3; ++a) out << ' ' << -W * s * e[a];
+                const double ro = cscale * r;
+                out << ro << ' ' << th << ' ' << 2.0 * M_PI * k / nphi << ' ' << ro * n[0] << ' ' << ro * n[1] << ' '
+                    << ro * n[2] << ' ' << sf;
+                for (int a = 0; a < 3; ++a) out << ' ' << -cscale * W * s * e[a];
                 static const int ij[6][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 1}, {1, 2}, {2, 2}};
                 for (const auto& p2 : ij)
                     out << ' ' << (p2[0] == p2[1] ? A : 0.0) + (B - A) * e[p2[0]] * e[p2[1]];
@@ -2165,7 +2176,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                     // Pi = i (wq / sqrt f) Phi
                     const double pw = pi_scale * wq / sf;
                     out << ' ' << p * cm << ' ' << p * sm << ' ' << -pw * p * sm << ' ' << pw * p * cm << ' ' << rho;
-                    for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a];
+                    for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a] / cscale;
                 }
                 if (ring) out << ' ' << rsf << ' ' << 0.0;
                 out << '\n';

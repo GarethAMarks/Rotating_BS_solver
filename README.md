@@ -467,9 +467,32 @@ By default (`rsf_conformal_matter = 1`) the star's $\Pi$ is scaled as $\psi^{-6}
 scaling), so its Noether charge $Q$ is unchanged and $v=0$. With `rsf_conformal_matter = 0` the
 physical $\Phi$ and $\Pi$ of the star are held fixed instead. Its charge then changes by the factor
 $\psi^6$ of the ring's potential (about $3\times10^{-3}$ in the example below), and $v$ absorbs the
-change in the momentum constraint. Either way, the field profiles are
-fixed in coordinates, so the star sits in a coordinate frame rescaled by the ring's nearly constant
-interior $\psi^4$, which is a perturbation of relative size $\psi^4-1$.
+change in the momentum constraint.
+
+With $\psi\to1$ at infinity the star would sit in a metric rescaled by the ring's nearly constant
+interior $\psi^4$: its physical size grows by $\psi^2$ at fixed $Q$, so it is no longer in
+equilibrium and starts to breathe. By default (`rsf_match_interior = 1`) the solver avoids this. It
+sets $\psi=\psi_\infty$ at infinity, and iterates $\psi_\infty$ until the energy-weighted mean of
+$\psi$ over the star is 1. It then writes the data in coordinates rescaled by $\psi_\infty^2$, which
+are asymptotically flat again. The star then keeps the geometry of the isolated model, up to the
+variation of $\psi$ across it (the ring's tidal field). The ring parameters refer to the output
+coordinates. `rsf_match_interior = 0` keeps $\psi_\infty=1$.
+
+The log reports what the solve does to the star alone: its $Q$, its $J$ (both unchanged with
+`rsf_conformal_matter = 1`, and $J=mQ$), its energy $E_\star=\int\rho_\star\,dV$, and the mean and
+range of $\psi$ over it. It also reports the ADM masses of the star, of the star with the ring, and
+of the ring alone (from a second solve on a flat background, `rsf_isolated_reference`). For the
+example below with $r_0=40$:
+
+| | $a$ | mean $\psi$ on the star (range) | $E_\star/E_\star^{(0)}-1$ | $M_{\rm ring}$ | $M-M_\star-M_{\rm ring}$ |
+|---|---|---|---|---|---|
+| $\psi_\infty=1$ | 0.005 | 1.00040 (1.00038 to 1.00044) | $-5.7\times10^{-5}$ | 0.0373 | $-4.7\times10^{-5}$ |
+| matched | 0.005 | 1 (0.999985 to 1.000013) | $6\times10^{-8}$ | 0.0373 | $-5.1\times10^{-5}$ |
+| $\psi_\infty=1$ | 0.03 | 1.0148 (1.0143 to 1.0164) | $1.6\times10^{-3}$ | 1.365 | $2.0\times10^{-3}$ |
+| matched | 0.03 | 1 (0.9995 to 1.0004) | $2\times10^{-6}$ | 1.365 | $-1.9\times10^{-3}$ |
+
+Evolved with 2DChombo at $a=0.03$, $\max|\phi|$ of the unmatched star oscillates by 7% before the
+ring arrives (t < 28). The matched star stays at its initial value to $10^{-4}$.
 
 `bs3d_cartesian.dat` then holds the solved data, with the extra columns `psi_rsf` and `Pi_rsf`.
 The unperturbed star goes to `bs3d_cartesian_background.dat`. `rsf_solve = 0` writes the plain
@@ -752,6 +775,8 @@ These change speed and memory, not the solutions.
 | `rsf_amplitude`, `rsf_r0`, `rsf_width` | `0`, `20`, `2` | $a$, $r_0$, $w$ of the profile. |
 | `rsf_sz`, `rsf_srho`, `rsf_ring_power` | `1`, `1`, `0` | $s_z$, $s_\rho$, $p$ of the profile. |
 | `rsf_conformal_matter` | `1` | `1`: scale the star's $\Pi$ as $\psi^{-6}$ (keeps $Q$; $v=0$); `0`: hold the physical $\Pi$ fixed. |
+| `rsf_match_interior` | `1` | `1`: choose $\psi_\infty$ so that $\psi=1$ on the star and rescale the output coordinates by $\psi_\infty^2$; `0`: $\psi_\infty=1$. |
+| `rsf_isolated_reference` | `1` | Also solve for the ring alone on a flat background, to report its ADM mass. |
 | `rsf_solve` | `1` | `0`: skip the constraint solve (plain superposition, for comparison). |
 | `rsf_tol` | `1e-11` | Newton tolerance on the largest update of $\psi$ and $v$. |
 

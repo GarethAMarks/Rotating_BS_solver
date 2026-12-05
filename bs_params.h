@@ -190,6 +190,13 @@ struct BSParams {
     // scaling): the charge Q and the momentum constraint are then unchanged (v = 0); 0: the
     // physical Phi and Pi are held fixed, Q changes by the ring's psi^6 - 1 at the star
     bool rsf_conformal_matter = true;
+    // 1 (default): choose the conformal factor at infinity psi_inf (instead of 1) so that psi = 1 on average
+    // over the star (weighted by its energy density), then rescale the coordinates by psi_inf^2 on
+    // output so the data are asymptotically flat: the star keeps the physical geometry of the
+    // isolated model (to the variation of psi across it), instead of sitting in a metric rescaled
+    // by the ring's interior psi^4 (0: psi_inf = 1). The ring parameters refer to the output coordinates.
+    bool rsf_match_interior = true;
+    bool rsf_isolated_reference = true;  // also solve for the ring alone (flat background) to get its mass
     bool rsf_solve = true;   // 0: no constraint solve (psi = 1, v = 0: plain superposition, for comparison)
     bool full_cartesian_grid = false;
     int cartesian_nphi = 16;

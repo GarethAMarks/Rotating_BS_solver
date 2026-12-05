@@ -129,6 +129,8 @@ rsf_sz = 1.0
 rsf_srho = 1.0
 rsf_ring_power = 0
 rsf_conformal_matter = 1
+rsf_match_interior = 1
+rsf_isolated_reference = 1
 rsf_solve = 1
 rsf_tol = 1e-11
 radial_grid = compactified     # compactified: xi = r/(L+r), L = radial_scale | adaptive: points clustered on the star's wall, follows the solution

@@ -18,7 +18,9 @@
 // rsf_conformal_matter = 1 (default): the star's Pi is scaled as psi^-6 Pibar instead (|Pi|^2 -> psi^-12 |Pibar|^2,
 // S_i -> psi^-6 Sbar_i), so the momentum source vanishes (v = 0) and Q is unchanged.
 // psi = 1, v = 0 solves them exactly without the RSF (the star's truncation error drops out).
-// Boundary rows as for f: d_r = 0 at r = 0, d_theta = 0 on the axis, psi = 1, v = 0 at infinity;
+// rsf_match_interior = 1 (default): psi = psi_inf at infinity, iterated until the star's mean psi is 1;
+// the output coordinates are then psi_inf^2 x the solve coordinates (write_cartesian).
+// Boundary rows as for f: d_r = 0 at r = 0, d_theta = 0 on the axis, psi = psi_inf, v = 0 at infinity;
 // the equator by mirror ghosts (psi, v even).
 #include "rotating_solver.h"
 
@@ -30,8 +32,9 @@
 #include "potentials.h"
 
 void RotatingSolver::rsf_profile(double r, double th, double& v, double& v_r, double& v_t) const {
+    // the profile is given in the output coordinates, x_out = ring_scale_ x (rsf_match_interior)
     auto prof = [&](double rr, double tt) {
-        const double rho = rr * std::sin(tt), z = rr * std::cos(tt);
+        const double rho = ring_scale_ * rr * std::sin(tt), z = ring_scale_ * rr * std::cos(tt);
         const double R = std::sqrt(std::pow(z / p_.rsf_sz, 2) + std::pow(rho / p_.rsf_srho, 2));
         const double w = p_.rsf_width, r0 = p_.rsf_r0;
         const double G = std::exp(-std::pow((R - r0) / w, 2)) + std::exp(-std::pow((R + r0) / w, 2));
@@ -59,7 +62,7 @@ void RotatingSolver::ring_residual(const Vec& x, const Vec& y, Vec& R) const {
         for (int j = 0; j < Nt_; ++j) {
             const size_t k = (static_cast<size_t>(i) * Nt_ + j) * 2;
             const double ps = y[idx(i, j, F_f)], v = y[idx(i, j, F_l)];
-            if (i == Nr_ - 1) { R[k] = ps - 1.0; R[k + 1] = v; continue; }
+            if (i == Nr_ - 1) { R[k] = ps - psi_inf_; R[k + 1] = v; continue; }
             if (i == 0) { R[k] = d1r0(j, F_f); R[k + 1] = d1r0(j, F_l); continue; }
             if (j == 0) { R[k] = d1t0(i, F_f); R[k + 1] = d1t0(i, F_l); continue; }
             const RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
@@ -86,64 +89,75 @@ void RotatingSolver::ring_residual(const Vec& x, const Vec& y, Vec& R) const {
     }
 }
 
-bool RotatingSolver::solve_rsf_ring(const Vec& x) {
-    if (matter_ != Matter::Scalar || bh_ || theta_full_) {
-        std::cout << "[error] rsf_ring needs scalar matter, no black hole and theta in [0, pi/2].\n";
-        return false;
-    }
-    const double omega = x.back(), m = mval_;
-    // background at the nodes (interior formulas of write_cartesian; boundary nodes are not used)
-    ring_bg_.assign(static_cast<size_t>(Nr_) * Nt_, RingNode{1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0});
-    double max_rsf = 0.0;
-    for (int i = 1; i + 1 < Nr_; ++i) {
+void RotatingSolver::ring_set_profile() {
+    for (int i = 1; i + 1 < Nr_; ++i)
         for (int j = 1; j < Nt_; ++j) {
-            const double r = r_[static_cast<size_t>(i)], th = theta_[static_cast<size_t>(j)];
-            const double s = std::sin(th);
-            double f, fr, ft, l, lr, lt, g, W, Wr, Wt, p, pr, pt, d2, a1, a2;
-            f = x[idx(i, j, F_f)]; l = x[idx(i, j, F_l)]; g = x[idx(i, j, F_g)]; W = x[idx(i, j, F_W)];
-            p = x[idx(i, j, F_p)];
-            deriv_r(x, i, j, F_f, fr, d2, a1, a2); deriv_t(x, i, j, F_f, ft, d2, a1, a2);
-            deriv_r(x, i, j, F_l, lr, d2, a1, a2); deriv_t(x, i, j, F_l, lt, d2, a1, a2);
-            deriv_r(x, i, j, F_W, Wr, d2, a1, a2); deriv_t(x, i, j, F_W, Wt, d2, a1, a2);
-            deriv_r(x, i, j, F_p, pr, d2, a1, a2); deriv_t(x, i, j, F_p, pt, d2, a1, a2);
-            RingNode b;
-            b.A = l * g / f;
-            b.B = l / f;
-            b.Br = (lr * f - l * fr) / (f * f);
-            b.Bt = (lt * f - l * ft) / (f * f);
-            const double sf = std::sqrt(f), kc = -l * s / (2.0 * f * sf);
-            b.ka = kc * (Wr - W / r);
-            b.kb = kc * Wt / r;
-            const double q = (m == 0.0) ? 0.0 : p / (r * s);
-            const double wq = omega + m * W / r;
-            b.kin = wq * wq * p * p / f;
-            b.grad = (pr * pr + pt * pt / (r * r)) / b.A + m * m * q * q / b.B;
-            b.U = potential_U(p_, std::abs(p));
-            b.mom = -2.0 * m * wq * q * q / sf;
+            RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
             double R0, R0r, R0t;
-            rsf_profile(r, th, R0, R0r, R0t);
+            rsf_profile(r_[static_cast<size_t>(i)], theta_[static_cast<size_t>(j)], R0, R0r, R0t);
+            const double r = r_[static_cast<size_t>(i)];
             b.gradR = (R0r * R0r + R0t * R0t / (r * r)) / b.A;
-            max_rsf = std::max(max_rsf, std::abs(R0));
-            ring_bg_[static_cast<size_t>(i) * Nt_ + j] = b;
         }
-    }
-    std::cout << "[info] RSF ring: amplitude " << p_.rsf_amplitude << ", radius " << p_.rsf_r0 << ", width "
-              << p_.rsf_width << ", s_z " << p_.rsf_sz << ", s_rho " << p_.rsf_srho << ", ring power "
-              << p_.rsf_ring_power << "; max |psi_RSF| on the grid " << max_rsf << "\n";
+}
 
+RotatingSolver::RingStats RotatingSolver::ring_stats(const Vec& x, const Vec& y) const {
+    // Integrals over the slice of the star's matter alone (Q, J = Komar-type matter angular momentum,
+    // E_star = int rho_star dV, the energy seen by the Eulerian observers) and of the RSF (E_rsf),
+    // the energy-weighted mean and range of psi over the star (nodes with rho_star > 1e-3 max), and
+    // dM = -2 lim r^2 d_r psi (the change of the ADM mass in the solve coordinates).
+    RingStats st{0, 0, 0, 0, 0, 1e300, -1e300, 0};
+    double wsum = 0.0, rho_max = 0.0;
+    for (int i = 1; i + 1 < Nr_; ++i)
+        for (int j = 1; j < Nt_; ++j) {
+            const RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
+            rho_max = std::max(rho_max, b.kin + b.grad + b.U);
+        }
+    for (int i = 0; i + 1 < Nr_; ++i)
+        for (int j = 0; j < Nt_; ++j) {
+            const double ps = y[idx(i, j, F_f)], p4 = ps * ps * ps * ps, p6 = p4 * ps * ps;
+            const double w = wq_[static_cast<size_t>(i) * Nt_ + j];
+            double k, q, a;
+            node_densities(x, i, j, k, q, a);
+            const double mscale = p_.rsf_conformal_matter ? 1.0 : p6;  // sqrt(gamma) Pi ~ psi^6 Pi
+            st.Q += w * q * mscale;
+            st.J += w * a * mscale;
+            if (i == 0 || j == 0) continue;  // r = 0, axis: zero volume
+            const RingNode& b = ring_bg_[static_cast<size_t>(i) * Nt_ + j];
+            const double r = r_[static_cast<size_t>(i)], sn = std::sin(theta_[static_cast<size_t>(j)]);
+            const double dV = w * b.A * std::sqrt(b.B) * r * r * sn * p6;  // sqrt(gamma) dr dth dvarphi
+            const double kin = p_.rsf_conformal_matter ? b.kin / (p6 * p6) : b.kin;
+            const double rs = kin + b.U + b.grad / p4;
+            st.E_star += dV * rs;
+            st.E_rsf += dV * 0.5 * b.gradR / p4;
+            const double rb = b.kin + b.grad + b.U;
+            if (rb > 1e-3 * rho_max) {
+                const double wr = w * b.A * std::sqrt(b.B) * r * r * sn * rb;
+                st.psi_star += wr * ps;
+                wsum += wr;
+                st.psi_min_star = std::min(st.psi_min_star, ps);
+                st.psi_max_star = std::max(st.psi_max_star, ps);
+            }
+        }
+    st.psi_star /= std::max(wsum, 1e-300);
+    // dM from the outermost interior radius (psi - psi_inf ~ dM / 2r there)
+    const int i = Nr_ - 3;
+    double num = 0.0, den = 0.0;
+    for (int j = 0; j < Nt_; ++j) {
+        double pr, prr, a1, a2;
+        deriv_r(y, i, j, F_f, pr, prr, a1, a2);
+        const double r = r_[static_cast<size_t>(i)];
+        num += wq_th_[static_cast<size_t>(j)] * (-2.0 * r * r * pr);
+        den += wq_th_[static_cast<size_t>(j)];
+    }
+    st.dM = num / den;
+    return st;
+}
+
+bool RotatingSolver::ring_newton(const Vec& x, Vec& y, bool quiet) const {
     // Newton on u = (psi, v) per node with a colored central-difference Jacobian (every row depends
     // on nodes within a 5 x 5 window, so nodes 5 apart in i and j can be perturbed together)
-    const int nn = Nr_ * Nt_, n = 2 * nn;
-    Vec y(x.size(), 0.0);
-    for (int i = 0; i < Nr_; ++i)
-        for (int j = 0; j < Nt_; ++j) y[idx(i, j, F_f)] = 1.0;
+    const int n = 2 * Nr_ * Nt_;
     Vec R, Rp, Rm, du;
-    if (!p_.rsf_solve) {
-        std::cout << "[warn] RSF ring: rsf_solve = 0, constraints NOT solved (plain superposition)\n";
-        ring_ = y;
-        ring_active_ = true;
-        return true;
-    }
     for (int it = 0; it < 40; ++it) {
         ring_residual(x, y, R);
         double rmax = 0.0;
@@ -192,7 +206,8 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
                     y[idx(i, j, c == 0 ? F_f : F_l)] += d;
                     dmax = std::max(dmax, std::abs(d));
                 }
-        std::cout << "[info] RSF ring Newton " << it << ": max |residual| " << rmax << ", max |update| " << dmax << "\n";
+        if (!quiet)
+            std::cout << "[info] RSF ring Newton " << it << ": max |residual| " << rmax << ", max |update| " << dmax << "\n";
         if (dmax < p_.rsf_tol) {
             ring_residual(x, y, R);
             rmax = 0.0;
@@ -204,13 +219,118 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
                     pmax = std::max(pmax, y[idx(i, j, F_f)]);
                     vmax = std::max(vmax, std::abs(y[idx(i, j, F_l)]));
                 }
-            std::cout << "[info] RSF ring: converged, max |residual| " << rmax << "; conformal factor in [" << pmin
-                      << ", " << pmax << "], max |v| " << vmax << "\n";
-            ring_ = y;
-            ring_active_ = true;
+            if (!quiet)
+                std::cout << "[info] RSF ring: converged, max |residual| " << rmax << "; conformal factor in [" << pmin
+                          << ", " << pmax << "], max |v| " << vmax << "\n";
             return true;
         }
     }
     std::cout << "[error] RSF ring: Newton did not converge\n";
     return false;
+}
+
+bool RotatingSolver::solve_rsf_ring(const Vec& x) {
+    if (matter_ != Matter::Scalar || bh_ || theta_full_) {
+        std::cout << "[error] rsf_ring needs scalar matter, no black hole and theta in [0, pi/2].\n";
+        return false;
+    }
+    const double omega = x.back(), m = mval_;
+    psi_inf_ = 1.0;
+    ring_scale_ = 1.0;
+    // background at the nodes (interior formulas of write_cartesian; boundary nodes are not used)
+    ring_bg_.assign(static_cast<size_t>(Nr_) * Nt_, RingNode{1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+    double max_rsf = 0.0;
+    for (int i = 1; i + 1 < Nr_; ++i) {
+        for (int j = 1; j < Nt_; ++j) {
+            const double r = r_[static_cast<size_t>(i)], th = theta_[static_cast<size_t>(j)];
+            const double s = std::sin(th);
+            double f, fr, ft, l, lr, lt, g, W, Wr, Wt, p, pr, pt, d2, a1, a2;
+            f = x[idx(i, j, F_f)]; l = x[idx(i, j, F_l)]; g = x[idx(i, j, F_g)]; W = x[idx(i, j, F_W)];
+            p = x[idx(i, j, F_p)];
+            deriv_r(x, i, j, F_f, fr, d2, a1, a2); deriv_t(x, i, j, F_f, ft, d2, a1, a2);
+            deriv_r(x, i, j, F_l, lr, d2, a1, a2); deriv_t(x, i, j, F_l, lt, d2, a1, a2);
+            deriv_r(x, i, j, F_W, Wr, d2, a1, a2); deriv_t(x, i, j, F_W, Wt, d2, a1, a2);
+            deriv_r(x, i, j, F_p, pr, d2, a1, a2); deriv_t(x, i, j, F_p, pt, d2, a1, a2);
+            RingNode b;
+            b.A = l * g / f;
+            b.B = l / f;
+            b.Br = (lr * f - l * fr) / (f * f);
+            b.Bt = (lt * f - l * ft) / (f * f);
+            const double sf = std::sqrt(f), kc = -l * s / (2.0 * f * sf);
+            b.ka = kc * (Wr - W / r);
+            b.kb = kc * Wt / r;
+            const double q = (m == 0.0) ? 0.0 : p / (r * s);
+            const double wq = omega + m * W / r;
+            b.kin = wq * wq * p * p / f;
+            b.grad = (pr * pr + pt * pt / (r * r)) / b.A + m * m * q * q / b.B;
+            b.U = potential_U(p_, std::abs(p));
+            b.mom = -2.0 * m * wq * q * q / sf;
+            double R0, R0r, R0t;
+            rsf_profile(r, th, R0, R0r, R0t);
+            b.gradR = 0.0;
+            max_rsf = std::max(max_rsf, std::abs(R0));
+            ring_bg_[static_cast<size_t>(i) * Nt_ + j] = b;
+        }
+    }
+    std::cout << "[info] RSF ring: amplitude " << p_.rsf_amplitude << ", radius " << p_.rsf_r0 << ", width "
+              << p_.rsf_width << ", s_z " << p_.rsf_sz << ", s_rho " << p_.rsf_srho << ", ring power "
+              << p_.rsf_ring_power << "; max |psi_RSF| on the grid " << max_rsf << "\n";
+
+    Vec y(x.size(), 0.0);
+    for (int i = 0; i < Nr_; ++i)
+        for (int j = 0; j < Nt_; ++j) y[idx(i, j, F_f)] = 1.0;
+    const RingStats st0 = ring_stats(x, y);  // the isolated star (psi = 1)
+    const double M0 = observables(x).mass_komar;
+    if (!p_.rsf_solve) {
+        std::cout << "[warn] RSF ring: rsf_solve = 0, constraints NOT solved (plain superposition)\n";
+        ring_set_profile();
+        ring_ = y;
+        ring_active_ = true;
+        return true;
+    }
+
+    // the ring alone on a flat background, for its own ADM mass
+    double M_rsf_alone = 0.0;
+    if (p_.rsf_isolated_reference) {
+        const std::vector<RingNode> keep = ring_bg_;
+        for (auto& b : ring_bg_) b = RingNode{1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        ring_set_profile();
+        Vec y0 = y;
+        if (!ring_newton(x, y0, true)) return false;
+        M_rsf_alone = ring_stats(x, y0).dM;
+        ring_bg_ = keep;
+    }
+
+    // the coupled solve; with rsf_match_interior, iterate psi_inf (and the output scale psi_inf^2,
+    // which moves the ring in the solve coordinates) until the star's mean psi is 1
+    RingStats st{};
+    for (int outer = 0; outer < 40; ++outer) {
+        ring_set_profile();
+        if (!ring_newton(x, y, outer > 0)) return false;
+        st = ring_stats(x, y);
+        if (!p_.rsf_match_interior) break;
+        const double err = st.psi_star - 1.0;
+        std::cout << "[info] RSF ring: psi_inf " << std::setprecision(15) << psi_inf_ << ", mean psi on the star - 1 = "
+                  << err << std::setprecision(6) << "\n";
+        if (std::abs(err) < 1e-12) break;
+        psi_inf_ -= err;
+        ring_scale_ = psi_inf_ * psi_inf_;
+        if (outer == 39) { std::cout << "[error] RSF ring: interior matching did not converge\n"; return false; }
+    }
+    const double s2 = ring_scale_;
+    const double M_tot = s2 * (M0 + st.dM / psi_inf_);  // ADM mass in the output coordinates
+    std::cout << std::setprecision(10)
+              << "[info] RSF ring, the star alone (isolated -> with the ring): Q " << st0.Q << " -> " << st.Q
+              << " (" << st.Q / st0.Q - 1.0 << "), J " << st0.J << " -> " << st.J << " (" << st.J / st0.J - 1.0
+              << "), E_star = int rho_star dV " << st0.E_star << " -> " << st.E_star << " (" << st.E_star / st0.E_star - 1.0
+              << ")\n"
+              << "[info]   psi on the star: energy-weighted mean " << st.psi_star << ", range [" << st.psi_min_star << ", "
+              << st.psi_max_star << "]" << (p_.rsf_match_interior ? "" : " (psi_inf = 1)") << "; psi_inf " << psi_inf_
+              << ", output coordinates = " << s2 << " x solve coordinates\n"
+              << "[info]   ADM mass: star " << M0 << ", star + ring " << M_tot << ", ring alone " << M_rsf_alone
+              << ", interaction M_tot - M_star - M_ring " << M_tot - M0 - M_rsf_alone << "; E_rsf = int rho_rsf dV " << st.E_rsf
+              << "\n" << std::setprecision(6);
+    ring_ = y;
+    ring_active_ = true;
+    return true;
 }

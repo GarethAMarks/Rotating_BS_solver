@@ -268,6 +268,12 @@ private:
     bool solve_rsf_ring(const Vec& x);
     void rsf_profile(double r, double th, double& v, double& v_r, double& v_t) const;
     void ring_residual(const Vec& x, const Vec& y, Vec& R) const;
+    bool ring_newton(const Vec& x, Vec& y, bool quiet) const;  // solve for psi, v at fixed psi_inf_, ring_scale_
+    void ring_set_profile();                                   // gradR of ring_bg_ from rsf_profile
+    struct RingStats { double Q, J, E_star, E_rsf, psi_star, psi_min_star, psi_max_star, dM; };
+    RingStats ring_stats(const Vec& x, const Vec& y) const;    // star-only integrals on the solved slice
+    double psi_inf_ = 1.0;     // psi at infinity in the solve coordinates (rsf_match_interior)
+    double ring_scale_ = 1.0;  // output coordinates = ring_scale_ x solve coordinates (psi_inf^2)
     bool ring_active_ = false;
     Vec ring_;
     struct RingNode { double A, B, Br, Bt, ka, kb, kin, grad, U, mom, gradR; };

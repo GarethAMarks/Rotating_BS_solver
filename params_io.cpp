@@ -121,6 +121,8 @@ BSParams read_params(const std::string& file_path) {
         fill_parameter(line, std::string("rsf_tol = "), p.rsf_tol, true);
         fill_parameter(line, std::string("rsf_solve = "), p.rsf_solve, true);
         fill_parameter(line, std::string("rsf_conformal_matter = "), p.rsf_conformal_matter, true);
+        fill_parameter(line, std::string("rsf_match_interior = "), p.rsf_match_interior, true);
+        fill_parameter(line, std::string("rsf_isolated_reference = "), p.rsf_isolated_reference, true);
         fill_parameter(line, std::string("full_cartesian_grid = "), p.full_cartesian_grid, true);
         fill_parameter(line, std::string("cartesian_nphi = "), p.cartesian_nphi, true);
         fill_parameter(line, std::string("radial_scale = "), p.radial_scale, true);
