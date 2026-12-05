@@ -10,7 +10,7 @@ INCLUDES := -isystem third_party/eigen
 # -MMD -MP: emit .d files so objects rebuild when included headers change
 DEPFLAGS := -MMD -MP
 
-SRCS := main.cpp params_io.cpp solver.cpp mathutils.cpp linear_solvers.cpp potentials.cpp rotating_solver.cpp ring_data.cpp
+SRCS := main.cpp params_io.cpp solver.cpp mathutils.cpp linear_solvers.cpp potentials.cpp rotating_solver.cpp
 OBJS := $(SRCS:.cpp=.o)
 DEPS := $(SRCS:.cpp=.d)
 TARGET := rotating_bs_solver
