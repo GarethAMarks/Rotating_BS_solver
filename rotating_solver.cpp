@@ -2634,6 +2634,7 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
     const double mB = (matter_ == Matter::Scalar) ? boson_mass(p_) : p_.mu;
     constraint_ = Constraint::Arclength;
     int accepted = 0;
+    int ergo_models = 0;
     while (accepted < p_.arclength_max_steps) {
         for (size_t k = 0; k < sec.size(); ++k) sec[k] = x_cur[k] - x_prev[k];
         const double sn = norm(sec);
@@ -2736,6 +2737,12 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
         ++accepted;
         append_family(fam, x_, false);
         report("Arclength step");
+        if (p_.ergoregion && p_.ergoregion_stop_after >= 0 && o_cur.ergo.present()) {
+            if (++ergo_models > p_.ergoregion_stop_after) {
+                std::cout << "[info] ergoregion present for " << ergo_models << " models; stopping (ergoregion_stop_after).\n";
+                return true;
+            }
+        }
         if (p_.single_model_phi_max > 0.0) {
             // Single model: phi_max crossed the target between x_prev and x_cur -> locate it along the
             // secant. Arclength-constrained solves at position s on the chord (Newton moves the state
