@@ -83,6 +83,8 @@ public:
     // Apply the factorization: x = M^{-1} b (exact solve for Kind::LU).
     bool solve(const std::vector<double>& b, std::vector<double>& x) const;
     Kind kind() const;
+    // sign and log|det| of the factored matrix (exact LU only)
+    bool determinant(double& sign, double& logabs) const;
     bool exact() const { return kind() == Kind::LU; }
     const char* last_error() const;
 

@@ -353,3 +353,10 @@ void SparseLUSolver::set_ilut(double fill, double droptol, bool single) {
     impl_->droptol = droptol;
     impl_->ilut_single = single;
 }
+
+bool SparseLUSolver::determinant(double& sign, double& logabs) const {
+    if (impl_->kind != Kind::LU || !impl_->lu) return false;
+    sign = impl_->lu->signDeterminant();
+    logabs = impl_->lu->logAbsDeterminant();
+    return true;
+}

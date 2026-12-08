@@ -2736,6 +2736,30 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
         ++accepted;
         append_family(fam, x_, false);
         report("Arclength step");
+        if (std::getenv("BS_ERGO")) {
+            double gmax = -1e300;
+            for (int i = 1; i + 1 < Nr_; ++i)
+                for (int j = 0; j < Nt_; ++j) {
+                    const double f = x_[idx(i, j, F_f)], l = x_[idx(i, j, F_l)], W = x_[idx(i, j, F_W)];
+                    const double s = std::sin(theta_[static_cast<size_t>(j)]);
+                    gmax = std::max(gmax, -f + (l / f) * s * s * W * W);
+                }
+            std::cout << "[ergo] omega " << std::setprecision(10) << x_.back() << " max_gtt " << gmax << std::setprecision(6) << "\n";
+        }
+        if (std::getenv("BS_DET")) {
+            // audit: sign of det of the Jacobian at fixed omega (changes at a bifurcation / omega fold)
+            const Constraint keep = constraint_;
+            for (int pass = 0; pass < 2; ++pass) {
+                constraint_ = pass == 0 ? Constraint::Omega : Constraint::Charge;
+                SparseMatrix Jd;
+                SparseLUSolver lud;
+                double sg = 0, la = 0;
+                if (assemble_jacobian(x_, Jd) && lud.factor(Jd, SparseLUSolver::Kind::LU) && lud.determinant(sg, la))
+                    std::cout << "[det] " << (pass == 0 ? "omega" : "charge") << " omega " << std::setprecision(10) << x_.back()
+                              << " sign " << sg << " logabs " << std::setprecision(12) << la << std::setprecision(6) << "\n";
+            }
+            constraint_ = keep;
+        }
         if (p_.single_model_phi_max > 0.0) {
             // Single model: phi_max crossed the target between x_prev and x_cur -> locate it along the
             // secant. Arclength-constrained solves at position s on the chord (Newton moves the state
