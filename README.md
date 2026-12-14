@@ -695,6 +695,7 @@ These change speed and memory, not the solutions.
 |---|---|---|
 | `light_rings` | `0` | `1`: find the equatorial light rings (circular photon orbits) of every model: count in the `light_rings` column; circumferential radii in $M$, co- or counter-rotating, in the log. |
 | `ergoregion` | `0` | `1`: report the largest $g_{tt}=-f+l\sin^2\theta\,W^2/f$ on the grid (`ergo_gtt_max`; $>0$ means an ergoregion). The equatorial ergosurface radii go in the log. |
+| `ergoregion_stop_after` | `-1` | with `ergoregion = 1` and arclength continuation: stop the family this many accepted models after the first one with an ergoregion (`-1`: never). Useful for mapping the ergoregion onset cheaply. |
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |
 | `full_cartesian_grid` | `0` | `0`: `bs3d_cartesian.dat` holds the $\varphi=0$ half-plane, with the rotation rule for other $\varphi$ in its header. `1`: `cartesian_nphi` values of $\varphi$. |
 | `cartesian_nphi` | `16` | With `full_cartesian_grid = 1`: number of $\varphi$ points. The constraint checker needs an even value $\ge 8$. |

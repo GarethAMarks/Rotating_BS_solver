@@ -165,6 +165,9 @@ struct BSParams {
     // (max of g_tt over the grid; > 0 iff an ergoregion exists) to families2d.dat, equatorial
     // ergosurface radii in the log.
     bool ergoregion = false;
+    // Arclength: stop the family this many accepted models after the first one with an ergoregion
+    // (needs ergoregion = true; < 0 = never stop).
+    int ergoregion_stop_after = -1;
     // Rotating solver: with the final model also write bs3d_cartesian.dat, the 3+1 data in Cartesian
     // components (x, y, z; z = rotation axis) on the solver's r nodes and theta in [0, pi]: lapse,
     // shift, gamma_ij, K_ij and, for scalar matter, Phi, Pi, rho, S_i. By default only the varphi = 0
