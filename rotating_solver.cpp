@@ -2059,14 +2059,21 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
             << mval_ << "; alpha, rho unchanged\n";
     const bool ring = ring_active_ && scalar;
     const double cscale = ring ? ring_scale_ : 1.0;
-    if (ring)
-        out << "# with a massless real scalar field psi_rsf (action -(1/2) dpsi dpsi, Pi_rsf = n^a d_a psi_rsf, axisymmetric,"
-               " unchanged by rotations) and the constraints re-solved (rsf_ring): gamma = psi^4 gamma_star,"
-               " K_ij = psi^-2 (A_star + L V)_ij; rho and S_i include psi_rsf; alpha, beta^i, Phi, Pi of the star."
-               " rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0 << " rsf_width=" << p_.rsf_width
-            << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho << " rsf_ring_power=" << p_.rsf_ring_power
-            << " rsf_match_interior=" << p_.rsf_match_interior << " (coordinates = " << cscale
-            << " x the star's, psi_inf = " << psi_inf_ << ")\n";
+    if (ring) {
+        out << "# rsf_ring: massless real scalar field psi_rsf, action -(1/2) d psi_rsf . d psi_rsf, Pi_rsf = n^a d_a psi_rsf"
+               " (same sign convention as Pi; GRChombo's ScalarField uses -n^a d_a psi), axisymmetric: unchanged by the"
+               " rotation rule. Time-symmetric: Pi_rsf = 0. rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0
+            << " rsf_width=" << p_.rsf_width << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho
+            << " rsf_ring_power=" << p_.rsf_ring_power << " (profile in these coordinates)\n";
+        out << "#   constraints re-solved with the matter fixed: x = s x_star, s = psi_inf^2 = " << std::setprecision(15)
+            << cscale << ", psi_inf = " << psi_inf_ << std::setprecision(6) << " (rsf_match_interior=" << p_.rsf_match_interior
+            << "); gamma_ij = (psi/psi_inf)^4 gamma^star_ij, K_ij = psi^-2 (K^star + L V)_ij / s^2, beta^i = s beta^i_star,"
+               " alpha = alpha_star, t and omega unchanged; Pi = "
+            << (p_.rsf_conformal_matter ? "psi^-6 Pi_star (rsf_conformal_matter=1: the star's Q and J unchanged)"
+                                        : "Pi_star (rsf_conformal_matter=0)")
+            << ", Phi = Phi_star; rho and S_i include psi_rsf. psi and v: rsf_ring.dat; the star alone:"
+               " bs3d_cartesian_background.dat\n";
+    }
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
     if (ring) out << " psi_rsf Pi_rsf";
@@ -2248,15 +2255,19 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
 bool RotatingSolver::run() {
     const auto t0 = std::chrono::steady_clock::now();
     const bool ok = run_impl();
+    if (ok && p_.rsf_ring && !p_.output_cartesian_values) {
+        // the ring data exist only as Cartesian 3+1 data: rsf_ring implies output_cartesian_values
+        std::cout << "[info] rsf_ring: writing the Cartesian 3+1 data (output_cartesian_values = 1).\n";
+        p_.output_cartesian_values = true;
+    }
     if (ok && p_.output_cartesian_values) {
         write_profile("bs2d.dat", x_);  // the same model: its header carries kappa and omega
         if (p_.rsf_ring) {
             write_cartesian("bs3d_cartesian_background.dat", x_);
             if (!solve_rsf_ring(x_)) return false;
+            write_ring_solution("rsf_ring.dat");
         }
         write_cartesian("bs3d_cartesian.dat", x_);
-    } else if (ok && p_.rsf_ring) {
-        std::cout << "[warn] rsf_ring needs output_cartesian_values = 1; no ring data written.\n";
     }
     const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::cout << "[info] Newton iterations " << n_newton_its_ << ", GMRES iterations " << n_gmres_its_

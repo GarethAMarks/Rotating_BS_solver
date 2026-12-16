@@ -181,7 +181,7 @@ struct BSParams {
     // the ansatz of Choptuik et al. 2004, as in Marouda et al. 2025), pushed toward the equatorial
     // plane, i.e. a ring, by rsf_ring_power > 0 and/or rsf_sz < rsf_srho. Writes bs3d_cartesian.dat
     // with the solved data plus columns psi_rsf Pi_rsf (and the unperturbed star to
-    // bs3d_cartesian_background.dat). Needs output_cartesian_values = 1.
+    // bs3d_cartesian_background.dat, psi and v to rsf_ring.dat). Switches on output_cartesian_values.
     bool rsf_ring = false;
     double rsf_amplitude = 0.0, rsf_r0 = 20.0, rsf_width = 2.0, rsf_sz = 1.0, rsf_srho = 1.0;
     int rsf_ring_power = 0;
