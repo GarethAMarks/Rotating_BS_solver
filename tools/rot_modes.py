@@ -244,24 +244,27 @@ def add(*js):
 
 
 # unknown parities
-def unknown_parities(m):
+def unknown_parities(m, kaz=0):
+    """Parities of the unknowns: h_ab (azimuthal number kaz), dPhi (m + kaz) and dPhi^* (kaz - m)."""
     pa = np.zeros(NU, int)
     pe = np.zeros(NU, int)
     for k, (a, b) in enumerate(HCOMP):
         pa[k], pe[k] = idx_parity((a, b))
-    pa[UA] = pa[UB] = (-1) ** m
+        pa[k] *= (-1) ** kaz
+    pa[UA] = pa[UB] = (-1) ** (m + kaz)
     pe[UA] = pe[UB] = 1
     return pa, pe
 
 
 class Problem:
     def __init__(self, bs2d_path, grid, kappa=8 * np.pi, potential='mini', mu=1.0, lam=0.0, sigma_sol=0.05,
-                 eq_sector=1):
+                 eq_sector=1, kaz=0):
         self.G = grid
+        self.kaz = kaz
         self.kappa = kappa
         self.pot = (potential, mu * mu, lam, sigma_sol * sigma_sol)
         self.read_background(bs2d_path)
-        self.upa, self.upe = unknown_parities(self.m)
+        self.upa, self.upe = unknown_parities(self.m, kaz)
         if eq_sector == -1:
             # equatorially odd perturbations: flip the eq parity of every unknown
             self.upe = -self.upe
@@ -475,7 +478,9 @@ class Problem:
         """d_y of component idx of a tensor whose components are given by comps(idx) -> Jet."""
         G = self.G
         base = comps(idx)
-        out = base.scale(1j * q * self.m) if q != 0 else None
+        # every jet is linear in the unknowns, which all carry e^{i kaz varphi}
+        lam = q * self.m + self.kaz
+        out = base.scale(1j * lam) if lam != 0 else None
         for k, i in enumerate(idx):
             if i == X:
                 j = list(idx); j[k] = Y
@@ -508,7 +513,31 @@ class Problem:
         return out
 
     # -------------------------------------------------------------- the operator
-    def build(self, reduced=True, damp=0.0):
+    def fix_phase_mode(self, floor=1e-6):
+        """Make the U(1) phase rotation dPhi = i Phi0 (h = 0) an exact zero mode of the discrete operator.
+
+        On it the linearised KG reduces to i (box Phi0 - U' Phi0), the background KG residual on this grid.
+        It splits the zero mode and its Jordan partner into a spurious pair +-delta (delta ~ sqrt(residual)),
+        which collides with the fundamental mode near the mass maximum.  Subtracting (residual / Phi0) dPhi
+        (a shift of U' by O(truncation error)) removes it; below floor * max|phi| no correction is applied."""
+        G = self.G
+        n = G.n
+        U0 = np.zeros(NU * n, complex)
+        U0[UA * n:(UA + 1) * n] = 1j * self.phi.v
+        U0[UB * n:(UB + 1) * n] = -1j * np.conj(self.phi.v)
+        ph = self.phi.v
+        big = np.abs(ph) > floor * np.abs(ph).max()
+        for name, B, sgn in (('KG', UA, 1j), ('KGc', UB, -1j)):
+            J = getattr(self, name)
+            res = jet_apply(self, J, U0, 0.0)
+            corr = np.zeros(n, complex)
+            corr[big] = res[big] / (sgn * (ph[big] if B == UA else np.conj(ph[big])))
+            self.phase_residual = getattr(self, 'phase_residual', {})
+            self.phase_residual[name] = np.abs(res).max()
+            Jc = self.jet_unknown(B, self.upa[B], self.upe[B], q=(1 if B == UA else -1)).mulf(Field(-corr, 1, 1))
+            setattr(self, name, J + Jc)
+
+    def build(self, reduced=True, damp=0.0, phase_fix=False):
         G = self.G
         n = G.n
         gi = self.gi
@@ -516,7 +545,8 @@ class Problem:
 
         def h(idx):
             a_, b_ = idx
-            return self.jet_unknown(HIDX[(a_, b_)], *idx_parity((a_, b_)))
+            B = HIDX[(a_, b_)]
+            return self.jet_unknown(B, self.upa[B], self.upe[B])
 
         # nabla h (rank 3: c, a, b)
         cache_dh = {}
@@ -588,54 +618,72 @@ class Problem:
             E[(a_, b_)] = dR
         self.E_R = dict(E)
 
-        # matter: dS_ab
-        dphi_j = self.jet_unknown(UA, (-1) ** self.m, 1, q=1) + self.jet_unknown(UB, (-1) ** self.m, 1, q=1, coef=1j)
-        dphic_j = self.jet_unknown(UA, (-1) ** self.m, 1, q=-1) + self.jet_unknown(UB, (-1) ** self.m, 1, q=-1, coef=-1j)
+        # matter.  Unknowns: UA = dPhi (charge +1, azimuthal number m + kaz), UB = dPhi^* (charge -1,
+        # azimuthal number kaz - m), both proportional to e^{i (kaz varphi - sigma t)}.  For kaz = 0 and a
+        # real perturbation, UA = (a + i b) and UB = (a - i b) in terms of dPhi = e^{i(w t + m varphi)}(a + i b).
+        dphi_j = self.jet_unknown(UA, self.upa[UA], self.upe[UA], q=1)
+        dphic_j = self.jet_unknown(UB, self.upa[UB], self.upe[UB], q=-1)
         grad_dphi = [self.partial(lambda idx: dphi_j, a_, (), 1) for a_ in range(4)]
         grad_dphic = [self.partial(lambda idx: dphic_j, a_, (), -1) for a_ in range(4)]
         dphi0 = self.dphi
         dphi0c = [Field(np.conj(F.v), F.pax, F.peq, -F.q) for F in dphi0]
         phi0 = self.phi
-        # d|Phi|^2 = 2 phi a  (charge 0)
-        dmod2 = self.jet_unknown(UA, 1, 1).mulf(Field(2 * phi0.v, 1, 1))   # parity: phi0 * a has axis (-1)^{2m}
+        phi0c = Field(np.conj(phi0.v), phi0.pax, phi0.peq, -phi0.q)
+        # d|Phi|^2 = Phi0^* dPhi + Phi0 dPhi^*  (charge 0)
+        dmod2 = dphi_j.mulf(phi0c) + dphic_j.mulf(phi0)
         for (a_, b_) in HCOMP:
             dS = add(grad_dphic[a_].mulf(dphi0[b_]), grad_dphic[b_].mulf(dphi0[a_]),
                      grad_dphi[b_].mulf(dphi0c[a_]), grad_dphi[a_].mulf(dphi0c[b_]))
             dS = dS + h((a_, b_)).mulf(self.Uv)
             dS = dS + dmod2.mulf(Field(self.g[a_][b_].v * self.dUv.v, self.g[a_][b_].pax, self.g[a_][b_].peq))
             E[(a_, b_)] = E[(a_, b_)] - dS.scale(kap)
-        # Klein-Gordon: box dPhi - h^{ab} nabla_a nabla_b Phi0 - V^c d_c Phi0 - U' dPhi - U'' d|Phi|^2 Phi0
-        grad_c = lambda idx: grad_dphi[idx[0]]
-        box_dphi = None
-        for (c_, d_) in nz:
-            box_dphi = add(box_dphi, self.cov(grad_c, c_, (d_,), q=1).mulf(gi[c_][d_]))
-        KG = box_dphi
-        # h^{ab} = g^{ac} g^{bd} h_cd
+        # Klein-Gordon: box dPhi - h^{ab} nabla_a nabla_b Phi0 - V^c d_c Phi0 - U' dPhi - U'' d|Phi|^2 Phi0,
+        # and the same for dPhi^* with the conjugate background (charge -1).
+        hup = {}
         for a_ in range(4):
             for b_ in range(4):
                 if not np.any(self.ddphi[a_][b_].v):
                     continue
-                hup = None
+                acc = None
                 for c_ in range(4):
                     if not np.any(gi[a_][c_].v):
                         continue
                     for d_ in range(4):
                         if not np.any(gi[b_][d_].v):
                             continue
-                        hup = add(hup, h((c_, d_)).mulf(Field(gi[a_][c_].v * gi[b_][d_].v,
+                        acc = add(acc, h((c_, d_)).mulf(Field(gi[a_][c_].v * gi[b_][d_].v,
                                                                gi[a_][c_].pax * gi[b_][d_].pax,
                                                                gi[a_][c_].peq * gi[b_][d_].peq)))
-                KG = KG - hup.mulf(self.ddphi[a_][b_])
+                hup[(a_, b_)] = acc
+        Vup = {}
         for c_ in range(4):
-            Vup = None
+            acc = None
             for d_ in range(4):
                 if np.any(gi[c_][d_].v):
-                    Vup = add(Vup, V[d_].mulf(gi[c_][d_]))
-            KG = KG - Vup.mulf(dphi0[c_])
-        KG = KG - dphi_j.mulf(self.dUv)
-        KG = KG - dmod2.mulf(Field(self.ddUv.v * phi0.v, (-1) ** self.m, 1, 1))
+                    acc = add(acc, V[d_].mulf(gi[c_][d_]))
+            Vup[c_] = acc
+
+        def kg(dj, grad, q, ph0, dph0, ddph0):
+            box = None
+            for (c_, d_) in nz:
+                box = add(box, self.cov(lambda idx: grad[idx[0]], c_, (d_,), q=q).mulf(gi[c_][d_]))
+            out = box
+            for key, hj in hup.items():
+                out = out - hj.mulf(ddph0[key[0]][key[1]])
+            for c_ in range(4):
+                out = out - Vup[c_].mulf(dph0[c_])
+            out = out - dj.mulf(self.dUv)
+            out = out - dmod2.mulf(Field(self.ddUv.v * ph0.v, ph0.pax, ph0.peq, ph0.q))
+            return out
+
+        ddphic = [[Field(np.conj(F.v), F.pax, F.peq, -F.q) for F in row] for row in self.ddphi]
+        KG = kg(dphi_j, grad_dphi, 1, phi0, dphi0, self.ddphi)
+        KGc = kg(dphic_j, grad_dphic, -1, phi0c, dphi0c, ddphic)
+        self.KGc = KGc
         self.E = E
         self.KG = KG
+        if phase_fix:
+            self.fix_phase_mode()
         return E, KG
 
     # -------------------------------------------------------------- matrices
@@ -656,11 +704,11 @@ class Problem:
         return M
 
     def matrices(self, sommerfeld=True):
-        """A0, A1, A2 with d_t -> -i sigma: A(sigma) = A0 + sigma A1 + sigma^2 A2 (rows: 10 E_ab, Re KG, Im KG)."""
+        """A0, A1, A2 with d_t -> -i sigma: A(sigma) = A0 + sigma A1 + sigma^2 A2 (rows: 10 E_ab, KG, conjugate KG)."""
         G = self.G
         n = G.n
         eqs = [self.E[c] for c in HCOMP]
-        rows_def = [(J, 'id') for J in eqs] + [(self.KG, 're'), (self.KG, 'im')]
+        rows_def = [(J, 'id') for J in eqs] + [(self.KG, 'id'), (self.KGc, 'id')]
         blocks = [[[None] * NU for _ in range(len(rows_def))] for _ in range(3)]
         Dm = {}
         for A, (J, mode) in enumerate(rows_def):
