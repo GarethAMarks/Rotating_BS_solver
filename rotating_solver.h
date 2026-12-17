@@ -123,6 +123,7 @@ private:
         double R99_K = 0, R99_Q = 0;  // circular radii containing 99% of M / Q (Siemonsen & East)
         LightRings lr;                // equatorial light rings (light_rings = 1 only)
         Ergoregion ergo;              // ergoregion (ergoregion = 1 only)
+        double curv_R_max = 0, curv_R_min = 0, curv_K_max = 0;  // extremes on the grid (curvature_scalars = 1)
         // Black-hole mode (bh_rh > 0). mass_komar = M_H + M_phi and angmom = J_H + J_phi there;
         // mass_asym / angmom_asym (the ADM values) check them (Smarr).
         double rH = 0, Omega_H = 0, T_H = 0, A_H = 0, M_H = 0, J_H = 0, M_phi = 0, J_phi = 0;
@@ -256,6 +257,11 @@ private:
     bool init_map_valid_ = false;  // init_file header held a radial map (init_map_)
     RadialMap init_map_;
 
+    // Ricci scalar R and Kretschmann scalar K at the finite nodes (index i * Nt_ + j, i < Nr_ - 1), from
+    // the metric functions and their finite-difference derivatives (curvature.inc). On the axis and at
+    // r = 0, where the closed forms are 0/0, both are extrapolated as even functions of theta (axis)
+    // and r (origin). Star mode only (curvature_scalars).
+    void curvature(const Vec& x, Vec& Rc, Vec& Kc) const;
     void write_profile(const std::string& path, const Vec& x) const;
     // 3+1 data in Cartesian components on the spherical polar grid (output_cartesian_values);
     // closed forms verified by tools/verify_cartesian.py.

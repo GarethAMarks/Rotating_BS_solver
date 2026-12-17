@@ -465,7 +465,7 @@ All files are written to the current directory.
 
   ```
   kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters
-  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [ergo_gtt_max] [lorenz]
+  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [ergo_gtt_max] [lorenz] [Ricci_max Ricci_min Kretschmann_max]
   ```
 
   | column(s) | meaning |
@@ -477,13 +477,15 @@ All files are written to the current directory.
   | `light_rings` | number of equatorial light rings (with `light_rings = 1`) |
   | `ergo_gtt_max` | largest $g_{tt}$ on the grid; $>0$ means an ergoregion (with `ergoregion = 1`) |
   | `lorenz` | Proca only: violation of $\nabla\cdot A=0$, relative |
+  | `Ricci_max`, `Ricci_min`, `Kretschmann_max` | largest and smallest Ricci scalar $R$, and largest Kretschmann scalar $K=R_{abcd}R^{abcd}$, over the grid (with `curvature_scalars = 1`; $R$ takes both signs) |
 
   Black-hole mode appends `rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread`; there
   `mass_komar` $=M_H+M_\phi$ and `angmom` $=J_H+J_\phi$, while `mass_asym`, `angmom_asym` are the ADM values
   (see [hairy black holes](#black-holes-with-synchronised-scalar-hair)).
   Only models at the target $\kappa$ are written, not the $\kappa$-ramp stages. Comparing `mass_komar` with `mass_asym`, and `angmom` with $m\,$`charge`, is a quick accuracy check.
 - **`bs2d.dat`**: profile of the latest model, used as the restart point. Columns
-  `i j r theta f l g W <fields>`. The header records $\omega$ and the radial map.
+  `i j r theta f l g W <fields>`, then `R_scalar Kretschmann` with `curvature_scalars = 1` (restarts
+  read both layouts). The header records $\omega$ and the radial map.
 - **`bs2d_prev.dat`**: the model before it, in the same format. With `bs2d.dat` it makes a
   two-profile restart (`init_file_prev`).
 - **`bs3d_cartesian.dat`** (with `output_cartesian_values = 1`): the final model as 3+1 data in
@@ -499,6 +501,7 @@ All files are written to the current directory.
   ```
   r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz
   [Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz]          (scalar matter only)
+  [R_scalar Kretschmann]                            (curvature_scalars = 1)
   ```
 
   with $K_{ij}=-\frac1{2\alpha}(\partial_t\gamma_{ij}-D_i\beta_j-D_j\beta_i)$,
@@ -697,6 +700,7 @@ These change speed and memory, not the solutions.
 | `ergoregion` | `0` | `1`: report the largest $g_{tt}=-f+l\sin^2\theta\,W^2/f$ on the grid (`ergo_gtt_max`; $>0$ means an ergoregion). The equatorial ergosurface radii go in the log. |
 | `ergoregion_stop_after` | `-1` | with `ergoregion = 1` and arclength continuation: stop the family this many accepted models after the first one with an ergoregion (`-1`: never). Useful for mapping the ergoregion onset cheaply. |
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |
+| `curvature_scalars` | `0` | `1`: compute the Ricci scalar $R$ and the Kretschmann scalar $K=R_{abcd}R^{abcd}$ of the 4-metric at every node (4th-order differences of $f,l,g,W$; on the axis and at $r=0$ extrapolated as even functions). Adds `R_scalar Kretschmann` to `bs2d.dat`, `bs2d_prev.dat` and `bs3d_cartesian.dat`, and `Ricci_max Ricci_min Kretschmann_max` to `families2d.dat`. Any matter; not in black-hole mode. |
 | `full_cartesian_grid` | `0` | `0`: `bs3d_cartesian.dat` holds the $\varphi=0$ half-plane, with the rotation rule for other $\varphi$ in its header. `1`: `cartesian_nphi` values of $\varphi$. |
 | `cartesian_nphi` | `16` | With `full_cartesian_grid = 1`: number of $\varphi$ points. The constraint checker needs an even value $\ge 8$. |
 
@@ -726,6 +730,7 @@ and rebuild:
 | `tools/kerr_clouds.py w1 w2 ...` | – | independent Kerr existence line: Kerr black holes with a stationary scalar cloud at $\omega=m\Omega_H$ (spheroidal eigenvalue + radial shooting) |
 | `tools/make_dipolar_seed.py` | – | an odd `init_file` from a spherical `bs2d.dat`: two opposite-sign copies at $z=\pm d$ |
 | `tools/proca_spherical.py` | – | independent shooting code for spherical Proca stars; `--seed` writes isotropic seed profiles |
+| `tools/derive_curvature.py --codegen ../curvature.inc` | `curvature.inc` | Ricci and Kretschmann scalars of the metric from its Riemann tensor (`curvature_scalars`); Schwarzschild ($R=0$, $K=48M^2/R_{\rm areal}^6$) and Kerr in the black-hole mode's coordinates ($R=0$, the Boyer–Lindquist $K$) at random points |
 | `tools/verify_cartesian.py` | – | the closed forms of `bs3d_cartesian.dat` (lapse, shift, $\gamma_{ij}$, $K_{ij}$, $\Phi$, $\Pi$, $\rho$, $S_i$) against a direct computation from the 4-metric written in Cartesian coordinates; the limits used at the origin and on the axis |
 | `tools/check_cartesian_constraints.py` | – | Hamiltonian and momentum constraints and stationarity ($\partial_t\gamma_{ij}$, $\partial_t\Phi-i\omega\Phi$) evaluated from `bs3d_cartesian.dat` files alone; with several nested resolutions, the convergence order |
 
@@ -786,6 +791,7 @@ params_io.{h,cpp}           parameter file reader
 solver.{h,cpp}              1D spherical solver (BosonStarSolver)
 rotating_solver.{h,cpp}     2D rotating solver (RotatingSolver), grids, continuation, diagnostics
 *_equations.inc, *_densities.inc   generated field equations and densities (scalar, Proca, Dirac)
+curvature.inc               generated Ricci and Kretschmann scalars (curvature_scalars)
 potentials.{h,cpp}          scalar potentials
 linear_solvers.{h,cpp}      dense / banded / sparse linear algebra wrappers
 mathutils.{h,cpp}           parameter parsing helpers, quadrature, misc.

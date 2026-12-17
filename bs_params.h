@@ -174,6 +174,11 @@ struct BSParams {
     // half-plane (the header gives the rotation rule for other varphi); full_cartesian_grid = 1 writes
     // cartesian_nphi values of varphi. Conventions in the file header and docs/usage_guide.md.
     bool output_cartesian_values = false;
+    // Rotating solver: curvature scalars of the 4-metric, the Ricci scalar R and the Kretschmann scalar
+    // K = R_abcd R^abcd (tools/derive_curvature.py). Adds the columns R_scalar Kretschmann to bs2d.dat
+    // (and bs2d_prev.dat) and to bs3d_cartesian.dat, and Ricci_max Ricci_min Kretschmann_max (extremes
+    // on the grid; R takes both signs) to families2d.dat. Not in black-hole mode.
+    bool curvature_scalars = false;
     bool full_cartesian_grid = false;
     int cartesian_nphi = 16;
     double radial_scale = 1.0;
