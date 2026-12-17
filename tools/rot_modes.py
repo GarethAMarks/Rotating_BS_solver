@@ -765,7 +765,7 @@ class Problem:
         return A0.tocsr(), A1.tocsr(), A2.tocsr()
 
 
-def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10):
+def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10, maxiter=None):
     """Eigenvalues of A0 + s A1 + s^2 A2 near sigma0 (shift-invert on the companion form)."""
     n = A0.shape[0]
     Q = (A0 + sigma0 * A1 + sigma0 ** 2 * A2).tocsc()
@@ -780,7 +780,13 @@ def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10):
         y2 = b2 + sigma0 * y1
         return np.concatenate([y1, y2])
     op = spla.LinearOperator((2 * n, 2 * n), matvec=mv, dtype=complex)
-    nu, vec = spla.eigs(op, k=k, which='LM', tol=tol)
+    try:
+        nu, vec = spla.eigs(op, k=k, which='LM', tol=tol, maxiter=maxiter)
+    except spla.ArpackNoConvergence as e:
+        # return the converged part (may be empty)
+        nu, vec = e.eigenvalues, e.eigenvectors
+        if len(nu) == 0:
+            return np.array([], complex), np.zeros((n, 0), complex)
     sig = sigma0 + 1.0 / nu
     order = np.argsort(np.abs(sig - sigma0))
     return sig[order], vec[:n, order]
@@ -817,4 +823,6 @@ def gauge_violation(P, U, sigma, rmax=None):
         for w in ('x', 'z'):
             hn += np.linalg.norm((G.D(w, P.upa[B], P.upe[B]) @ uB)[sel]) ** 2
         hn += abs(sigma) ** 2 * np.linalg.norm(uB[sel]) ** 2
+        if P.kaz:
+            hn += np.linalg.norm((P.kaz * uB / G.x)[sel]) ** 2
     return Vn / np.sqrt(hn)

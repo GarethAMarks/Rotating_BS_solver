@@ -14,49 +14,55 @@ holds the current numbers; entries marked ``pending'' are still being computed.
 
 \section{Which modes are the analogue of the radial modes?}
 
-A spherical star $\Phi=\phi(r)e^{i\omega t}$ has radial ($\ell=0$) modes; the fundamental one has
-$\sigma^2>0$ on the stable branch and $\sigma^2=0$ at the mass maximum. A rotating star
+A spherical star $\varphi=\bar\varphi(r)e^{i\omega t}$ has radial ($\ell=0$) modes; the fundamental one has
+$\chi^2>0$ on the stable branch and $\chi^2=0$ at the mass maximum. A rotating star
 \begin{equation}
-  \Phi_0=\phi(r,\theta)\,e^{i(\omega t+m\varphi)}
+  \varphi_0=\bar\varphi(r,\theta)\,e^{i(\omega t+m\phi)}
 \end{equation}
 on a stationary, axisymmetric metric is invariant under $\pd_t-\omega\mathcal Q$ and
-$\pd_\varphi-m\mathcal Q$, with $\mathcal Q$ the $U(1)$ phase rotation. Linear perturbations
-therefore separate into sectors with a frequency $\sigma$ and an azimuthal number $k$
+$\pd_\phi-m\mathcal Q$, with $\mathcal Q$ the $U(1)$ phase rotation. Linear perturbations
+therefore separate into sectors with a frequency $\chi$ and an azimuthal number $k$
 \emph{relative to the background}:
 \begin{equation}
-  \delta\Phi=e^{i(\omega t+m\varphi)}\left[u\,e^{i(k\varphi-\sigma t)}+v^*e^{-i(k\varphi-\sigma^*t)}\right],
-  \qquad h_{\mu\nu}\propto e^{i(k\varphi-\sigma t)}.
+  \delta\varphi=e^{i(\omega t+m\phi)}\left[u\,e^{i(k\phi-\chi t)}+v^*e^{-i(k\phi-\chi^*t)}\right],
+  \qquad h_{\mu\nu}\propto e^{i(k\phi-\chi t)}.
 \end{equation}
 \begin{itemize}
-\item $k=0$ keeps the background's symmetry ansatz: the field keeps its $e^{im\varphi}$ factor and
-  the metric stays axisymmetric (but not circular: $h_{t r}$, $h_{r\varphi}$, \dots\ are switched on).
+\item $k=0$ keeps the background's symmetry ansatz: the field keeps its $e^{im\phi}$ factor and
+  the metric stays axisymmetric (but not circular: $h_{t r}$, $h_{r\phi}$, \dots\ are switched on).
   This sector contains the spherical radial modes when $m=0$. In a rotating star rotation couples
   $\ell=0$ to $\ell=2,4,\dots$, so the modes are \emph{quasi-radial}, as for rotating fluid stars.
   These are the analogue of the radial modes, and the 2DChombo twist cartoon evolves exactly this
   sector.
 \item Moving along a family is a zero-frequency $k=0$ deformation, so the fundamental quasi-radial
-  mode has $\sigma^2\to0$ at the mass (charge) maximum.
+  mode has $\chi^2\to0$ at the mass (charge) maximum.
 \item $k\neq0$ are non-axisymmetric modes (bar, \dots) which carry the non-axisymmetric
   instability of $m=1$ stars; they need a 3D code and are not considered here.
 \end{itemize}
 
 \section{Conventions}
 
-Solver normalisation: $\mathcal L=-|\pd\Phi|^2-U(|\Phi|^2)$, $G_{ab}=\kappa T_{ab}$ with
-$\kappa=8\pi$, mini potential $U=\mu^2|\Phi|^2$ with $\mu=1$. The field equations are used in the
+\paragraph{Notation.} $\varphi$ is the (complex) scalar field, $\bar\varphi(r,\theta)$ the
+background profile (the solver's \texttt{phi}), $\phi$ the azimuthal angle. Mode frequencies are
+$\chi$; sector and overtone labels go on $\chi$ as needed, e.g.\ $\chi^{(k)}_n$ for the $n$-th mode
+of azimuthal sector $k$ (fundamental $n=0$); $\chi$ without labels means the fundamental $k=0$
+mode. The conformal factor of the evolutions is written $\chi_{\rm cf}$.
+
+Solver normalisation: $\mathcal L=-|\pd\varphi|^2-U(|\varphi|^2)$, $G_{ab}=\kappa T_{ab}$ with
+$\kappa=8\pi$, mini potential $U=\mu^2|\varphi|^2$ with $\mu=1$. The field equations are used in the
 trace-reversed form
 \begin{equation}
   R_{ab}=\kappa S_{ab},\qquad
-  S_{ab}=\pd_a\Phi^*\pd_b\Phi+\pd_b\Phi^*\pd_a\Phi+g_{ab}\,U(|\Phi|^2),
+  S_{ab}=\pd_a\varphi^*\pd_b\varphi+\pd_b\varphi^*\pd_a\varphi+g_{ab}\,U(|\varphi|^2),
 \end{equation}
-with $\Box\Phi=U'(|\Phi|^2)\Phi$. The background is the solver output (\texttt{bs2d.dat}):
+with $\Box\varphi=U'(|\varphi|^2)\varphi$. The background is the solver output (\texttt{bs2d.dat}):
 \begin{equation}
-  ds^2=-f\,dt^2+\frac{l}{f}\left[g\,(dr^2+r^2d\theta^2)+r^2\sin^2\theta\,\Big(d\varphi-\frac{W}{r}dt\Big)^2\right].
+  ds^2=-f\,dt^2+\frac{l}{f}\left[g\,(dr^2+r^2d\theta^2)+r^2\sin^2\theta\,\Big(d\phi-\frac{W}{r}dt\Big)^2\right].
 \end{equation}
-Time dependence of perturbations is $e^{-i\sigma t}$, so $\pd_t\to-i\sigma$; a stable mode has
-real $\sigma$, an unstable one $\mathrm{Im}\,\sigma>0$. Mode frequencies are quoted in the
-inertial frame of the metric for the gauge-invariant quantities (e.g.\ $|\Phi|$, lapse), i.e.\
-$\sigma$ is the frequency at which $\max|\phi|$ oscillates in an evolution.
+Time dependence of perturbations is $e^{-i\chi t}$, so $\pd_t\to-i\chi$; a stable mode has
+real $\chi$, an unstable one $\mathrm{Im}\,\chi>0$. Mode frequencies are quoted in the
+inertial frame of the metric for the gauge-invariant quantities (e.g.\ $|\varphi|$, lapse), i.e.\
+$\chi$ is the frequency at which $\max|\bar\varphi|$ oscillates in an evolution.
 
 \section{Linearised equations (Hilbert gauge)}
 
@@ -70,10 +76,10 @@ $V_b=\nabla^ah_{ab}-\tfrac12\nabla_bh$, the reduced equations are
 \end{equation}
 which are hyperbolic (principal part $-\tfrac12\Box h_{ab}$). The scalar perturbation is written as
 \begin{equation}
-  \delta\Phi=e^{i(\omega t+m\varphi)}\,(a+ib),
+  \delta\varphi=e^{i(\omega t+m\phi)}\,(a+ib),
 \end{equation}
-with $a,b$ real fields (for $k=0$ they carry no $\varphi$ dependence), and obeys the exact
-linearisation of $\Box\Phi-U'\Phi=0$, split into real and imaginary parts. A solution of the
+with $a,b$ real fields (for $k=0$ they carry no $\phi$ dependence), and obeys the exact
+linearisation of $\Box\varphi-U'\varphi=0$, split into real and imaginary parts. A solution of the
 reduced system with $V_a=0$ solves the full linearised Einstein--Klein--Gordon system. We do not
 impose $V=0$; instead it is measured on every eigenvector,
 \begin{equation}
@@ -92,7 +98,7 @@ follow from axisymmetry: at $y=0$
   x\,\pd_y T=\sum_{\text{index slots}}(\text{rotation of that slot: }x\to y\text{ with }-1,\ y\to x\text{ with }+1)
   +i\,q\,m\,T ,
 \end{equation}
-the same rule for upper and lower indices, with $q$ the $U(1)$ charge ($q=1$ for $\Phi_0$, $0$
+the same rule for upper and lower indices, with $q$ the $U(1)$ charge ($q=1$ for $\varphi_0$, $0$
 for $h_{ab}$, $a$, $b$ in the co-rotating phase frame).
 
 \paragraph{Grid.} Polar grid $(r,\theta)$, $\theta\in(0,\pi/2)$ (equatorial symmetry), staggered in
@@ -103,7 +109,7 @@ each component under rotation by $\pi$ about $z$ (sign $(-1)$ per $x$ or $y$ ind
 equator the parity under $z\to-z$; across $r=0$ the product of the two.
 
 \paragraph{Background.} The solver data are interpolated with quintic splines on parity-extended
-grids ($f,l,g$ even, $W$ odd in $r$; $\phi$ has parity $(-1)^m$ in $r$ and about the axis).
+grids ($f,l,g$ even, $W$ odd in $r$; $\bar\varphi$ has parity $(-1)^m$ in $r$ and about the axis).
 The background residual $R_{ab}-\kappa S_{ab}$ on the linear grid is $\sim10^{-5}$ relative.
 
 \paragraph{Jets and the axis.} Linear expressions are built symbolically as ``jets'': coefficient
@@ -114,35 +120,35 @@ are never finite-differenced. (Differencing them gave $O(1)$ errors in component
 and in the $m=1$ scalar sector.)
 
 \paragraph{Boundaries and eigenproblem.} At the outer ring: Sommerfeld
-$\pd_rh+h/r-i\sigma h=0$ for $h_{ab}$, Dirichlet for $a,b$ (the field decays exponentially).
-With $\pd_t\to-i\sigma$ the system is a quadratic eigenvalue problem
+$\pd_rh+h/r-i\chi h=0$ for $h_{ab}$, Dirichlet for $a,b$ (the field decays exponentially).
+With $\pd_t\to-i\chi$ the system is a quadratic eigenvalue problem
 \begin{equation}
-  (A_0+\sigma A_1+\sigma^2A_2)\,U=0,
+  (A_0+\chi A_1+\chi^2A_2)\,U=0,
 \end{equation}
 solved by shift-invert Arnoldi on the companion linearisation, factoring only
-$Q(\sigma_0)=A_0+\sigma_0A_1+\sigma_0^2A_2$ (sparse LU). Typical size: $N_s=160$, $N_\theta=24$,
+$Q(\chi_0)=A_0+\chi_0A_1+\chi_0^2A_2$ (sparse LU). Typical size: $N_s=160$, $N_\theta=24$,
 $46\,080$ unknowns, $\sim2.5$ min on one core.
 
-\paragraph{The $U(1)$ zero mode (phase fix).} The phase rotation $\delta\Phi=i\epsilon\Phi_0$
+\paragraph{The $U(1)$ zero mode (phase fix).} The phase rotation $\delta\varphi=i\epsilon\varphi_0$
 ($h=0$) is an exact zero mode with a Jordan partner (the shift of $\omega$ along the family). On
-the grid, the linearised KG applied to it gives $i(\Box\Phi_0-U'\Phi_0)$, i.e.\ the background KG
+the grid, the linearised KG applied to it gives $i(\Box\varphi_0-U'\varphi_0)$, i.e.\ the background KG
 residual of the interpolated solver data on the linear grid. This splits the double zero into a
-spurious pair $\sigma\approx\pm\delta$ ($1.6\times10^{-3}\to7\times10^{-4}$ for $m=2$,
+spurious pair $\chi\approx\pm\delta$ ($1.6\times10^{-3}\to7\times10^{-4}$ for $m=2$,
 $\omega=0.90$, from $(N_s,N_\theta)=(120,16)$ to $(160,24)$), which near the mass maximum collides
 with the fundamental mode and produces a spurious complex quartet. With \texttt{phase\_fix=True}
-we subtract $(\mathrm{res}/\Phi_0)\,\delta\Phi$ from the KG row (and the conjugate from the
-$\delta\Phi^*$ row), a shift of $U'$ by $O(\text{truncation error})$, applied where
-$|\phi|>10^{-6}\max|\phi|$. The phase mode is then an exact double zero, the spurious pair is
+we subtract $(\mathrm{res}/\varphi_0)\,\delta\varphi$ from the KG row (and the conjugate from the
+$\delta\varphi^*$ row), a shift of $U'$ by $O(\text{truncation error})$, applied where
+$|\bar\varphi|>10^{-6}\max|\bar\varphi|$. The phase mode is then an exact double zero, the spurious pair is
 gone, and the fundamental mode moves by $\lesssim0.3\%$ (e.g.\ $m=1$, $\omega=0.80$:
 $0.019765\to0.019820$, gauge violation $2.3\times10^{-5}\to9.8\times10^{-6}$). All family scans
 below use it. The metric rows need no correction: on the phase mode $\delta S_{ab}$ vanishes
 pointwise.
 
-\paragraph{General $k$ (in progress).} The unknowns are now $\delta\Phi$ (charge $+1$, azimuthal
-number $m+k$) and $\delta\Phi^*$ (charge $-1$, azimuthal number $k-m$), with rows the KG equation
+\paragraph{General $k$ (in progress).} The unknowns are now $\delta\varphi$ (charge $+1$, azimuthal
+number $m+k$) and $\delta\varphi^*$ (charge $-1$, azimuthal number $k-m$), with rows the KG equation
 and its conjugate; the out-of-plane rule becomes $x\pd_yT=\dots+i(qm+k)T$ and axis parities gain
 $(-1)^k$. For $k=0$ this is a change of basis of the old $(a,b)$ formulation
-($\delta\Phi\leftrightarrow a+ib$, $\delta\Phi^*\leftrightarrow a-ib$) and reproduces its spectrum
+($\delta\varphi\leftrightarrow a+ib$, $\delta\varphi^*\leftrightarrow a-ib$) and reproduces its spectrum
 exactly ($m=1$, $\omega=0.90$: all eight eigenvalues identical to $10^{-6}$). For the spherical
 star the $k=\pm2$ spectra coincide and eigenvalues common to $k=0,1,2$ appear, as $\ell$-degeneracy
 requires.
@@ -152,11 +158,11 @@ requires.
 \begin{itemize}
 \item \texttt{tools/radial\_modes.py}: spherical stars, fully constrained polar-areal gauge in the
 co-rotating phase frame, Jacobian by finite differences, dense eigenvalues, second order plus
-Richardson extrapolation. Mini family: $M_{\max}=0.6330$ at $\phi_c=0.054$ ($\omega=0.853$), where
-$\sigma_0^2$ changes sign.
+Richardson extrapolation. Mini family: $M_{\max}=0.6330$ at $\bar\varphi_c=0.054$ ($\omega=0.853$), where
+$\chi_0^2$ changes sign.
 \item \texttt{tools/pair\_modes.py}: nonlinear benchmark. Two twist-cartoon evolutions from the same
 model with \texttt{phi\_amplitude\_factor} $1\pm\epsilon$; half their difference is the linear
-response. Damped sinusoids are fitted to $\max|\phi|$, $\min\chi$, $\min\alpha$. Half domain,
+response. Damped sinusoids are fitted to $\max|\bar\varphi|$, $\min\chi_{\rm cf}$ (conformal factor), $\min\alpha$. Half domain,
 $L=128$, finest $dx=0.5$. $\epsilon=0.005$ is not linear close to $M_{\max}$ ($m=1$,
 $\omega=0.80$: the $+$ run collapsed); $\epsilon=10^{-4}$ is used there.
 \end{itemize}
@@ -165,9 +171,9 @@ $\omega=0.80$: the $+$ run collapsed); $\epsilon=10^{-4}$ is used there.
 
 \begin{itemize}
 \item \textbf{Spherical star}, $m=0$, $\omega=0.90$ ($R=150$, $b=4$, $N_s=120$):
-  $\sigma=0.028952,\ 0.029193,\ 0.029208$ for $N_\theta=4,8,16$, against $0.029204$ from
+  $\chi=0.028952,\ 0.029193,\ 0.029208$ for $N_\theta=4,8,16$, against $0.029204$ from
   \texttt{radial\_modes.py}; gauge violation $5\times10^{-4},\ 3\times10^{-5},\ 6\times10^{-6}$.
-\item \textbf{Pure-gauge test}: $h=\mathcal L_\xi g$, $\delta\Phi=\mathcal L_\xi\Phi_0$ with
+\item \textbf{Pure-gauge test}: $h=\mathcal L_\xi g$, $\delta\varphi=\mathcal L_\xi\varphi_0$ with
   Gaussian $\xi$ must solve the unreduced equations. For $m=0$ all components converge
   (order $\approx4$ for $h_{tt}$, $\approx2$ for $h_{xx},h_{zz}$, not yet understood).
   For $m=1$ the metric rows converge, but the scalar rows are dominated by points next to the
@@ -186,7 +192,7 @@ $\epsilon=0.005$ unless stated.
 \begin{center}
 \begin{tabular}{rrcccc}
 \toprule
-$m$ & $\omega$ & $\sigma$ (120,16) & $\sigma$ (160,24) & $\sigma$ evolution & gauge viol.\\
+$m$ & $\omega$ & $\chi$ (120,16) & $\chi$ (160,24) & $\chi$ evolution & gauge viol.\\
 \midrule
 0 & 0.90 & 0.029208$^a$ & -- & 0.02908 & $6\times10^{-6}$\\
 1 & 0.95 & 0.011723 & 0.011727 & 0.01174 & $6\times10^{-5}$\\
@@ -217,7 +223,7 @@ $N_r=200$, $N_\theta=41$; mass from \texttt{families2d.dat}.
 \begin{center}
 \begin{tabular}{rccc}
 \toprule
-$\omega$ & $M$ & $\sigma$ & $\sigma^2$\\
+$\omega$ & $M$ & $\chi$ & $\chi^2$\\
 \midrule
 0.80 & 1.30779 & 0.019820 & $+3.93\times10^{-4}$\\
 0.79 & 1.31239 & 0.016574$^*$ & $+2.75\times10^{-4}$\\
@@ -230,10 +236,10 @@ $\omega$ & $M$ & $\sigma$ & $\sigma^2$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Linear interpolation of $\sigma^2$ between 0.775 and 0.77 gives $\sigma^2=0$ at
+Linear interpolation of $\chi^2$ between 0.775 and 0.77 gives $\chi^2=0$ at
 $\omega=0.77264$; a parabola through $M(0.78,0.775,0.77)$ puts the mass maximum at
 $\omega=0.77257$. The fundamental quasi-radial mode becomes unstable exactly at the turning point,
-and the unstable branch has purely imaginary $\sigma$ (growth rates $0.007$--$0.023$ for
+and the unstable branch has purely imaginary $\chi$ (growth rates $0.007$--$0.023$ for
 $\omega=0.77$--$0.75$). Without the phase fix the points at 0.775 and 0.77 come out as a spurious
 complex quartet ($0.0053\pm0.0023i$, $0.0020\pm0.0054i$).
 
@@ -243,7 +249,7 @@ Phase fix on, $(N_s,N_\theta)=(160,32)$.
 \begin{center}
 \begin{tabular}{rccc}
 \toprule
-$\omega$ & $M$ & $\sigma$ & $\sigma^2$\\
+$\omega$ & $M$ & $\chi$ & $\chi^2$\\
 \midrule
 0.67 & -- & 0.015823 & $+2.50\times10^{-4}$\\
 0.65 & 2.21247 & 0.011788 & $+1.39\times10^{-4}$\\
@@ -256,31 +262,49 @@ $\omega$ & $M$ & $\sigma$ & $\sigma^2$\\
 \bottomrule
 \end{tabular}
 \end{center}
-On this grid $\sigma^2=0$ at $\omega\approx0.6279$, while $M$ (and $Q$) peak at $\omega\approx0.6245$.
+On this grid $\chi^2=0$ at $\omega\approx0.6279$, while $M$ (and $Q$) peak at $\omega\approx0.6245$.
 The offset is radial resolution of the linear grid: at $\omega=0.625$, $N_\theta=48$ gives the same
-$\sigma$ as $N_\theta=32$ ($0.00438i$), a solver background with $N_r=300$, $N_\theta=61$ (whose
+$\chi$ as $N_\theta=32$ ($0.00438i$), a solver background with $N_r=300$, $N_\theta=61$ (whose
 masses agree with $N_r=200$ to $10^{-6}$) gives $0.004371i$, but $N_s=240$ gives $0.002445i$
-($\sigma^2=-6.0\times10^{-6}$). Extrapolating in $N_s$ (order 2--4) puts the zero crossing within
-$\sim0.001$ of the mass maximum. Because $\sigma^2$ depends only weakly on $\omega$ near the
-maximum of this flat family ($d\sigma^2/d\omega\approx6.6\times10^{-3}$), an error of $10^{-5}$ in
-$\sigma^2$ already moves the crossing by $0.0015$ in $\omega$.
+($\chi^2=-6.0\times10^{-6}$). Extrapolating in $N_s$ (order 2--4) puts the zero crossing within
+$\sim0.001$ of the mass maximum. Because $\chi^2$ depends only weakly on $\omega$ near the
+maximum of this flat family ($d\chi^2/d\omega\approx6.6\times10^{-3}$), an error of $10^{-5}$ in
+$\chi^2$ already moves the crossing by $0.0015$ in $\omega$.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{figures/quasi_radial_sigma2.png}
-\caption{(a) $\sigma^2$ of the fundamental quasi-radial mode against the star's frequency $\omega$
+\includegraphics[width=\textwidth]{../figures/quasi_radial_chi2.png}
+\caption{(a) $\chi^2$ of the fundamental quasi-radial mode against the star's frequency $\omega$
 for the mini families $m=0$ (radial code), $m=1,2,3$ (2D linear operator); open markers are the
 2DChombo $\pm$ pair frequencies; dotted lines mark the mass maximum of each family. (b) Near the mass
 maximum, against $\omega-\omega_{M_{\max}}$; the open diamond is $m=2$, $\omega=0.625$ with $N_s=240$.}
 \end{figure}
 
+\subsection*{Non-axisymmetric sector: the bar mode ($k=2$)}
+
+For the $m=1$, $\omega=0.90$ star ($M=1.1186$) the $k=2$, equatorially even sector contains an
+unstable mode
+\begin{equation}
+  \chi^{(2)}_{\rm bar}=-0.03909+0.01563\,i
+\end{equation}
+($(N_s,N_\theta)=(120,16)$: $-0.039093+0.015633i$; $(160,32)$: $-0.039094+0.015626i$; gauge
+violation $2\times10^{-7}$; the scalar perturbation carries about 9\% of the eigenvector norm). The
+growth rate is $M\,\mathrm{Im}\,\chi=0.0175$, an e-folding time of $57M$; the pattern rotates with
+$\mathrm{Re}\,\chi/k=-0.0195$, in the sense of the star's rotation (the background phase is
+$e^{i(\omega t+m\phi)}$). Siemonsen \& East (PRD 103, 044022 (2021)) found in 3D nonlinear
+evolutions of the $m=1$ mini star at $\omega=0.897$ that the $\tilde m=2$ mode dominates, with
+$M\tilde\omega_I=1.8\times10^{-2}$; with their observed scaling $\tilde\omega_I\propto(1-\omega)$
+our value becomes $\approx0.0180$ at $\omega=0.897$. They state that no linear analysis was
+possible because scalar and gravitational modes do not decouple; the present operator does
+exactly that. (Their value was read through an automatic summary of the paper's text.)
+
 \noindent Observations so far:
 \begin{itemize}
 \item The a-priori frequencies agree with the nonlinear evolutions to 0.1--0.4\%, comparable to the
   evolution's own error (the spherical pair is 0.4\% off the exact value at $dx=0.5$).
-\item For $m=1$, $\omega=0.95$ a second physical $k=0$ mode lies at $\sigma=0.02984$; the
+\item For $m=1$, $\omega=0.95$ a second physical $k=0$ mode lies at $\chi=0.02984$; the
   fundamental is the lower one, $0.01173$, which is the one the evolution picks up.
-\item Along the $m=1$ family $\sigma$ rises from $0.0117$ ($\omega=0.95$) to $0.0243$ ($0.85$) and
+\item Along the $m=1$ family $\chi$ rises from $0.0117$ ($\omega=0.95$) to $0.0243$ ($0.85$) and
   falls again towards the mass maximum (solver backgrounds $N_r=200$, $N_\theta=41$:
   $M_{\max}=1.3154$ at $\omega\approx0.773$). The scans through $M_{\max}$ are above.
 \end{itemize}
