@@ -1,0 +1,772 @@
+#!/usr/bin/env python3
+"""Linear perturbations of rotating boson stars: k = 0 (quasi-radial) sector, frequency domain.
+
+Background: a solver model (bs2d.dat), metric
+    ds^2 = -f dt^2 + (l/f)[ g (dr^2 + r^2 dth^2) + r^2 sin^2 th (dvarphi - W/r dt)^2 ],
+    Phi_0 = phi(r,th) e^{i(w t + m varphi)},  L = -|dPhi|^2 - U(|Phi|^2),  R_ab = kappa S_ab,
+    S_ab = d_a Phi^* d_b Phi + d_b Phi^* d_a Phi + g_ab U.
+
+Perturbation (real fields): metric h_ab, scalar dPhi = e^{i(w t + m varphi)} (a + i b), all with the
+background's symmetry (k = 0: h axisymmetric, a, b independent of varphi in this frame).  The metric
+perturbation obeys the linearised Einstein equations in Hilbert (Lorenz) gauge,
+    dR_ab - (nabla_a V_b + nabla_b V_a)/2 = kappa dS_ab,   V_b = nabla^a h_ab - (1/2) nabla_b h,
+(Krueger & Kokkotas, PRD 102, 064026 (2020)), the scalar the exact linearised Klein-Gordon equation.
+Solutions with V = 0 solve the full linearised Einstein equations; V is checked on each eigenvector.
+
+Representation: Cartesian components (t, x, y, z) on the meridional plane y = 0 (z = rotation axis,
+x = cylindrical radius), as in the 2DChombo twist cartoon.  Out-of-plane derivatives follow from
+axisymmetry, L_xi T = 0 with xi = x d_y - y d_x: at y = 0, x d_y T = sum over index slots of the
+rotation of that slot (x -> y with -1, y -> x with +1, for upper and lower indices alike) plus
+i q m T for a quantity of U(1) charge q.  In-plane derivatives are finite differences on a polar grid
+(r, th) staggered in both directions (no point on the axis or at the origin), with ghost values from
+the parities of each component under rotation by pi about z (x, y -> -x, -y) and under z -> -z.
+
+Linear expressions are "jets": complex coefficient arrays c[point, unknown, slot] over the slots
+(1, d_t, d_x, d_z, d_tt, d_tx, d_tz, d_xx, d_xz, d_zz); d_t of a jet only shifts slots (plus i q w),
+d_x and d_z also difference the coefficients.  With d_t -> -i sigma the system becomes
+A(sigma) = A0 + sigma A1 + sigma^2 A2, solved by shift-invert Arnoldi near a target sigma.
+"""
+import numpy as np
+import scipy.sparse as sps
+import scipy.sparse.linalg as spla
+from scipy.interpolate import RectBivariateSpline
+
+# ------------------------------------------------------------------ index conventions
+T, X, Y, Z = 0, 1, 2, 3
+AXP = np.array([1, -1, -1, 1])      # parity of a coordinate index under rotation by pi about z
+EQP = np.array([1, 1, 1, -1])       # under z -> -z
+HCOMP = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3)]
+HIDX = {}
+for _k, (_a, _b) in enumerate(HCOMP):
+    HIDX[(_a, _b)] = HIDX[(_b, _a)] = _k
+NU = 12                                 # 10 h_ab + a + b
+UA, UB = 10, 11
+# derivative slots
+S0, St, Sx, Sz, Stt, Stx, Stz, Sxx, Sxz, Szz = range(10)
+NS = 10
+SHIFT = {'t': {S0: St, St: Stt, Sx: Stx, Sz: Stz},
+         'x': {S0: Sx, St: Stx, Sx: Sxx, Sz: Sxz},
+         'z': {S0: Sz, St: Stz, Sx: Sxz, Sz: Szz}}
+SLOT_NX = np.array([0, 0, 1, 0, 0, 1, 0, 2, 1, 0])
+SLOT_NZ = np.array([0, 0, 0, 1, 0, 0, 1, 0, 1, 2])
+SLOT_NT = np.array([0, 1, 0, 0, 2, 1, 1, 0, 0, 0])
+SLOT_AX = (-1) ** SLOT_NX
+SLOT_EQ = (-1) ** SLOT_NZ
+
+
+def idx_parity(idx):
+    pa = pe = 1
+    for i in idx:
+        pa *= AXP[i]
+        pe *= EQP[i]
+    return pa, pe
+
+
+# ------------------------------------------------------------------ finite differences
+def fd_weights(xs, x0, k):
+    """Fornberg weights for the k-th derivative at x0 from nodes xs."""
+    n = len(xs)
+    c = np.zeros((n, k + 1))
+    c1, c4 = 1.0, xs[0] - x0
+    c[0, 0] = 1.0
+    for i in range(1, n):
+        mn = min(i, k)
+        c2, c5, c4 = 1.0, c4, xs[i] - x0
+        for j in range(i):
+            c3 = xs[i] - xs[j]
+            c2 *= c3
+            if j == i - 1:
+                for s in range(mn, 0, -1):
+                    c[i, s] = c1 * (s * c[i - 1, s - 1] - c5 * c[i - 1, s]) / c2
+                c[i, 0] = -c1 * c5 * c[i - 1, 0] / c2
+            for s in range(mn, 0, -1):
+                c[j, s] = (c4 * c[j, s] - s * c[j, s - 1]) / c3
+            c[j, 0] = c4 * c[j, 0] / c3
+        c1 = c2
+    return c[:, k]
+
+
+class Grid:
+    """Staggered polar grid on the quarter plane th in (0, pi/2), r in (0, R]; r = R sinh(b s)/sinh(b)."""
+
+    def __init__(self, Ns=120, Nth=16, R=200.0, b=5.0, order=4):
+        self.Ns, self.Nth, self.R, self.b, self.order = Ns, Nth, R, b, order
+        ds = 1.0 / Ns
+        self.s = (np.arange(Ns) + 0.5) * ds
+        self.ds = ds
+        self.rofs = lambda s: R * np.sinh(b * s) / np.sinh(b)
+        self.drds = lambda s: R * b * np.cosh(b * s) / np.sinh(b)
+        self.r1 = self.rofs(self.s)
+        dth = 0.5 * np.pi / Nth
+        self.th1 = (np.arange(Nth) + 0.5) * dth
+        self.dth = dth
+        self.r, self.th = np.meshgrid(self.r1, self.th1, indexing='ij')
+        self.r, self.th = self.r.ravel(), self.th.ravel()
+        self.n = Ns * Nth
+        self.sin, self.cos = np.sin(self.th), np.cos(self.th)
+        self.x, self.z = self.r * self.sin, self.r * self.cos
+        self._D = {}
+
+    def ij(self, i, j):
+        return i * self.Nth + j
+
+    def _Dr(self, k, pax, peq):
+        """d^k/dr^k along r, ghost r<0 from parity pax*peq; one-sided at the outer edge."""
+        Ns, Nth, h = self.Ns, self.Nth, self.ds
+        w = self.order // 2  # half width
+        rows, cols, vals = [], [], []
+        pr = pax * peq
+        # derivative in s, then chain rule
+        for i in range(Ns):
+            lo, hi = i - w - (k - 1), i + w + (k - 1)
+            if hi > Ns - 1:
+                hi = Ns - 1
+                lo = hi - (2 * w + 2 * (k - 1))
+            nodes = np.arange(lo, hi + 1)
+            xs = (nodes + 0.5) * h
+            wts = fd_weights(xs, (i + 0.5) * h, k)
+            for nd, wt in zip(nodes, wts):
+                if nd < 0:
+                    src, sg = -nd - 1, pr
+                else:
+                    src, sg = nd, 1.0
+                for j in range(Nth):
+                    rows.append(self.ij(i, j))
+                    cols.append(self.ij(src, j))
+                    vals.append(sg * wt)
+        return sps.csr_matrix((vals, (rows, cols)), shape=(self.n, self.n))
+
+    def _Dth(self, k, pax, peq):
+        Ns, Nth, h = self.Ns, self.Nth, self.dth
+        w = self.order // 2 + (k - 1)
+        rows, cols, vals = [], [], []
+        for j in range(Nth):
+            nodes = np.arange(j - w, j + w + 1)
+            xs = (nodes + 0.5) * h
+            wts = fd_weights(xs, (j + 0.5) * h, k)
+            for nd, wt in zip(nodes, wts):
+                if nd < 0:
+                    src, sg = -nd - 1, pax
+                elif nd > Nth - 1:
+                    src, sg = 2 * Nth - 1 - nd, peq
+                else:
+                    src, sg = nd, 1.0
+                for i in range(Ns):
+                    rows.append(self.ij(i, j))
+                    cols.append(self.ij(i, src))
+                    vals.append(sg * wt)
+        return sps.csr_matrix((vals, (rows, cols)), shape=(self.n, self.n))
+
+    def D(self, which, pax, peq):
+        """Sparse d/dx or d/dz (which = 'x' or 'z') for a field of parity (pax, peq)."""
+        key = (which, pax, peq)
+        if key not in self._D:
+            sdr = sps.diags(1.0 / self.drds(np.repeat(self.s, self.Nth)))
+            Dr = sdr @ self._Dr(1, pax, peq)
+            Dth = self._Dth(1, pax, peq)
+            ir = sps.diags(1.0 / self.r)
+            if which == 'x':
+                M = sps.diags(self.sin) @ Dr + sps.diags(self.cos) @ ir @ Dth
+            else:
+                M = sps.diags(self.cos) @ Dr - sps.diags(self.sin) @ ir @ Dth
+            self._D[key] = M.tocsr()
+        return self._D[key]
+
+    def deriv(self, F, which, pax, peq):
+        return self.D(which, pax, peq) @ F
+
+
+# ------------------------------------------------------------------ background fields
+class Field:
+    """Background quantity on the grid with parity (pax, peq) and U(1) charge q (phase stripped)."""
+
+    def __init__(self, val, pax, peq, q=0):
+        self.v = np.asarray(val, dtype=complex)
+        self.pax, self.peq, self.q = pax, peq, q
+
+
+
+
+class Jet:
+    """Linear expression: sum_{B,s} (sum_p L[p][:, B, s] x^{-p}) d^s U_B; value parity (pax, peq), charge q.
+
+    The 1/x factors from out-of-plane derivatives are kept as separate Laurent powers p (dict L) so
+    that differentiating a coefficient never finite-differences a function singular on the axis."""
+
+    def __init__(self, n, pax, peq, q=0, L=None):
+        self.n = n
+        self.L = {} if L is None else L
+        self.pax, self.peq, self.q = pax, peq, q
+
+    def level(self, p):
+        if p not in self.L:
+            self.L[p] = np.zeros((self.n, NU, NS), complex)
+        return self.L[p]
+
+    def __add__(self, o):
+        if o is None:
+            return self
+        assert (self.pax, self.peq, self.q) == (o.pax, o.peq, o.q), ((self.pax, self.peq, self.q), (o.pax, o.peq, o.q))
+        L = {p: v.copy() for p, v in self.L.items()}
+        for p, v in o.L.items():
+            L[p] = L[p] + v if p in L else v.copy()
+        return Jet(self.n, self.pax, self.peq, self.q, L)
+
+    __radd__ = __add__
+
+    def __sub__(self, o):
+        if o is None:
+            return self
+        return self + o.scale(-1.0)
+
+    def scale(self, a):
+        return Jet(self.n, self.pax, self.peq, self.q, {p: v * a for p, v in self.L.items()})
+
+    def mulf(self, F):
+        """Multiply by a background Field (pointwise, regular)."""
+        return Jet(self.n, self.pax * F.pax, self.peq * F.peq, self.q + F.q,
+                   {p: v * F.v[:, None, None] for p, v in self.L.items()})
+
+    def total(self, x):
+        out = np.zeros((self.n, NU, NS), complex)
+        for p, v in self.L.items():
+            out += v / (x ** p)[:, None, None]
+        return out
+
+
+def add(*js):
+    out = None
+    for j in js:
+        if j is None:
+            continue
+        out = j if out is None else out + j
+    return out
+
+
+# unknown parities
+def unknown_parities(m):
+    pa = np.zeros(NU, int)
+    pe = np.zeros(NU, int)
+    for k, (a, b) in enumerate(HCOMP):
+        pa[k], pe[k] = idx_parity((a, b))
+    pa[UA] = pa[UB] = (-1) ** m
+    pe[UA] = pe[UB] = 1
+    return pa, pe
+
+
+class Problem:
+    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, potential='mini', mu=1.0, lam=0.0, sigma_sol=0.05,
+                 eq_sector=1):
+        self.G = grid
+        self.kappa = kappa
+        self.pot = (potential, mu * mu, lam, sigma_sol * sigma_sol)
+        self.read_background(bs2d_path)
+        self.upa, self.upe = unknown_parities(self.m)
+        if eq_sector == -1:
+            # equatorially odd perturbations: flip the eq parity of every unknown
+            self.upe = -self.upe
+        self.setup_background()
+
+    # -------------------------------------------------------------- potential
+    def U(self, x):
+        k, mu2, lam, s2 = self.pot
+        if k == 'repulsive':
+            return mu2 * x + lam * x * x
+        if k == 'solitonic':
+            return mu2 * x * (1 - 2 * x / s2) ** 2
+        return mu2 * x
+
+    def dU(self, x):
+        k, mu2, lam, s2 = self.pot
+        if k == 'repulsive':
+            return mu2 + 2 * lam * x
+        if k == 'solitonic':
+            b = 1 - 2 * x / s2
+            return mu2 * (b * b - 4 * x * b / s2)
+        return mu2 + 0 * x
+
+    def ddU(self, x):
+        k, mu2, lam, s2 = self.pot
+        if k == 'repulsive':
+            return 2 * lam + 0 * x
+        if k == 'solitonic':
+            b = 1 - 2 * x / s2
+            return mu2 * (-4 * b / s2 - 4 * b / s2 + 8 * x / s2 ** 2)
+        return 0 * x
+
+    # -------------------------------------------------------------- background
+    def read_background(self, path):
+        hdr = open(path).readline() + open(path).read(4000)
+        import re
+        self.m = int(re.search(r' m=(\d+)', hdr).group(1))
+        self.omega = float(re.search(r' omega=([0-9.eE+-]+)', hdr).group(1))
+        a = np.loadtxt(path)
+        ni, nj = int(a[:, 0].max()) + 1, int(a[:, 1].max()) + 1
+        a = a[np.lexsort((a[:, 1], a[:, 0]))]
+        r = a[:, 2].reshape(ni, nj)[:, 0]
+        th = a[:, 3].reshape(ni, nj)[0, :]
+        fld = {n: a[:, 4 + k].reshape(ni, nj) for k, n in enumerate(['f', 'l', 'g', 'W', 'phi'])}
+        # parity extensions: theta -> -theta (axis), pi - theta (equator); r -> -r
+        m = self.m
+        # parity about the axis (th -> -th) and under r -> -r at fixed th (the point (-x, -z)):
+        # f, l, g, W are even about the axis; W = r * (frame dragging) is odd in r; phi ~ (-1)^m both.
+        par_th0 = {'f': 1, 'l': 1, 'g': 1, 'W': 1, 'phi': (-1) ** m}
+        par_r = {'f': 1, 'l': 1, 'g': 1, 'W': -1, 'phi': (-1) ** m}
+        self.bg_raw = (r, th, fld)
+        self.splines = {}
+        if r[0] < 1e-12:
+            r = r.copy(); r[0] = 0.0
+        th = th.copy(); th[0] = 0.0; th[-1] = 0.5 * np.pi
+        thx = np.concatenate([-th[:0:-1], th, np.pi - th[-2::-1]])
+        rx = np.concatenate([-r[:0:-1], r]) if r[0] == 0 else np.concatenate([-r[::-1], r])
+        for n, F in fld.items():
+            pa, prr = par_th0[n], par_r[n]
+            Fth = np.concatenate([pa * F[:, :0:-1], F, F[:, -2::-1]], axis=1)  # even about the equator
+            # F(-r, th) = prr * F(r, pi - th): reverse the extended theta axis
+            if r[0] == 0:
+                Fr = np.concatenate([prr * Fth[:0:-1, ::-1], Fth], axis=0)
+            else:
+                Fr = np.concatenate([prr * Fth[::-1, ::-1], Fth], axis=0)
+            self.splines[n] = RectBivariateSpline(rx, thx, Fr, kx=5, ky=5)
+        self.r_bg_max = r.max()
+
+    def bgval(self, n, rr, tt, dr=0, dt=0):
+        out = self.splines[n].ev(np.minimum(rr, self.r_bg_max), tt, dx=dr, dy=dt)
+        far = rr > self.r_bg_max
+        if np.any(far):
+            # beyond the solver's last finite radius: asymptotic values
+            asym = {'f': 1.0, 'l': 1.0, 'g': 1.0, 'W': 0.0, 'phi': 0.0}[n]
+            out = np.where(far, asym if (dr == 0 and dt == 0) else 0.0, out)
+        return out
+
+    def setup_background(self):
+        G = self.G
+        rr, tt = G.r, G.th
+        f, l, g, W, ph = (self.bgval(n, rr, tt) for n in ['f', 'l', 'g', 'W', 'phi'])
+        s = G.sin
+        n = G.n
+        gm = [[None] * 4 for _ in range(4)]
+        z0 = np.zeros(n)
+        vals = {(T, T): -f + l * s ** 2 * W ** 2 / f, (T, Y): -(l / f) * s * W,
+                (X, X): l * g / f, (Z, Z): l * g / f, (Y, Y): l / f}
+        for a_ in range(4):
+            for b_ in range(4):
+                v = vals.get((a_, b_), vals.get((b_, a_), z0))
+                gm[a_][b_] = Field(v, *idx_parity((a_, b_)))
+        self.g = gm
+        # inverse metric (pointwise)
+        Gm = np.zeros((n, 4, 4))
+        for a_ in range(4):
+            for b_ in range(4):
+                Gm[:, a_, b_] = gm[a_][b_].v.real
+        Gi = np.linalg.inv(Gm)
+        self.gi = [[Field(Gi[:, a_, b_], *idx_parity((a_, b_))) for b_ in range(4)] for a_ in range(4)]
+        # derivatives of the metric: dg[c][a][b] = d_c g_ab
+        dg = [[[None] * 4 for _ in range(4)] for _ in range(4)]
+        for a_ in range(4):
+            for b_ in range(4):
+                F = gm[a_][b_]
+                dg[T][a_][b_] = Field(z0, F.pax, F.peq)
+                dg[X][a_][b_] = Field(G.deriv(F.v, 'x', F.pax, F.peq), -F.pax, F.peq)
+                dg[Z][a_][b_] = Field(G.deriv(F.v, 'z', F.pax, F.peq), F.pax, -F.peq)
+        for a_ in range(4):
+            for b_ in range(4):
+                v = self._lie_y_field(lambda i, j: gm[i][j].v, (a_, b_))
+                dg[Y][a_][b_] = Field(v, *[p * q for p, q in zip(idx_parity((a_, b_)), (-1, 1))])
+        # Christoffels Gam[l][a][b]
+        Gam = [[[None] * 4 for _ in range(4)] for _ in range(4)]
+        for l_ in range(4):
+            for a_ in range(4):
+                for b_ in range(4):
+                    v = np.zeros(n, complex)
+                    for k_ in range(4):
+                        v += 0.5 * self.gi[l_][k_].v * (dg[a_][k_][b_].v + dg[b_][k_][a_].v - dg[k_][a_][b_].v)
+                    Gam[l_][a_][b_] = Field(v, *idx_parity((l_, a_, b_)))
+        self.Gam = Gam
+        # scalar field: Phi0 (charge +1), dPhi0_a, and second derivatives
+        self.phi = Field(ph, (-1) ** self.m, 1, q=1)
+        self.dphi = self._grad_charged(self.phi)
+        self.ddphi = self._hess_charged(self.dphi)
+        self.Uv = Field(self.U(ph ** 2), 1, 1)
+        self.dUv = Field(self.dU(ph ** 2), 1, 1)
+        self.ddUv = Field(self.ddU(ph ** 2), 1, 1)
+        self.bg = dict(f=f, l=l, g=g, W=W, phi=ph)
+
+    def _lie_y_field(self, get, idx, q=0):
+        """d_y of a background tensor component at y = 0 via axisymmetry (charge q)."""
+        G = self.G
+        v = 1j * q * self.m * get(*idx)
+        for k, i in enumerate(idx):
+            if i == X:
+                j = list(idx); j[k] = Y
+                v = v - get(*j)
+            elif i == Y:
+                j = list(idx); j[k] = X
+                v = v + get(*j)
+        return v / G.x
+
+    def _grad_charged(self, F):
+        G = self.G
+        out = [None] * 4
+        out[T] = Field(1j * F.q * self.omega * F.v, F.pax, F.peq, F.q)
+        out[X] = Field(G.deriv(F.v, 'x', F.pax, F.peq), -F.pax, F.peq, F.q)
+        out[Z] = Field(G.deriv(F.v, 'z', F.pax, F.peq), F.pax, -F.peq, F.q)
+        out[Y] = Field(1j * F.q * self.m * F.v / G.x, -F.pax, F.peq, F.q)
+        return out
+
+    def _hess_charged(self, dF):
+        """nabla_a nabla_b Phi0 (covariant)."""
+        G = self.G
+        q = dF[0].q
+        H = [[None] * 4 for _ in range(4)]
+        get = lambda i: dF[i].v
+        for a_ in range(4):
+            for b_ in range(4):
+                Fb = dF[b_]
+                if a_ == T:
+                    v = 1j * q * self.omega * Fb.v
+                elif a_ == X:
+                    v = G.deriv(Fb.v, 'x', Fb.pax, Fb.peq)
+                elif a_ == Z:
+                    v = G.deriv(Fb.v, 'z', Fb.pax, Fb.peq)
+                else:
+                    v = self._lie_y_field(lambda i: dF[i].v, (b_,), q=q)
+                for l_ in range(4):
+                    v = v - self.Gam[l_][a_][b_].v * dF[l_].v
+                H[a_][b_] = Field(v, *[p * s for p, s in zip(idx_parity((a_, b_)), (dF[T].pax, dF[T].peq))], q)
+        return H
+
+    # -------------------------------------------------------------- jet calculus
+    def jet_unknown(self, B, pax, peq, q=0, coef=1.0):
+        J = Jet(self.G.n, pax, peq, q)
+        J.level(0)[:, B, S0] = coef
+        return J
+
+    def d_jet(self, J, which):
+        """Partial derivative of a scalar-component jet along t, x or z (y is handled by lie_y)."""
+        n = self.G.n
+        out = Jet(n, J.pax, J.peq, J.q)
+        sh = SHIFT[which]
+        for v in J.L.values():
+            assert not np.any(v[:, :, 4:]), "second derivative of a second-order jet"
+        if which == 't':
+            for p, v in J.L.items():
+                o = out.level(p)
+                for s0, s1 in sh.items():
+                    o[:, :, s1] += v[:, :, s0]
+                o += 1j * J.q * self.omega * v
+            return out
+        out.pax, out.peq = (-J.pax, J.peq) if which == 'x' else (J.pax, -J.peq)
+        for p, v in list(J.L.items()):
+            for B in range(NU):
+                for s in range(4):
+                    col = v[:, B, s]
+                    if not np.any(col):
+                        continue
+                    pa = J.pax * self.upa[B] * SLOT_AX[s] * (-1) ** p
+                    pe = J.peq * self.upe[B] * SLOT_EQ[s]
+                    out.level(p)[:, B, s] += self.G.deriv(col, which, pa, pe)
+                    if which == 'x' and p > 0:
+                        out.level(p + 1)[:, B, s] += -p * col
+                    out.level(p)[:, B, sh[s]] += col
+        return out
+
+    def lie_y(self, comps, idx, q):
+        """d_y of component idx of a tensor whose components are given by comps(idx) -> Jet."""
+        G = self.G
+        base = comps(idx)
+        out = base.scale(1j * q * self.m) if q != 0 else None
+        for k, i in enumerate(idx):
+            if i == X:
+                j = list(idx); j[k] = Y
+                out = add(out, comps(tuple(j)).scale(-1.0))
+            elif i == Y:
+                j = list(idx); j[k] = X
+                out = add(out, comps(tuple(j)))
+        if out is None:
+            out = Jet(G.n, base.pax, base.peq, base.q)
+        # divide by x: raise the Laurent power; d_y flips the axis parity
+        return Jet(G.n, -base.pax, base.peq, base.q, {p + 1: v for p, v in out.L.items()})
+
+    def partial(self, comps, a, idx, q):
+        if a == Y:
+            return self.lie_y(comps, idx, q)
+        return self.d_jet(comps(idx), {T: 't', X: 'x', Z: 'z'}[a])
+
+    def cov(self, comps, a, idx, q=0, upper=()):
+        """nabla_a of a tensor (all indices lower unless listed in upper)."""
+        out = self.partial(comps, a, idx, q)
+        for k, i in enumerate(idx):
+            for l_ in range(4):
+                j = list(idx); j[k] = l_
+                if k in upper:
+                    term = comps(tuple(j)).mulf(self.Gam[i][a][l_])
+                    out = out + term
+                else:
+                    term = comps(tuple(j)).mulf(self.Gam[l_][a][i])
+                    out = out - term
+        return out
+
+    # -------------------------------------------------------------- the operator
+    def build(self, reduced=True, damp=0.0):
+        G = self.G
+        n = G.n
+        gi = self.gi
+        kap = self.kappa
+
+        def h(idx):
+            a_, b_ = idx
+            return self.jet_unknown(HIDX[(a_, b_)], *idx_parity((a_, b_)))
+
+        # nabla h (rank 3: c, a, b)
+        cache_dh = {}
+
+        def dh(idx):
+            if idx not in cache_dh:
+                c_, a_, b_ = idx
+                cache_dh[idx] = self.cov(h, c_, (a_, b_))
+            return cache_dh[idx]
+
+        # trace h and its gradient
+        trh = None
+        for a_ in range(4):
+            for b_ in range(4):
+                if np.any(gi[a_][b_].v):
+                    trh = add(trh, h((a_, b_)).mulf(gi[a_][b_]))
+        self.trh = trh
+        trh_c = lambda idx: trh
+        dtrh = {a_: self.partial(trh_c, a_, (), 0) for a_ in range(4)}
+
+        # V_b = g^{ac} nabla_c h_ab - (1/2) d_b trh
+        V = {}
+        for b_ in range(4):
+            v = dtrh[b_].scale(-0.5)
+            for a_ in range(4):
+                for c_ in range(4):
+                    if np.any(gi[a_][c_].v):
+                        v = v + dh((c_, a_, b_)).mulf(gi[a_][c_])
+            V[b_] = v
+        self.V = V
+
+        # second covariant derivative of h: nabla_d nabla_c h_ab
+        def ddh(d_, c_, a_, b_):
+            return self.cov(lambda idx: dh(idx), d_, (c_, a_, b_))
+
+        # Hessian of trh
+        def ddtrh(a_, b_):
+            return self.cov(lambda idx: dtrh[idx[0]], a_, (b_,))
+
+        # dR_ab = 1/2 (nabla^c nabla_a h_bc + nabla^c nabla_b h_ac - box h_ab - nabla_a nabla_b trh)
+        E = {}
+        nz = [(a_, c_) for a_ in range(4) for c_ in range(4) if np.any(gi[a_][c_].v)]
+        for (a_, b_) in HCOMP:
+            box = None
+            t1 = None
+            t2 = None
+            for (c_, d_) in nz:
+                box = add(box, ddh(c_, d_, a_, b_).mulf(gi[c_][d_]))
+                t1 = add(t1, ddh(d_, a_, b_, c_).mulf(gi[c_][d_]))
+                t2 = add(t2, ddh(d_, b_, a_, c_).mulf(gi[c_][d_]))
+            dR = add(t1, t2, box.scale(-1.0), ddtrh(a_, b_).scale(-1.0)).scale(0.5)
+            if reduced:
+                dV = add(self.cov(lambda idx: V[idx[0]], a_, (b_,)), self.cov(lambda idx: V[idx[0]], b_, (a_,)))
+                dR = dR - dV.scale(0.5)
+                if damp != 0.0:
+                    # constraint damping (Gundlach et al. 2005): damp * (n_a V_b + n_b V_a - g_ab n^c V_c),
+                    # n_a = -alpha delta_a^t; vanishes on solutions with V = 0
+                    alpha = 1.0 / np.sqrt(-gi[T][T].v.real)
+                    nV = None
+                    for c_ in range(4):
+                        if np.any(gi[c_][T].v):
+                            nV = add(nV, V[c_].mulf(Field(-alpha * gi[c_][T].v, gi[c_][T].pax, gi[c_][T].peq)))
+                    dmp = nV.mulf(Field(-self.g[a_][b_].v, self.g[a_][b_].pax, self.g[a_][b_].peq))
+                    if a_ == T:
+                        dmp = dmp + V[b_].mulf(Field(-alpha, 1, 1))
+                    if b_ == T:
+                        dmp = dmp + V[a_].mulf(Field(-alpha, 1, 1))
+                    dR = dR + dmp.scale(damp)
+            E[(a_, b_)] = dR
+        self.E_R = dict(E)
+
+        # matter: dS_ab
+        dphi_j = self.jet_unknown(UA, (-1) ** self.m, 1, q=1) + self.jet_unknown(UB, (-1) ** self.m, 1, q=1, coef=1j)
+        dphic_j = self.jet_unknown(UA, (-1) ** self.m, 1, q=-1) + self.jet_unknown(UB, (-1) ** self.m, 1, q=-1, coef=-1j)
+        grad_dphi = [self.partial(lambda idx: dphi_j, a_, (), 1) for a_ in range(4)]
+        grad_dphic = [self.partial(lambda idx: dphic_j, a_, (), -1) for a_ in range(4)]
+        dphi0 = self.dphi
+        dphi0c = [Field(np.conj(F.v), F.pax, F.peq, -F.q) for F in dphi0]
+        phi0 = self.phi
+        # d|Phi|^2 = 2 phi a  (charge 0)
+        dmod2 = self.jet_unknown(UA, 1, 1).mulf(Field(2 * phi0.v, 1, 1))   # parity: phi0 * a has axis (-1)^{2m}
+        for (a_, b_) in HCOMP:
+            dS = add(grad_dphic[a_].mulf(dphi0[b_]), grad_dphic[b_].mulf(dphi0[a_]),
+                     grad_dphi[b_].mulf(dphi0c[a_]), grad_dphi[a_].mulf(dphi0c[b_]))
+            dS = dS + h((a_, b_)).mulf(self.Uv)
+            dS = dS + dmod2.mulf(Field(self.g[a_][b_].v * self.dUv.v, self.g[a_][b_].pax, self.g[a_][b_].peq))
+            E[(a_, b_)] = E[(a_, b_)] - dS.scale(kap)
+        # Klein-Gordon: box dPhi - h^{ab} nabla_a nabla_b Phi0 - V^c d_c Phi0 - U' dPhi - U'' d|Phi|^2 Phi0
+        grad_c = lambda idx: grad_dphi[idx[0]]
+        box_dphi = None
+        for (c_, d_) in nz:
+            box_dphi = add(box_dphi, self.cov(grad_c, c_, (d_,), q=1).mulf(gi[c_][d_]))
+        KG = box_dphi
+        # h^{ab} = g^{ac} g^{bd} h_cd
+        for a_ in range(4):
+            for b_ in range(4):
+                if not np.any(self.ddphi[a_][b_].v):
+                    continue
+                hup = None
+                for c_ in range(4):
+                    if not np.any(gi[a_][c_].v):
+                        continue
+                    for d_ in range(4):
+                        if not np.any(gi[b_][d_].v):
+                            continue
+                        hup = add(hup, h((c_, d_)).mulf(Field(gi[a_][c_].v * gi[b_][d_].v,
+                                                               gi[a_][c_].pax * gi[b_][d_].pax,
+                                                               gi[a_][c_].peq * gi[b_][d_].peq)))
+                KG = KG - hup.mulf(self.ddphi[a_][b_])
+        for c_ in range(4):
+            Vup = None
+            for d_ in range(4):
+                if np.any(gi[c_][d_].v):
+                    Vup = add(Vup, V[d_].mulf(gi[c_][d_]))
+            KG = KG - Vup.mulf(dphi0[c_])
+        KG = KG - dphi_j.mulf(self.dUv)
+        KG = KG - dmod2.mulf(Field(self.ddUv.v * phi0.v, (-1) ** self.m, 1, 1))
+        self.E = E
+        self.KG = KG
+        return E, KG
+
+    # -------------------------------------------------------------- matrices
+    def deriv_matrix(self, B, s):
+        """Sparse matrix for the spatial part of slot s acting on unknown B (t-derivatives separate)."""
+        G = self.G
+        pa, pe = self.upa[B], self.upe[B]
+        I = sps.identity(G.n, format='csr')
+        nx, nz = SLOT_NX[s], SLOT_NZ[s]
+        M = I
+        cur_pa, cur_pe = pa, pe
+        for _ in range(nz):
+            M = G.D('z', cur_pa, cur_pe) @ M
+            cur_pe = -cur_pe
+        for _ in range(nx):
+            M = G.D('x', cur_pa, cur_pe) @ M
+            cur_pa = -cur_pa
+        return M
+
+    def matrices(self, sommerfeld=True):
+        """A0, A1, A2 with d_t -> -i sigma: A(sigma) = A0 + sigma A1 + sigma^2 A2 (rows: 10 E_ab, Re KG, Im KG)."""
+        G = self.G
+        n = G.n
+        eqs = [self.E[c] for c in HCOMP]
+        rows_def = [(J, 'id') for J in eqs] + [(self.KG, 're'), (self.KG, 'im')]
+        blocks = [[[None] * NU for _ in range(len(rows_def))] for _ in range(3)]
+        Dm = {}
+        for A, (J, mode) in enumerate(rows_def):
+            Jt = J.total(G.x)
+            for B in range(NU):
+                for s in range(NS):
+                    c = Jt[:, B, s]
+                    if not np.any(c):
+                        continue
+                    if mode == 're':
+                        c = c.real + 0j
+                    elif mode == 'im':
+                        c = c.imag + 0j
+                    if not np.any(c):
+                        continue
+                    nt = SLOT_NT[s]
+                    # (-i sigma)^nt
+                    fac = (-1j) ** nt
+                    key = (B, s)
+                    if key not in Dm:
+                        Dm[key] = self.deriv_matrix(B, s)
+                    M = sps.diags(c * fac) @ Dm[key]
+                    blocks[nt][A][B] = M if blocks[nt][A][B] is None else blocks[nt][A][B] + M
+        mats = []
+        for p in range(3):
+            bl = [[(blocks[p][A][B] if blocks[p][A][B] is not None else None) for B in range(NU)] for A in range(NU)]
+            for A in range(NU):
+                if bl[A][A] is None:
+                    bl[A][A] = sps.csr_matrix((n, n))
+            mats.append(sps.bmat(bl, format='csr').astype(complex))
+        A0, A1, A2 = mats
+        # outer boundary: last radial ring
+        G = self.G
+        outer = np.array([G.ij(G.Ns - 1, j) for j in range(G.Nth)])
+        A0 = A0.tolil(); A1 = A1.tolil(); A2 = A2.tolil()
+        sdr = 1.0 / G.drds(G.s[-1])
+        w = np.arange(G.Ns - 5, G.Ns)
+        wts = fd_weights((w + 0.5) * G.ds, (G.Ns - 0.5) * G.ds, 1) * sdr
+        R = G.r1[-1]
+        for B in range(NU):
+            for j in range(G.Nth):
+                row = B * n + G.ij(G.Ns - 1, j)
+                A0.rows[row] = []; A0.data[row] = []
+                A1.rows[row] = []; A1.data[row] = []
+                A2.rows[row] = []; A2.data[row] = []
+                if B < 10 and sommerfeld:
+                    # d_r h + h / r - i sigma h = 0  (outgoing e^{-i sigma (t - r)})
+                    for wi, wt in zip(w, wts):
+                        A0[row, B * n + G.ij(wi, j)] = wt
+                    A0[row, row] = A0[row, row] + 1.0 / R
+                    A1[row, row] = -1j
+                else:
+                    A0[row, row] = 1.0
+        return A0.tocsr(), A1.tocsr(), A2.tocsr()
+
+
+def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10):
+    """Eigenvalues of A0 + s A1 + s^2 A2 near sigma0 (shift-invert on the companion form)."""
+    n = A0.shape[0]
+    Q = (A0 + sigma0 * A1 + sigma0 ** 2 * A2).tocsc()
+    lu = spla.splu(Q, permc_spec='COLAMD')
+    B1 = (A1 + sigma0 * A2).tocsr()
+    # companion: K = [[A0, A1],[0, I]], M = [[0, -A2],[I, 0]];  (K - s0 M)^{-1} M
+    def mv(v):
+        x1, x2 = v[:n], v[n:]
+        b1 = -(A2 @ x2)
+        b2 = x1
+        y1 = lu.solve(b1 - B1 @ b2)
+        y2 = b2 + sigma0 * y1
+        return np.concatenate([y1, y2])
+    op = spla.LinearOperator((2 * n, 2 * n), matvec=mv, dtype=complex)
+    nu, vec = spla.eigs(op, k=k, which='LM', tol=tol)
+    sig = sigma0 + 1.0 / nu
+    order = np.argsort(np.abs(sig - sigma0))
+    return sig[order], vec[:n, order]
+
+
+def jet_apply(P, J, U, sigma, part='id'):
+    """Evaluate a jet on a perturbation vector U (all unknowns stacked) at frequency sigma."""
+    n = P.G.n
+    out = np.zeros(n, complex)
+    Jt = J.total(P.G.x)
+    for B in range(NU):
+        uB = U[B * n:(B + 1) * n]
+        for s in range(NS):
+            c = Jt[:, B, s]
+            if part == 're':
+                c = c.real
+            elif part == 'im':
+                c = c.imag
+            if not np.any(c):
+                continue
+            out += c * (-1j * sigma) ** SLOT_NT[s] * (P.deriv_matrix(B, s) @ uB)
+    return out
+
+
+def gauge_violation(P, U, sigma, rmax=None):
+    """|V| / |nabla h| on the grid (r < rmax): V_b = nabla^a h_ab - d_b h / 2 must vanish for physical modes."""
+    G = P.G
+    sel = np.ones(G.n, bool) if rmax is None else G.r < rmax
+    Vn = sum(np.linalg.norm(jet_apply(P, P.V[b], U, sigma)[sel]) ** 2 for b in range(4)) ** 0.5
+    # scale: first derivatives of h
+    hn = 0.0
+    for B in range(10):
+        uB = U[B * G.n:(B + 1) * G.n]
+        for w in ('x', 'z'):
+            hn += np.linalg.norm((G.D(w, P.upa[B], P.upe[B]) @ uB)[sel]) ** 2
+        hn += abs(sigma) ** 2 * np.linalg.norm(uB[sel]) ** 2
+    return Vn / np.sqrt(hn)
