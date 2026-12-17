@@ -615,9 +615,11 @@ bool RotatingSolver::load_init_file(const std::string& path_arg) {
     std::vector<std::vector<double>> rows;
     std::string line;
     int ni = 0, nj = 0;
+    int extra_cols = 0;  // curvature_scalars profiles carry two more columns (R_scalar Kretschmann), ignored here
     while (std::getline(in, line)) {
         if (line.empty()) continue;
         if (line[0] == '#') {
+            if (line.find("# i j r theta ") == 0 && line.find(" R_scalar Kretschmann") != std::string::npos) extra_cols = 2;
             const size_t k = line.find(" omega=");
             if (k != std::string::npos) omega = std::stod(line.substr(k + 7));
             if (line.find("# radial map xi(r): L=") == 0) {
@@ -650,7 +652,7 @@ bool RotatingSolver::load_init_file(const std::string& path_arg) {
         std::vector<double> v;
         double d;
         while (ss >> d) v.push_back(d);
-        if (static_cast<int>(v.size()) != 4 + nf_) continue;
+        if (static_cast<int>(v.size()) != 4 + nf_ + extra_cols) continue;
         ni = std::max(ni, static_cast<int>(v[0]) + 1);
         nj = std::max(nj, static_cast<int>(v[1]) + 1);
         rows.push_back(v);
@@ -1571,6 +1573,13 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         // So W -> -2 J G / r^2 in this convention (checked: |J_asym / J| = 1 to the fit accuracy).
         o.angmom_asym = -JG2 / wsum / (2.0 * G);
     }
+    if (p_.curvature_scalars) {
+        Vec Rc, Kc;
+        curvature(x, Rc, Kc);
+        o.curv_R_max = *std::max_element(Rc.begin(), Rc.end());
+        o.curv_R_min = *std::min_element(Rc.begin(), Rc.end());
+        o.curv_K_max = *std::max_element(Kc.begin(), Kc.end());
+    }
     if (bh_) bh_horizon(x, o);
     return o;
 }
@@ -2000,6 +2009,64 @@ bool RotatingSolver::newton_solve(Vec& x) {
     return true;
 }
 
+void RotatingSolver::curvature(const Vec& x, Vec& Rc, Vec& Kc) const {
+    const size_t n = static_cast<size_t>(Nr_ - 1) * static_cast<size_t>(Nt_);
+    Rc.assign(n, 0.0);
+    Kc.assign(n, 0.0);
+    auto at = [&](int i, int j) { return static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j); };
+    auto on_pole = [&](int j) { return j == 0 || (theta_full_ && j == Nt_ - 1); };
+#pragma omp parallel for schedule(static)
+    for (int i = 1; i < Nr_ - 1; ++i) {
+        const double r = r_[static_cast<size_t>(i)];
+        for (int j = 0; j < Nt_; ++j) {
+            if (on_pole(j)) continue;
+            const double sin_t = std::sin(theta_[static_cast<size_t>(j)]), cos_t = std::cos(theta_[static_cast<size_t>(j)]);
+            double v[4], d_r[4], d_t[4], d_rr[4], d_rt[4], d_tt[4], a1, a2;
+            for (int a = 0; a < 4; ++a) {
+                v[a] = x[idx(i, j, a)];
+                deriv_r(x, i, j, a, d_r[a], d_rr[a], a1, a2);
+                deriv_t(x, i, j, a, d_t[a], d_tt[a], a1, a2);
+                deriv_rt(x, i, j, a, d_rt[a], a1);
+            }
+            const double cf = v[F_f], cf_r = d_r[F_f], cf_t = d_t[F_f], cf_rr = d_rr[F_f], cf_rt = d_rt[F_f], cf_tt = d_tt[F_f];
+            const double cl = v[F_l], cl_r = d_r[F_l], cl_t = d_t[F_l], cl_rr = d_rr[F_l], cl_rt = d_rt[F_l], cl_tt = d_tt[F_l];
+            const double cg = v[F_g], cg_r = d_r[F_g], cg_t = d_t[F_g], cg_rr = d_rr[F_g], cg_rt = d_rt[F_g], cg_tt = d_tt[F_g];
+            const double cW = v[F_W], cW_r = d_r[F_W], cW_t = d_t[F_W], cW_rr = d_rr[F_W], cW_rt = d_rt[F_W], cW_tt = d_tt[F_W];
+            (void)cg_rt;  // not in the curvature scalars
+            double curv_R = 0.0, curv_K = 0.0;
+#include "curvature.inc"
+            Rc[at(i, j)] = curv_R;
+            Kc[at(i, j)] = curv_K;
+        }
+    }
+    // Even extrapolation to u = 0 from three nodes: quadratic in u^2 (Lagrange).
+    auto even3 = [](double u1, double u2, double u3, double y1, double y2, double y3) {
+        const double s1 = u1 * u1, s2 = u2 * u2, s3 = u3 * u3;
+        return y1 * s2 * s3 / ((s1 - s2) * (s1 - s3)) + y2 * s1 * s3 / ((s2 - s1) * (s2 - s3)) +
+               y3 * s1 * s2 / ((s3 - s1) * (s3 - s2));
+    };
+    for (int i = 1; i < Nr_ - 1; ++i) {
+        for (Vec* V : {&Rc, &Kc}) {
+            Vec& y = *V;
+            const double t1 = theta_[1], t2 = theta_[2], t3 = theta_[3];
+            y[at(i, 0)] = even3(t1, t2, t3, y[at(i, 1)], y[at(i, 2)], y[at(i, 3)]);
+            if (theta_full_) {
+                const int jp = Nt_ - 1;
+                y[at(i, jp)] = even3(t1, t2, t3, y[at(i, jp - 1)], y[at(i, jp - 2)], y[at(i, jp - 3)]);
+            }
+        }
+    }
+    const double r1 = r_[1], r2 = r_[2], r3 = r_[3];
+    // r = 0 is one point: the mean of the extrapolations along the theta rays
+    for (Vec* V : {&Rc, &Kc}) {
+        Vec& y = *V;
+        double mean = 0.0;
+        for (int j = 0; j < Nt_; ++j) mean += even3(r1, r2, r3, y[at(1, j)], y[at(2, j)], y[at(3, j)]);
+        mean /= Nt_;
+        for (int j = 0; j < Nt_; ++j) y[at(0, j)] = mean;
+    }
+}
+
 void RotatingSolver::write_profile(const std::string& path, const Vec& x) const {
     std::ofstream out(path);
     out << "# rotating star profile: matter=" << p_.matter << " potential=" << p_.potential << " m=" << m_ << " kappa=" << std::setprecision(12) << kappa_
@@ -2014,12 +2081,19 @@ void RotatingSolver::write_profile(const std::string& path, const Vec& x) const 
     if (map_.beta_log > 0.0) out << " logband(fraction=" << map_.log_fraction() << " c1=" << map_.c1 << " c2=" << map_.c2 << ")";
     out << "\n";
     out << "# i j r theta f l g W "
-        << (matter_ == Matter::Scalar ? "phi" : matter_ == Matter::Proca ? "V H1 H2 H3" : "D1 D2 D3 D4") << "\n";
+        << (matter_ == Matter::Scalar ? "phi" : matter_ == Matter::Proca ? "V H1 H2 H3" : "D1 D2 D3 D4")
+        << (p_.curvature_scalars ? " R_scalar Kretschmann" : "") << "\n";
+    Vec Rc, Kc;
+    if (p_.curvature_scalars) curvature(x, Rc, Kc);
     out << std::scientific << std::setprecision(10);
     for (int i = 0; i + 1 < Nr_; ++i)
         for (int j = 0; j < Nt_; ++j) {
             out << i << ' ' << j << ' ' << r_[static_cast<size_t>(i)] << ' ' << theta_[static_cast<size_t>(j)];
             for (int a = 0; a < nf_; ++a) out << ' ' << x[idx(i, j, a)];
+            if (p_.curvature_scalars) {
+                const size_t k = static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j);
+                out << ' ' << Rc[k] << ' ' << Kc[k];
+            }
             out << '\n';
         }
 }
@@ -2059,7 +2133,10 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
             << mval_ << "; alpha, rho unchanged\n";
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
+    if (p_.curvature_scalars) out << " R_scalar Kretschmann";
     out << "\n" << std::scientific << std::setprecision(12);
+    Vec Rc, Kc;
+    if (p_.curvature_scalars) curvature(x, Rc, Kc);  // scalars: even under theta -> pi - theta
     std::vector<double> cph(static_cast<size_t>(nphi)), sph(static_cast<size_t>(nphi));
     for (int k = 0; k < nphi; ++k) {
         const double vp = 2.0 * M_PI * k / nphi;
@@ -2131,6 +2208,10 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                     out << ' ' << p * cm << ' ' << p * sm << ' ' << -wq / sf * p * sm << ' ' << wq / sf * p * cm << ' ' << rho;
                     for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a];
                 }
+                if (p_.curvature_scalars) {
+                    const size_t kc = static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j);
+                    out << ' ' << Rc[kc] << ' ' << Kc[kc];
+                }
                 out << '\n';
             }
         }
@@ -2148,6 +2229,7 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
                " J_over_M2 R99_K R99_Q C_K C_Q"
             << (p_.light_rings ? " light_rings" : "") << (p_.ergoregion ? " ergo_gtt_max" : "")
             << (matter_ == Matter::Proca ? " lorenz" : "")
+            << (p_.curvature_scalars ? " Ricci_max Ricci_min Kretschmann_max" : "")
             << (bh_ ? " rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread" : "") << "\n";
         if (bh_)
             out << "# black hole (G = kappa/8pi): mass_komar = M_H + M_phi, angmom = J_H + J_phi, with J_H the horizon"
@@ -2178,6 +2260,7 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         }
     }
     if (matter_ == Matter::Proca) out << ' ' << o.lorenz;
+    if (p_.curvature_scalars) out << ' ' << o.curv_R_max << ' ' << o.curv_R_min << ' ' << o.curv_K_max;
     if (bh_) {
         // Smarr (Herdeiro & Radu 2014, Eq. 7): M = 2 T_H S + 2 Omega_H (J - m Q) + M_phi, with the ADM M, J
         const double G = kappa_ / (8.0 * kPi);
@@ -2259,6 +2342,10 @@ bool RotatingSolver::run_impl() {
         if (p_.output_cartesian_values) {
             std::cout << "[warn] Black-hole mode: output_cartesian_values is not supported; off.\n";
             p_.output_cartesian_values = false;
+        }
+        if (p_.curvature_scalars) {
+            std::cout << "[warn] Black-hole mode: curvature_scalars is not supported; off.\n";
+            p_.curvature_scalars = false;
         }
         std::cout << "[info] Black-hole mode: horizon at isotropic radius rH = " << rH_
                   << ", synchronised hair omega = m Omega_H\n";
