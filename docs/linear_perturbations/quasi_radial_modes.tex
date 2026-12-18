@@ -793,4 +793,43 @@ $\delta F$ and $\delta Z$ explicitly.
   at $\omega=0.65$.
 \end{itemize}
 
+\paragraph{Axis-regular spectral angular basis (18 December, night).}
+\texttt{rot\_modes.SpectralGrid} replaces the angular finite differences for the unknowns. The solved-for
+variables are Cartesian helicity components, each a scalar function on the meridional plane with its own
+azimuthal number $n$: for a tensor with azimuthal number $\lambda$ ($\mathcal L_\xi T=i\lambda T$),
+$V_\pm=V_x\pm iV_y$ has $n=\lambda\pm1$; for $h_{ab}$ the components $h_{tt},h_{tz},h_{zz},h_{xx}+h_{yy}$ have
+$n=\lambda$, $h_{t\pm},h_{z\pm}$ have $n=\lambda\pm1$, and $h_{\pm\pm}=h_{xx}-h_{yy}\pm2ih_{xy}$ have $n=\lambda\pm2$.
+Each is expanded as $W=\sum_i c_i(r)\,\bar P_{\ell_i}^{|n|}(\cos\theta)$ with $\ell_i=|n|+p+2i$ ($p$ fixed by the
+equatorial parity, $i<N_\theta$). This makes $W\sim x^{|n|}$ on the axis by construction. The coefficient
+$c_\ell$ has parity $(-1)^\ell$ under $r\to-r$, which gives the radial ghosts. The equations are collocated at the
+same staggered angles. Background $\theta$-derivatives are Fourier (parity-extended). The jets and equations are
+unchanged (hooks \texttt{spectral\_setup}, \texttt{col\_matrix}); the driver is \texttt{tools/eig\_spec.py}.
+
+\begin{itemize}
+\item \emph{Validation.} Scalar mini $m=1$, $\omega=0.95$, $k=0$: $\chi=0.011728$ with $N_\theta=8$ (finite
+  differences $0.011727$). Scalar bar mode $m=1$, $\omega=0.90$: $\chi^{(2)}=-0.039094+0.015625i$ with
+  $N_\theta=10$ (finite differences $(160,32)$: $-0.039094+0.015626i$). Proca $m=1$, $\omega=0.90$, $k=0$:
+  $\chi=0.035279$ with $N_\theta=8$.
+\item \emph{Pitfall found: the phase-mode fix is for $k=0$ only.} \texttt{phase\_fix} subtracts
+  (residual$/\varphi_0$) from the matter rows so that the U(1) phase rotation is an exact zero mode. That rotation
+  exists only for $k=0$. With $k\neq0$ the correction changes the operator: it removes the scalar bar mode
+  entirely, and in the earlier Proca $k=2$ scans it produced the spurious complex pairs. The scalar bar-mode
+  campaign did not use it (its values agree with \texttt{phase\_fix} off).
+\item \emph{Proca $m=1$, $k=2$ (bar sector)}, without the phase fix, spectral $(120,8)$ and $(160,12)$,
+  $\beta=0.05$, damping $0.5$, at $\omega=0.90$, $0.80$ and $0.70$: \textbf{no growing mode}. The largest
+  $\mathrm{Im}\,\chi$ is $\lesssim2\times10^{-5}$ and is not reproduced between grids. Modes that both grids
+  share are real, or decaying gauge-source modes. Physical ones have gauge violation falling with resolution.
+  Real $k=2$ frequencies that both grids reproduce:
+  $\omega=0.90$: $-0.01070$, $0.04968$, $0.05916$, $0.06315$, $0.07364$;
+  $\omega=0.80$: $-0.05437$, $0.07246$, $0.08842$, $0.10766$;
+  $\omega=0.70$: $0.08620$.
+  This agrees with nonlinear evolutions in which $m=1$ Proca stars do not develop the non-axisymmetric
+  instability of their scalar counterparts (Sanchis-Gual et al., PRL 123, 221101 (2019)).
+\item \emph{Proca $m=2$, $k=0$, $\omega=0.70$ ($M=1.986$)}: fundamental $\chi=0.04008$ ($(120,8)$: $0.040072$,
+  $(160,12)$: $0.040082$; unchanged for $\beta=0.1$, damping $0.3$ and phase fix on or off; gauge violation
+  $2\times10^{-5}$). There are also purely imaginary eigenvalues ($+0.0117i$, $+0.0018i$, $+0.024i$). Their
+  values change with the damping parameter ($0.0117i\to0.0199i$ for damping $0.5\to0.3$), so they are
+  constraint-violating, not physical.
+\end{itemize}
+
 \end{document}
