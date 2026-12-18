@@ -195,7 +195,7 @@ each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=12N$.
     -U''\,\delta|\varphi|^2\,\varphi_0=0,\qquad
     \delta|\varphi|^2=\varphi_0^*\delta\varphi+\varphi_0\delta\varphi^* .
   \]
-  Every row is then a list of coefficients $c_p[\text{point},\text{unknown},\text{slot}]$ times
+  Every row is then a sparse dictionary (only nonzero terms are stored) of coefficients $c_p[\text{point},\text{unknown},\text{slot}]$ times
   $x^{-p}$, with slots $(1,\pd_t,\pd_x,\pd_z,\pd_{tt},\pd_{tx},\pd_{tz},\pd_{xx},\pd_{xz},\pd_{zz})$.
 
 \item \textbf{Phase fix (k=0 only).} Apply the KG rows to the exact phase mode
@@ -231,7 +231,7 @@ each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=12N$.
   \[
     Q(\chi_0)\,y_1=b_1-(A_1+\chi_0A_2)\,b_2,\qquad y_2=b_2+\chi_0y_1 .
   \]
-  $Q(\chi_0)$ is factored once (sparse LU, SuperLU with COLAMD ordering). Each Arnoldi step costs one
+  $Q(\chi_0)$ is factored once: MKL PARDISO (complex unsymmetric, nested-dissection ordering, \texttt{tools/zpardiso.py}), or SuperLU with COLAMD where MKL is absent. At $(160,32)$ PARDISO factors in 38\,s against 272\,s for SuperLU, with 5.2 against 8.7\,GB peak memory. Each Arnoldi step costs one
   pair of triangular solves.
 
 \item \textbf{Arnoldi iteration.} ARPACK (implicitly restarted Arnoldi, \texttt{scipy eigs}) finds
@@ -447,6 +447,56 @@ the mini one, and between $\omega=0.90$ and $0.875$ the strong instability disap
 below is a mode with $\mathrm{Im}\,\chi\sim5\times10^{-5}$ (e-folding time $\sim2\times10^4$), the same
 on two grids and for outer radii 100, 150 and 300, so it is not a boundary artefact. (Grid
 $(120,16)$, $R=150$ unless stated.)
+
+\subsection*{The axisymmetric ($k=0$) instability of compact $m=3$ mini stars}
+
+The 2DChombo $\pm0.1\%$ pairs of the m=3 audit found the $\bar\varphi_{\max}=0.065$ star
+($\omega=0.5032$) unstable, with e-folding time 20--30, and judged the $\bar\varphi_{\max}=0.045$
+star ($\omega=0.6287$) stable. The solver shows no turning point on this branch (no static zero
+mode). The linear operator settles this as follows. (Backgrounds: solver $N_r=300$, $N_\theta=61$;
+mode grid $(160,32)$, $R=100$, $b=3.6$, phase fix.)
+
+\paragraph{Constraint damping as a test.} Without damping the growing modes come with gauge
+violation $(1\text{--}6)\times10^{-3}$, and in near-degenerate pairs. With the constraint-damping
+term $\gamma(n_aV_b+n_bV_a-g_{ab}n^cV_c)$ switched on, which vanishes on physical solutions, one
+member of each pair disappears (it was a constraint-violating solution of the reduced equations).
+The other becomes clean, with gauge violation $(2\text{--}7)\times10^{-5}$, and its $\chi$ is the same for
+$\gamma=0.2$ and $0.4$ to all printed digits (e.g.\ $\omega=0.57$: $0.063127+0.021660i$;
+$\omega=0.65$: $0.079477+0.005224i$/$0.079477+0.005224i$). Undamped, at $\omega=0.57$ the same mode
+moves by under $10^{-3}$ for $N_s=160\to200$ and $N_\theta=32\to44$.
+
+\begin{center}
+\begin{tabular}{llll}
+$\omega$ & $\bar\varphi_{\max}$ & $M$ & $\chi^{(0)}_{\rm unstable}$ ($\gamma=0.2$)\\\hline
+0.75 & & & none (a candidate moves with $\gamma$)\\
+0.68 & 0.0378 & 3.111 & none\\
+0.67 & 0.0392 & 3.137 & $0.082913-0.000039i$ (continuation, marginal)\\
+0.66 & 0.0406 & 3.161 & $0.081116+0.002584i$\\
+0.65 & 0.0420 & 3.185 & $0.079477+0.005224i$\\
+0.63 & 0.0448 & 3.230 & $0.076154+0.010138i$\\
+0.61 & 0.0477 & 3.273 & $0.072391+0.014523i$\\
+0.59 & 0.0507 & 3.313 & $0.068059+0.018379i$\\
+0.57 & 0.0538 & 3.350 & $0.063127+0.021660i$\\
+0.5032 & 0.0650 & 3.465 & several, $\mathrm{Im}\,\chi\approx0.01$--$0.03$, not resolved\\
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item The instability is a genuine linear $k=0$ mode. It is oscillatory: one complex mode crosses
+  the real axis, with $\mathrm{Im}\,\chi\propto(\omega_c-\omega)$ and $\omega_c\approx0.670$; there is no
+  quartet collision and no zero mode. This fits the solver's finding of no Jacobian sign flip.
+\item The onset $\omega_c\approx0.670$ lies between the light-ring onset ($\omega=0.789$) and the
+  ergoregion onset ($\omega=0.638$), so the ergoregion is not needed. Near the unstable mode the
+  spectrum holds a dense set of nearly real, very slowly decaying modes ($\mathrm{Im}\,\chi\sim-10^{-4}$),
+  as expected for modes trapped at a stable light ring.
+\item The mode is mostly metric: the scalar carries about 1\% of the eigenvector norm.
+\item Evolutions. For the $\omega=0.6287$ star the table gives $\mathrm{Im}\,\chi\approx0.0103$. The
+  $dx=1/8$ pair difference of $\max|\varphi|$ grows by $\times9$ between $t\approx10$ and $175$, a rate
+  of $\approx0.015$, before levelling off. So that star is linearly unstable, and the earlier verdict
+  ``stable'' came from a short, coarse run. At $\omega=0.5032$ the evolution's e-folding 20--30
+  ($\mathrm{Im}\,\chi\approx0.03$--$0.05$) matches the trend of the table. The linear operator is not
+  converged there (background residual $10^{-3}$ on this grid), so we quote no number.
+\end{itemize}
 
 \noindent Observations so far:
 \begin{itemize}
