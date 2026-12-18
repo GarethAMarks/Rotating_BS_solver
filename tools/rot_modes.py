@@ -188,29 +188,32 @@ class Field:
 
 
 class Jet:
-    """Linear expression: sum_{B,s} (sum_p L[p][:, B, s] x^{-p}) d^s U_B; value parity (pax, peq), charge q.
+    """Linear expression: sum_{p,B,s} C[(p,B,s)] x^{-p} d^s U_B; value parity (pax, peq), charge q.
 
-    The 1/x factors from out-of-plane derivatives are kept as separate Laurent powers p (dict L) so
-    that differentiating a coefficient never finite-differences a function singular on the axis."""
+    Stored sparsely: C maps (Laurent power p, unknown B, derivative slot s) to a coefficient vector over
+    the grid, and only nonzero terms are kept.  The 1/x factors from out-of-plane derivatives are kept as
+    separate Laurent powers p so that differentiating a coefficient never finite-differences a function
+    singular on the axis."""
 
-    def __init__(self, n, pax, peq, q=0, L=None):
+    def __init__(self, n, pax, peq, q=0, C=None):
         self.n = n
-        self.L = {} if L is None else L
+        self.C = {} if C is None else C
         self.pax, self.peq, self.q = pax, peq, q
 
-    def level(self, p):
-        if p not in self.L:
-            self.L[p] = np.zeros((self.n, NU, NS), complex)
-        return self.L[p]
+    def addto(self, key, vec):
+        if key in self.C:
+            self.C[key] = self.C[key] + vec
+        else:
+            self.C[key] = vec
 
     def __add__(self, o):
         if o is None:
             return self
         assert (self.pax, self.peq, self.q) == (o.pax, o.peq, o.q), ((self.pax, self.peq, self.q), (o.pax, o.peq, o.q))
-        L = {p: v.copy() for p, v in self.L.items()}
-        for p, v in o.L.items():
-            L[p] = L[p] + v if p in L else v.copy()
-        return Jet(self.n, self.pax, self.peq, self.q, L)
+        C = dict(self.C)
+        for k, v in o.C.items():
+            C[k] = C[k] + v if k in C else v
+        return Jet(self.n, self.pax, self.peq, self.q, C)
 
     __radd__ = __add__
 
@@ -220,17 +223,17 @@ class Jet:
         return self + o.scale(-1.0)
 
     def scale(self, a):
-        return Jet(self.n, self.pax, self.peq, self.q, {p: v * a for p, v in self.L.items()})
+        return Jet(self.n, self.pax, self.peq, self.q, {k: v * a for k, v in self.C.items()})
 
     def mulf(self, F):
         """Multiply by a background Field (pointwise, regular)."""
         return Jet(self.n, self.pax * F.pax, self.peq * F.peq, self.q + F.q,
-                   {p: v * F.v[:, None, None] for p, v in self.L.items()})
+                   {k: v * F.v for k, v in self.C.items()})
 
     def total(self, x):
         out = np.zeros((self.n, NU, NS), complex)
-        for p, v in self.L.items():
-            out += v / (x ** p)[:, None, None]
+        for (p, B, s), v in self.C.items():
+            out[:, B, s] += v / x ** p
         return out
 
 
@@ -441,37 +444,30 @@ class Problem:
 
     # -------------------------------------------------------------- jet calculus
     def jet_unknown(self, B, pax, peq, q=0, coef=1.0):
-        J = Jet(self.G.n, pax, peq, q)
-        J.level(0)[:, B, S0] = coef
-        return J
+        return Jet(self.G.n, pax, peq, q, {(0, B, S0): np.full(self.G.n, coef, complex)})
 
     def d_jet(self, J, which):
         """Partial derivative of a scalar-component jet along t, x or z (y is handled by lie_y)."""
         n = self.G.n
-        out = Jet(n, J.pax, J.peq, J.q)
         sh = SHIFT[which]
-        for v in J.L.values():
-            assert not np.any(v[:, :, 4:]), "second derivative of a second-order jet"
+        for (p, B, s) in J.C:
+            assert s < 4, "second derivative of a second-order jet"
         if which == 't':
-            for p, v in J.L.items():
-                o = out.level(p)
-                for s0, s1 in sh.items():
-                    o[:, :, s1] += v[:, :, s0]
-                o += 1j * J.q * self.omega * v
+            out = Jet(n, J.pax, J.peq, J.q)
+            for (p, B, s), v in J.C.items():
+                out.addto((p, B, sh[s]), v)
+                out.addto((p, B, s), 1j * J.q * self.omega * v)
             return out
-        out.pax, out.peq = (-J.pax, J.peq) if which == 'x' else (J.pax, -J.peq)
-        for p, v in list(J.L.items()):
-            for B in range(NU):
-                for s in range(4):
-                    col = v[:, B, s]
-                    if not np.any(col):
-                        continue
-                    pa = J.pax * self.upa[B] * SLOT_AX[s] * (-1) ** p
-                    pe = J.peq * self.upe[B] * SLOT_EQ[s]
-                    out.level(p)[:, B, s] += self.G.deriv(col, which, pa, pe)
-                    if which == 'x' and p > 0:
-                        out.level(p + 1)[:, B, s] += -p * col
-                    out.level(p)[:, B, sh[s]] += col
+        out = Jet(n, *((-J.pax, J.peq) if which == 'x' else (J.pax, -J.peq)), J.q)
+        for (p, B, s), col in J.C.items():
+            if not np.any(col):
+                continue
+            pa = J.pax * self.upa[B] * SLOT_AX[s] * (-1) ** p
+            pe = J.peq * self.upe[B] * SLOT_EQ[s]
+            out.addto((p, B, s), self.G.deriv(col, which, pa, pe))
+            if which == 'x' and p > 0:
+                out.addto((p + 1, B, s), -p * col)
+            out.addto((p, B, sh[s]), col)
         return out
 
     def lie_y(self, comps, idx, q):
@@ -491,7 +487,7 @@ class Problem:
         if out is None:
             out = Jet(G.n, base.pax, base.peq, base.q)
         # divide by x: raise the Laurent power; d_y flips the axis parity
-        return Jet(G.n, -base.pax, base.peq, base.q, {p + 1: v for p, v in out.L.items()})
+        return Jet(G.n, -base.pax, base.peq, base.q, {(p + 1, B, s): v for (p, B, s), v in out.C.items()})
 
     def partial(self, comps, a, idx, q):
         if a == Y:
