@@ -5,7 +5,7 @@
 \title{Quasi-radial oscillation modes of rotating boson stars\\
 \large Running notes: method, conventions and results}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 17 December 2026}
+\date{Last updated: 18 December 2026}
 \begin{document}
 \maketitle
 
@@ -701,5 +701,62 @@ $m=1$ points $\omega=0.90,0.89,0.88$ lie on the unstable branch between the Newt
   falls again towards the mass maximum (solver backgrounds $N_r=200$, $N_\theta=41$:
   $M_{\max}=1.3154$ at $\omega\approx0.773$). The scans through $M_{\max}$ are above.
 \end{itemize}
+
+\section{Proca stars (\texttt{tools/rot\_modes\_proca.py})}\label{sec:proca}
+
+\emph{Setup.} Free complex Proca field, $\mathcal L=-\tfrac14F\bar F-\tfrac{\mu^2}2A\bar A$, $\mu=1$,
+$\kappa=8\pi$, background $A=e^{i(\omega t+m\phi)}(iV\,dt+H_1/r\,dr+H_2\,d\theta+iH_3\sin\theta\,d\phi)$ from
+the solver. The metric part is unchanged (Hilbert gauge, optional gauge source $\beta$ and damping).
+The matter unknowns are the Cartesian $\delta A_a$ (charge $+1$, azimuthal number $m+k$) and
+$\delta\bar A_a$ (charge $-1$, $k-m$), 18 unknowns per point. With $P_b=\nabla^aF_{ab}-\mu^2A_b$,
+\[
+\delta P_b=\nabla^a\delta F_{ab}-h^{ac}\nabla_cF_{ab}-V^dF_{db}-F^{ce}\nabla_ch_{eb}-\mu^2\delta A_b,\qquad
+\delta F_{ab}=\pd_a\delta A_b-\pd_b\delta A_a,
+\]
+and the source of $R_{ab}=\kappa S_{ab}$ is
+$S_{ab}=\tfrac12g^{cd}(F_{ac}\bar F_{bd}+\bar F_{ac}F_{bd})-\tfrac14g_{ab}F\!\cdot\!\bar F+\tfrac{\mu^2}2(A_a\bar A_b+\bar A_aA_b)$.
+For $\mu\neq0$ the divergence of $P$ gives $\mu^2\nabla\!\cdot\!A=0$, so no Lorenz condition is imposed;
+$\delta Z=\delta(\nabla\!\cdot\!A)$ is a diagnostic. The background is splined as smooth Cartesian
+components with exact parities. The U(1) phase mode $\delta A=iA$ is made exact as for the scalar.
+
+\emph{Checks.} Background Proca residual $\sim10^{-8}$ away from the first ring. Pure-gauge test
+($h=\mathcal L_\xi g$, $\delta A=\mathcal L_\xi A$ solve the non-reduced equations): residuals fall at
+4th order for $k=0$ and $k=2$ (\texttt{tools/proca\_gauge\_test.py}). Identity
+$\nabla^b\delta P_b=-\mu^2\delta Z$ for arbitrary smooth perturbations converges
+(\texttt{tools/proca\_div\_test.py}). Scalar matrices are bit-identical after the refactor of
+\texttt{rot\_modes.Problem}.
+
+\emph{Results, $m=1$, $k=0$} (\texttt{data/proca/proca\_modes.csv}; $\beta=0.05$, damping 0.5):
+\begin{center}\begin{tabular}{lll}
+\toprule
+$\omega$ & $\chi$ & grids \\
+\midrule
+0.90 & 0.035280 / 0.035279 & $(120,16)$ / $(160,24)$ \\
+0.85 & 0.047343 / 0.047337 & same \\
+0.80 & 0.055161 / 0.055143 & same \\
+0.75 & 0.05833--0.05841 & $(120,16)$, $R=150$ and 60, $\beta=0.05,0.2$ \\
+0.70 & 0.05638 / 0.05633 & $(160,24)$, $R=60$, $\beta=0.05/0.1$, background $400\times61$ \\
+0.65 & $0.0485\pm0.0004$, $\mathrm{Im}\,\chi\in(0.2,0.8)\times10^{-3}$ & $(160,24)$, $(200,32)$ \\
+\bottomrule
+\end{tabular}\end{center}
+$\chi$ rises to a maximum near $\omega\approx0.75$ and then falls. The fundamental is real to
+$10^{-4}$ down to $\omega=0.70$. Unlike the scalar $m=1$ family, the Proca $m=1$ stars have light rings
+from $\omega\approx0.71$ and an ergoregion from $\omega\approx0.61$, both before
+$M_{\max}=1.124$ at $\omega=0.551$. At $\omega=0.65$ a small positive imaginary part appears, but it
+changes with $\beta$, so its sign is not established. For $\omega\le0.62$ the spectrum fills with
+near-real spurious modes and no clean fundamental is found at $(160,24)$, so the check
+$\chi^2\to0$ at $M_{\max}$ is still open. Background resolution matters: on the $250\times41$
+background the $\omega=0.70$ mode has $\mathrm{Im}\,\chi=-2.5\times10^{-4}$, and the whole spectrum
+near $\omega=0.65$ is cluttered; on $400\times61$ it is clean.
+
+\emph{Open problem: azimuthal number $\ge2$.} When the vector perturbation carries $|m+k|\ge2$
+($m=1$, $k=2$ bar mode; $m=2$, $k=0$), the spectrum near the expected frequencies is dense with
+modes whose $\delta Z$ is as large as $\nabla\delta A$. These are discretisation artefacts: in the
+continuum $\delta Z=0$ follows identically. They peak near the axis and origin, and these did not
+remove them: a smaller outer radius, a Lorenz term $c\,\nabla_b\delta Z$ ($c=0.1$--4), Lorenz damping,
+and solving for $x^{-q}$-scaled helicity components $A_x\pm iA_y$ (axis regularity). So the Proca bar mode
+(expected stable from the evolutions of Sanchis-Gual et al.\ 2019) and the $m=2$ family are not yet
+computed. Candidate cures: staggered (Yee-type) placement of $\delta A$, or a formulation that evolves
+$\delta F$ and $\delta Z$ explicitly.
 
 \end{document}
