@@ -649,19 +649,47 @@ quartic $m=6$ & 0.720 & 0.137 & $0.1213+0.0083i$ & 0.830 / 0.644\\
   $\omega=0.57$ instead, reproducing the earlier table to $5\times10^{-5}$ at $\omega=0.57$--$0.63$.
 \end{itemize}
 
-\paragraph{Solitonic ($\sigma=0.05$): not resolved.} The same procedure finds no clean star mode for
-any solitonic star tried (m=1 at $\omega=0.90, 0.89, 0.70, 0.30$; m=2 at $0.90$; m=4 at $0.70$),
-only box and gauge modes. Two separate issues:
+\paragraph{Solitonic ($\sigma=0.05$): cause found and fixed (2026-12-18).} The earlier runs found no
+clean star mode for any solitonic star. The cause is \emph{not} the background: with the gravitational
+unknowns removed (scalar field on the frozen metric, ``Cowling'' spectrum) the 2D operator reproduces the
+1D one, e.g.\ spherical $\omega=0.2$: $\chi=0.0902$ in both. The Klein--Gordon residual of the background
+is truncation error of the thin wall on the mode grid: it falls at about fourth order in $N_s$ once the origin points
+(where $1/x^2$ terms amplify spline noise in the tiny field) are excluded from the maximum, and by
+$10\times$ with 6th-order differences. The real problem is the gravitational sector: compact solitonic
+stars carry many near-real pure-gauge and constraint-violating eigenvalues of the Hilbert-gauge system,
+which crowd and hybridise with the star mode (the star mode gets a gauge violation of $10^{-1}$ and a
+spurious damping). The fix:
 \begin{itemize}
-\item Stars with $\omega\gtrsim0.8$ are small ($R_{99}\approx5$--$8$) and stiff. The spherical code
-  (\texttt{radial\_modes.py}, $m=0$) gives $\chi\approx0.18$ at $\omega=0.818$ and $0.23$ at $0.766$,
-  i.e.\ at or above the continuum threshold $\mu-\omega$: the quasi-radial mode is not trapped there,
-  so no bound mode is expected.
-\item On the compact branch ($\omega\le0.3$) bound modes should exist (spherical: $\chi^2<0$ at
-  $\omega=0.127$, just past $M_{\max}$). There the background leaves a Klein--Gordon residual of
-  $2\times10^{-4}$ on the mode grid that does not fall with $N_s$, $N_\theta>32$, or solver
-  $N_r=1200$, $N_\theta=81$, and the spectrum shows no clean candidate. The cause is not yet found.
+\item a gauge source, \texttt{build(gsrc=}$\beta$\texttt{)}: impose $V_b=\beta\,h_{bt}$ instead of $V_b=0$
+  (the exact KG equation keeps the true $V_b$). Physical $\chi$ does not depend on $\beta$; pure-gauge
+  modes move by $\mathrm{Im}\,\chi\approx-\beta/5$. With constraint damping $\gamma=0.5$ (which moves the
+  constraint-violating modes) the star mode is left as the only near-real eigenvalue;
+\item 6th-order differences (\texttt{Grid(order=6)}) and a grid concentrated on the star
+  ($R=60$, $b=2$--$2.5$, $N_s\ge160$; $N_s=240$, $N_\theta=32$ for $\omega\le0.2$).
 \end{itemize}
+\texttt{tools/trace\_k0\_branch.py} now uses these settings for the solitonic potential.
+
+\emph{Checks.} Spherical $m=0$, $\omega=0.2$ ($M=3.05$): $\chi=0.080894,0.080906,0.080917$ for
+$\beta=0,0.05,-0.05$ against $0.0812$ from \texttt{radial\_modes.py} at the same $\omega$ (0.4\%).
+Mini $m=1$, $\omega=0.9$: $\chi=0.020334$ with and without the gauge source. Solitonic $m=1$,
+$\omega=0.3$: $\chi=0.10273,0.10275,0.10290$ for $\beta=0.05,0.1,-0.05$; $0.10294$, $0.10305$ on
+$(160,32)$, $(200,32)$.
+
+\emph{Results, $m=1$} (fundamental, $\mathrm{Im}\,\chi\approx-(2$--$11)\times10^{-4}$, about the same on
+every grid; gauge violation $\le2\times10^{-3}$):
+$\omega=0.5$: $0.2094$; $0.4$: $0.1562$; $0.3$: $0.1031$; $0.25$: $0.0778$; $0.2$: $0.0554$
+(first overtones $0.1145$ at $0.25$, $0.0748$ at $0.2$). The Cowling values are $0.2125$, $0.1574$, $0.1009$,
+$0.0742$, $0.0486$: within 1.5\% for $\omega\ge0.4$, and the gravitational correction grows to 14\% at $0.2$.
+Closer to $M_{\max}$ ($\omega_{\min}=0.1298$) the stars have a light ring ($\omega<0.19$, $C>0.3$) and the
+spectrum fills with near-real modes of small scalar content; the candidate $\chi=0.0213$ at $\omega=0.14$
+is tentative, so the $\chi^2\to0$ check at $M_{\max}$ is still open for solitonic $m=1$.
+
+\emph{Diffuse branch.} Spherical stars with $\omega\gtrsim0.72$ do have bound fundamental modes, but only
+just below the threshold $\mu-\omega$ (e.g.\ $\chi^2=0.0129$ against $0.0149$ at $\omega=0.878$,
+$0.0771$ against $0.0776$ at $0.721$), so they are weakly trapped and need large boxes. The earlier
+$m=1$ points $\omega=0.90,0.89,0.88$ lie on the unstable branch between the Newtonian $M_{\max}$
+($0.9857$) and $M_{\min}$ ($0.880$). Raw data: \texttt{data/raw/solitonic\_fix/}; table rows
+\texttt{sol0}, \texttt{sol1} in \texttt{data/k0\_branches.csv}.
 
 \noindent Observations so far:
 \begin{itemize}
