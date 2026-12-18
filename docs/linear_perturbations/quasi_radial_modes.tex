@@ -387,7 +387,7 @@ $\chi^2$ already moves the crossing by $0.0015$ in $\omega$.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{../figures/quasi_radial_chi2.png}
+\includegraphics[width=\textwidth]{figures/quasi_radial_chi2.png}
 \caption{(a) $\chi^2$ of the fundamental quasi-radial mode against the star's frequency $\omega$
 for the mini families $m=0$ (radial code), $m=1,2,3$ (2D linear operator); open markers are the
 2DChombo $\pm$ pair frequencies; dotted lines mark the mass maximum of each family. (b) Near the mass
@@ -496,6 +496,103 @@ $\omega$ & $\bar\varphi_{\max}$ & $M$ & $\chi^{(0)}_{\rm unstable}$ ($\gamma=0.2
   ``stable'' came from a short, coarse run. At $\omega=0.5032$ the evolution's e-folding 20--30
   ($\mathrm{Im}\,\chi\approx0.03$--$0.05$) matches the trend of the table. The linear operator is not
   converged there (background residual $10^{-3}$ on this grid), so we quote no number.
+\end{itemize}
+
+\subsection*{Stable and unstable $k=0$ branches for $m=1$--$6$}\label{sec:branches}
+
+\paragraph{Set-up.} Backgrounds come from $\omega$-continuation chains of the solver: mini $m=1$--$3$
+from the runs above, mini $m=4$--$6$ and repulsive quartic ($\lambda=100$) $m=1$--$6$ from the
+family-bundle seeds. Modes are on the grid $(N_s,N_\theta)=(160,24)$ for $m\le2$ and $(160,32)$ for
+$m\ge3$, $R=150$, $b=4$, with the phase fix. Two drivers (\texttt{trace.py}, \texttt{grow.py}, copied
+to \texttt{data/raw/branches/}) do the work:
+\begin{enumerate}
+\item \emph{Fundamental mode} (no damping). At the first star a broad search (targets $0.005$, $0.02$,
+  $0.05$, $0.1$, $0.003i$, $0.01i$) takes the smallest $|\chi|$ among modes that are purely real or
+  purely imaginary, have gauge violation below $2\times10^{-3}$, and lie below the continuum threshold
+  $|\chi|<\mu-\omega$. Each later star targets $\chi$ extrapolated linearly in $\chi^2$; if no
+  candidate lies within half of $|\chi^2_{\rm pred}|$, the broad search is repeated (``jump'').
+\item \emph{Growing mode} ($\gamma=0.2$ constraint damping). At the most compact star a broad
+  search (targets $0.03$--$0.12$ plus $0.01i$) takes the clean mode with the largest
+  $\mathrm{Im}\,\chi$; it is then continued to larger $\omega$ until it is damped at two stars.
+  Damping biases $\mathrm{Im}\,\chi$ by $\sim10^{-4}$--$10^{-3}$, so onsets carry that uncertainty.
+\end{enumerate}
+All values are in \texttt{data/k0\_branches.csv}; Figure~\ref{fig:branches} shows them.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/k0_branches_chi2.png}
+\caption{$k=0$ branches. (a, b) $\chi^2$ of the fundamental mode against $\omega$ for mini and
+quartic families, $m=1$--$6$; dotted lines mark $\omega$ at $M_{\max}$ (parabola through the solver's
+$M(\omega)$); open triangle: mini $m=3$ at $\omega=0.5032$, not converged. $\chi^2$ is clipped below
+$-12\times10^{-4}$. (c) The same against $\omega-\omega_{M_{\max}}$ for the families with a mass
+maximum. (d) $\mathrm{Im}\,\chi$ of the oscillatory growing mode found with constraint damping
+($\gamma=0.2$); mini $m=5$ is cut where its track hands over to a nearly real light-ring mode.}
+\label{fig:branches}
+\end{figure}
+
+\paragraph{Turning points.} Where a family has a mass maximum, $\chi^2$ of the fundamental passes
+through zero there, to the resolution of the $M(\omega)$ sampling:
+\begin{center}
+\begin{tabular}{lll}
+family & $\omega$ at $\chi^2=0$ & $\omega$ at $M_{\max}$\\\hline
+mini $m=1$ & 0.7726 & 0.7726\\
+mini $m=2$ & 0.6279 & 0.6255 (coarse $M$ sampling)\\
+quartic $m=1$ & 0.7830 & 0.7828\\
+quartic $m=2$ & 0.7020 & 0.7018\\
+quartic $m=3$ & 0.5831 & 0.5807\\
+\end{tabular}
+\end{center}
+Past $M_{\max}$, $\chi$ is purely imaginary and $|\chi|$ grows steadily (quartic $m=1$:
+$\chi=0.0635i$ at $\omega=0.71$). Mini $m=3$--$6$ and quartic $m=4$--$6$ have no mass maximum in the
+range covered ($\omega\ge0.55$ and $\ge0.52$), and their fundamentals stay real, with
+$\chi^2\approx(0.5$--$4.7)\times10^{-4}$, largest at intermediate $\omega$ and lower for higher $m$. The one exception is mini
+$m=3$ at $\omega=0.5032$ ($\chi=0.0104i$), where the background is not converged on this grid.
+
+\paragraph{The oscillatory instability.} Every family without a mass maximum, and quartic $m=3$, has
+a complex $k=0$ mode that crosses into the upper half plane as the star becomes compact. Onset
+(linear interpolation of $\mathrm{Im}\,\chi$):
+\begin{center}
+\begin{tabular}{lllll}
+family & onset $\omega_c$ & $\mathrm{Re}\,\chi$ at onset & $\chi$ at $\omega=0.60$ & light ring / ergoregion onset\\\hline
+mini $m=3$ & 0.674 & 0.082 & $0.0702+0.0165i$ (interp.) & 0.789 / 0.638\\
+mini $m=4$ & 0.667 & 0.063 & $0.0545+0.0106i$ & 0.819 / 0.640\\
+mini $m=5$ & 0.660 & 0.051 & $0.0447+0.0075i$ & 0.828 / 0.642\\
+mini $m=6$ & 0.720 & 0.139 & $0.1247+0.0070i$ & 0.829 / 0.644\\
+quartic $m=3$ & 0.601 & 0.117 & $0.1168+0.0006i$ & 0.796 / 0.642\\
+quartic $m=4$ & 0.676 & 0.061 & $0.0519+0.0124i$ & 0.809 / 0.642\\
+quartic $m=5$ & 0.663 & 0.048 & $0.0428+0.0088i$ & 0.821 / 0.642\\
+quartic $m=6$ & 0.720 & 0.137 & $0.1213+0.0083i$ & 0.830 / 0.644\\
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item The onsets cluster at $\omega_c\approx0.66$--$0.68$ for $m=3$--$5$ in both potentials, always
+  between the light-ring onset and the ergoregion onset: the ergoregion is not needed.
+\item For $m=6$ the most unstable mode at $\omega=0.60$ is a higher-frequency one
+  ($\mathrm{Re}\,\chi\approx0.12$) with onset near $0.72$; at $\omega=0.60$ several other clean
+  growing modes are present ($\mathrm{Re}\,\chi=0.035$--$0.11$, $\mathrm{Im}\,\chi=0.004$--$0.006$).
+  The compact $m\ge5$ stars therefore carry several unstable $k=0$ modes, and the onset quoted is for
+  the one tracked.
+\item Quartic $m=3$ is unstable through the fundamental past $M_{\max}=0.581$ anyway; its growing
+  oscillatory mode only appears at $\omega\lesssim0.60$ and rises steeply. This entry is tentative.
+\item Mini $m=2$: no clean growing mode at its most compact stable star ($\omega=0.63$), so the
+  family loses stability only through $M_{\max}$ (search not continued further).
+\item At the most compact mini $m=3$ star tried for the search ($\omega=0.55$) many clean-looking
+  growing modes appear at once; that star is under-resolved, and the search was started at
+  $\omega=0.57$ instead, reproducing the earlier table to $5\times10^{-5}$ at $\omega=0.57$--$0.63$.
+\end{itemize}
+
+\paragraph{Solitonic ($\sigma=0.05$): not resolved.} The same procedure finds no clean star mode for
+any solitonic star tried (m=1 at $\omega=0.90, 0.89, 0.70, 0.30$; m=2 at $0.90$; m=4 at $0.70$),
+only box and gauge modes. Two separate issues:
+\begin{itemize}
+\item Stars with $\omega\gtrsim0.8$ are small ($R_{99}\approx5$--$8$) and stiff. The spherical code
+  (\texttt{radial\_modes.py}, $m=0$) gives $\chi\approx0.18$ at $\omega=0.818$ and $0.23$ at $0.766$,
+  i.e.\ at or above the continuum threshold $\mu-\omega$: the quasi-radial mode is not trapped there,
+  so no bound mode is expected.
+\item On the compact branch ($\omega\le0.3$) bound modes should exist (spherical: $\chi^2<0$ at
+  $\omega=0.127$, just past $M_{\max}$). There the background leaves a Klein--Gordon residual of
+  $2\times10^{-4}$ on the mode grid that does not fall with $N_s$, $N_\theta>32$, or solver
+  $N_r=1200$, $N_\theta=81$, and the spectrum shows no clean candidate. The cause is not yet found.
 \end{itemize}
 
 \noindent Observations so far:
