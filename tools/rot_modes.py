@@ -533,7 +533,7 @@ class Problem:
             Jc = self.jet_unknown(B, self.upa[B], self.upe[B], q=(1 if B == UA else -1)).mulf(Field(-corr, 1, 1))
             setattr(self, name, J + Jc)
 
-    def build(self, reduced=True, damp=0.0, phase_fix=False):
+    def build(self, reduced=True, damp=0.0, phase_fix=False, gsrc=0.0):
         G = self.G
         n = G.n
         gi = self.gi
@@ -572,6 +572,12 @@ class Problem:
                     if np.any(gi[a_][c_].v):
                         v = v + dh((c_, a_, b_)).mulf(gi[a_][c_])
             V[b_] = v
+        # gauge source (optional): impose V_b = gsrc * h_{bt} instead of V_b = 0.  Physical modes do not
+        # depend on gsrc; pure-gauge modes (and constraint-violating ones) do, which identifies them.
+        # Vg is the gauge-condition violation; the exact KG equation below keeps the true V.
+        Vtrue = V
+        if gsrc != 0.0:
+            V = {b_: V[b_] - h((b_, T) if (b_, T) in HIDX else (T, b_)).scale(gsrc) for b_ in range(4)}
         self.V = V
 
         # second covariant derivative of h: nabla_d nabla_c h_ab
@@ -656,7 +662,7 @@ class Problem:
             acc = None
             for d_ in range(4):
                 if np.any(gi[c_][d_].v):
-                    acc = add(acc, V[d_].mulf(gi[c_][d_]))
+                    acc = add(acc, Vtrue[d_].mulf(gi[c_][d_]))
             Vup[c_] = acc
 
         def kg(dj, grad, q, ph0, dph0, ddph0):

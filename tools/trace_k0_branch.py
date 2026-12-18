@@ -11,9 +11,14 @@ from rot_modes import *
 
 fam, m, pot, lam, sg = sys.argv[1], int(sys.argv[2]), sys.argv[3], float(sys.argv[4]), float(sys.argv[5])
 dirs = sys.argv[6:]
-if pot == 'solitonic' and not os.environ.get('SOLOK'): sys.exit(0)
 Ns, Nth = int(os.environ.get('NS', '160')), int(os.environ.get('NTH', '24'))
-R, b = float(os.environ.get('RMAX', '100' if pot == 'solitonic' else '150')), float(os.environ.get('BSTR', '3.6' if pot == 'solitonic' else '4'))
+R, b = float(os.environ.get('RMAX', '60' if pot == 'solitonic' else '150')), float(os.environ.get('BSTR', '2.5' if pot == 'solitonic' else '4'))
+# Solitonic (thin-wall, compact) stars: 6th-order differences resolve the wall, and a gauge source plus
+# constraint damping push the many near-real gauge / constraint-violating modes off the real axis
+# (physical chi does not depend on GSRC; see notes, section on solitonic stars).
+ORD = int(os.environ.get('ORD', '6' if pot == 'solitonic' else '4'))
+GSRC = float(os.environ.get('GSRC', '0.05' if pot == 'solitonic' else '0'))
+DAMP = float(os.environ.get('DAMP', '0.5' if pot == 'solitonic' else '0'))
 NEV = int(os.environ.get('NEV', '10'))
 GVMAX = float(os.environ.get('GVMAX', '2e-3'))
 D = '/mnt/project-files/quasi_radial_modes/data/raw/'
@@ -48,7 +53,7 @@ def is_pure(s):
     return abs(s.imag) < 0.05 * abs(s.real) + 2e-5 or abs(s.real) < 0.05 * abs(s.imag) + 2e-5
 
 fa = open(OUTALL, 'a'); ff = open(OUTF, 'a')
-G = Grid(Ns=Ns, Nth=Nth, R=R, b=b, order=4)
+G = Grid(Ns=Ns, Nth=Nth, R=R, b=b, order=ORD)
 for d in dirs:
     w = omega_of(d)
     if any(abs(w - x) < 1e-9 for x in done): continue
@@ -56,9 +61,9 @@ for d in dirs:
     if not os.path.exists(path):
         print('missing', path); continue
     P = Problem(path, G, potential=pot, lam=lam, sigma_sol=sg)
-    P.build(reduced=True, phase_fix=True)
+    P.build(reduced=True, phase_fix=True, damp=DAMP, gsrc=GSRC)
     A0, A1, A2 = P.matrices(); n = G.n
-    fa.write('# %s m%d %s lam %g sig %g w %.6f Ns%d Nth%d R%g b%g bg KG residual %s\n' % (fam, m, pot, lam, sg, w, Ns, Nth, R, b, P.phase_residual))
+    fa.write('# %s m%d %s lam %g sig %g w %.6f Ns%d Nth%d R%g b%g ord%d gsrc%g damp%g bg KG residual %s\n' % (fam, m, pot, lam, sg, w, Ns, Nth, R, b, ORD, GSRC, DAMP, P.phase_residual))
     pr = predict()
     if pr is None:
         targets = [0.005, 0.02, 0.05, 0.1, 0.003j, 0.01j]
