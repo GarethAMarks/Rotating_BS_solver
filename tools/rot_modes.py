@@ -765,11 +765,25 @@ class Problem:
         return A0.tocsr(), A1.tocsr(), A2.tocsr()
 
 
-def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10, maxiter=None):
-    """Eigenvalues of A0 + s A1 + s^2 A2 near sigma0 (shift-invert on the companion form)."""
+def qep_eigs(A0, A1, A2, sigma0, k=6, tol=1e-10, maxiter=None, solver=None):
+    """Eigenvalues of A0 + s A1 + s^2 A2 near sigma0 (shift-invert on the companion form).
+
+    solver: 'superlu' (scipy splu, COLAMD) or 'pardiso' (MKL PARDISO via zpardiso.py, needs the mkl
+    package; several times faster). Default: env ROT_MODES_SOLVER, else pardiso if MKL loads."""
+    import os
     n = A0.shape[0]
-    Q = (A0 + sigma0 * A1 + sigma0 ** 2 * A2).tocsc()
-    lu = spla.splu(Q, permc_spec='COLAMD')
+    Q = (A0 + sigma0 * A1 + sigma0 ** 2 * A2)
+    solver = solver or os.environ.get('ROT_MODES_SOLVER')
+    lu = None
+    if solver in (None, 'pardiso'):
+        try:
+            from zpardiso import ZPardiso
+            lu = ZPardiso(Q.tocsr())
+        except (ImportError, OSError, IndexError) as e:
+            if solver == 'pardiso':
+                raise
+    if lu is None:
+        lu = spla.splu(Q.tocsc(), permc_spec='COLAMD')
     B1 = (A1 + sigma0 * A2).tocsr()
     # companion: K = [[A0, A1],[0, I]], M = [[0, -A2],[I, 0]];  (K - s0 M)^{-1} M
     def mv(v):
