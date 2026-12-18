@@ -213,6 +213,128 @@ class Grid:
         return self.D(which, pax, peq) @ F
 
 
+class SpectralGrid(Grid):
+    """Grid whose angular direction is spectral, with an axis-regular basis for the unknowns.
+
+    Each solved-for variable is a scalar function on the meridional plane with a definite azimuthal
+    number n (Cartesian helicity components of h_ab and of vector fields: n = lam + helicity, see
+    Problem.spectral_setup) and equatorial parity pe.  It is expanded as
+        W(r, th) = sum_i c_i(r) Pbar_{l_i}^{|n|}(cos th),   l_i = |n| + (0 if pe = 1 else 1) + 2 i,
+    i = 0 .. Nth - 1 (normalised associated Legendre functions), so W ~ x^|n| on the axis and the
+    3D field is smooth there by construction.  The coefficient c_l(r) has parity (-1)^l under r -> -r
+    (ghosts of the radial finite differences).  The equations are collocated at the same Nth staggered
+    angles th_j = (j + 1/2) pi / (2 Nth) and Ns radii as Grid.  Background quantities given at the
+    nodes are differentiated with finite differences in r and Fourier (parity-extended) in theta."""
+
+    spectral = True
+
+    def __init__(self, Ns=120, Nth=12, R=200.0, b=5.0, order=4, fine=3):
+        Grid.__init__(self, Ns, Nth, R, b, order, compact2=False)
+        self.fine = fine
+        self._basis = {}
+
+    def _Dth(self, k, pax, peq):
+        """Fourier differentiation in theta of a field with axis/equator parities (pax, peq)."""
+        Nth = self.Nth
+        M = 4 * Nth
+        E = np.zeros((M, Nth))
+        for J in range(M):
+            if J < Nth:
+                E[J, J] = 1.0
+            elif J < 2 * Nth:
+                E[J, 2 * Nth - 1 - J] = peq
+            elif J < 3 * Nth:
+                E[J, J - 2 * Nth] = pax * peq
+            else:
+                E[J, 4 * Nth - 1 - J] = pax
+        kap = np.fft.fftfreq(M, d=1.0 / M)
+        mult = (1j * kap) ** k
+        mult[M // 2] = 0.0
+        F = np.fft.fft(np.eye(M), axis=0)
+        Dk = np.real(np.fft.ifft(mult[:, None] * F, axis=0))
+        Dt = (Dk @ E)[:Nth]          # integer wavenumbers: period 2 pi, spacing 2 pi / M
+        return sps.kron(sps.identity(self.Ns), sps.csr_matrix(Dt), format='csr')
+
+    def basis(self, n, pe):
+        """Values and theta derivatives (Nth x Nth: node j, function i) of the angular basis."""
+        key = (abs(n), pe)
+        if key not in self._basis:
+            from scipy.special import lpmv, gammaln
+            na = abs(n)
+            Nth, K = self.Nth, self.fine
+            ls = na + (0 if pe == 1 else 1) + 2 * np.arange(Nth)
+            M = 4 * Nth * K
+            thf = (np.arange(M) + 0.5) * (2 * np.pi / M)
+            sgn = np.sign(np.sin(thf)) ** na
+            kap = np.fft.fftfreq(M, d=1.0 / M)
+            sel = (np.arange(Nth) * K + (K - 1) // 2)
+            Y = [np.zeros((Nth, Nth)) for _ in range(3)]
+            for i, l in enumerate(ls):
+                norm = np.exp(0.5 * (np.log((2 * l + 1) / 2.0) + gammaln(l - na + 1) - gammaln(l + na + 1)))
+                v = norm * sgn * lpmv(na, l, np.cos(thf))
+                Fv = np.fft.fft(v)
+                for k in range(3):
+                    mult = (1j * kap) ** k
+                    mult[M // 2] = 0.0
+                    Y[k][:, i] = np.real(np.fft.ifft(mult * Fv))[sel]
+            assert np.allclose(thf[sel], self.th1)
+            self._basis[key] = (ls, Y)
+        return self._basis[key]
+
+    def _Dr_coef(self, k, ls):
+        """d^k/ds^k of the coefficients, ghost parity (-1)^l per coefficient."""
+        ev = np.tile((ls % 2 == 0).astype(float), self.Ns)
+        De = self._Dr(k, 1, 1)
+        Do = self._Dr(k, 1, -1)
+        return (De @ sps.diags(ev) + Do @ sps.diags(1.0 - ev)).tocsr()
+
+    def Dspec(self, nx, nz, n, pe):
+        """Matrix: coefficients of W (azimuthal number n, equatorial parity pe) -> d_x^nx d_z^nz W at the nodes."""
+        key = ('spec', nx, nz, abs(n), pe)
+        if key in self._D:
+            return self._D[key]
+        ls, Y = self.basis(n, pe)
+        dg = sps.diags
+        I = sps.identity(self.Ns, format='csr')
+        K0, K1, K2 = (sps.kron(I, sps.csr_matrix(Yk), format='csr') for Yk in Y)
+        S = np.repeat(self.s, self.Nth)
+        r1 = self.drds(S)
+        r2 = self.R * self.b ** 2 * np.sinh(self.b * S) / np.sinh(self.b)
+        sn, cs, r = self.sin, self.cos, self.r
+        if nx + nz == 0:
+            M = K0
+        else:
+            Ds1 = self._Dr_coef(1, ls)
+            Dr = K0 @ (dg(1.0 / r1) @ Ds1)          # rows: nodes; r1 is the same in both layouts
+            Dt = K1
+            if nx + nz == 1:
+                if nx == 1:
+                    M = dg(sn) @ Dr + dg(cs / r) @ Dt
+                else:
+                    M = dg(cs) @ Dr - dg(sn / r) @ Dt
+            else:
+                Ds2 = self._Dr_coef(2, ls)
+                Drr = K0 @ (dg(1.0 / r1 ** 2) @ Ds2 - dg(r2 / r1 ** 3) @ Ds1)
+                Drt = K1 @ (dg(1.0 / r1) @ Ds1)
+                Dtt = K2
+                if nx == 2:
+                    M = (dg(sn * sn) @ Drr + dg(2 * sn * cs / r) @ Drt + dg(cs * cs / r ** 2) @ Dtt
+                         + dg(cs * cs / r) @ Dr - dg(2 * sn * cs / r ** 2) @ Dt)
+                elif nz == 2:
+                    M = (dg(cs * cs) @ Drr - dg(2 * sn * cs / r) @ Drt + dg(sn * sn / r ** 2) @ Dtt
+                         + dg(sn * sn / r) @ Dr + dg(2 * sn * cs / r ** 2) @ Dt)
+                else:
+                    M = (dg(sn * cs) @ Drr + dg((cs * cs - sn * sn) / r) @ Drt - dg(sn * cs / r ** 2) @ Dtt
+                         - dg(sn * cs / r) @ Dr - dg((cs * cs - sn * sn) / r ** 2) @ Dt)
+        M = sps.csr_matrix(M)
+        M.eliminate_zeros()
+        self._D[key] = M
+        return M
+
+    def eval_matrix(self, n, pe):
+        return self.Dspec(0, 0, n, pe)
+
+
 # ------------------------------------------------------------------ background fields
 class Field:
     """Background quantity on the grid with parity (pax, peq) and U(1) charge q (phase stripped)."""
@@ -752,10 +874,68 @@ class Problem:
             return W
         n = self.G.n
         U = np.zeros_like(W)
+        if getattr(self.G, 'spectral', False):
+            Wv = np.concatenate([self.G.eval_matrix(self.w_n[B], self.w_pe[B]) @ W[B * n:(B + 1) * n]
+                                 for B in range(self.nu)])
+            for B in range(self.nu):
+                for (Bw, alpha, q) in self.reg_map[B]:
+                    U[B * n:(B + 1) * n] += alpha * Wv[Bw * n:(Bw + 1) * n]
+            return U
         for B in range(self.nu):
             for (Bw, alpha, q) in self.reg_map[B]:
                 U[B * n:(B + 1) * n] += alpha * self.G.x ** q * W[Bw * n:(Bw + 1) * n]
         return U
+
+    def col_key(self, B, s, q, Bw):
+        if getattr(self.G, 'spectral', False):
+            return ('spec', SLOT_NX[s], SLOT_NZ[s], abs(self.w_n[Bw]), self.w_pe[Bw])
+        return (B, s, q)
+
+    def col_matrix(self, B, s, q, Bw):
+        """Spatial part of slot s of unknown B, as a matrix acting on the solved-for variable Bw."""
+        if getattr(self.G, 'spectral', False):
+            return self.G.Dspec(SLOT_NX[s], SLOT_NZ[s], self.w_n[Bw], self.w_pe[Bw])
+        return self.deriv_matrix(B, s) if q == 0 else self.deriv_matrix_xq(B, s, q)
+
+    # ---- axis-regular (spectral) representation
+    def matter_groups(self):
+        """Matter unknowns for spectral_setup: ('scalar', B, lam) or ('vector', B0, lam)."""
+        return [('scalar', UA, self.m + self.kaz), ('scalar', UB, self.kaz - self.m)]
+
+    def spectral_setup(self):
+        """Solved-for variables W: Cartesian helicity components, each a scalar function with azimuthal
+        number w_n and equatorial parity w_pe.  For a tensor with azimuthal number lam (L_xi T = i lam T),
+        V_+- = V_x +- i V_y has number lam +- 1; for h_ab: h_tt, h_tz, h_zz, h_xx + h_yy (lam),
+        h_t+-, h_z+- (lam +- 1), h_++ = h_xx - h_yy + 2i h_xy and h_-- (lam +- 2).  Slots: W_t+ in (t,x),
+        W_t- in (t,y), W_z+ in (x,z), W_z- in (y,z), W_++ in (x,x), W_-- in (y,y), W_+- in (x,y)."""
+        lam = self.kaz
+        H = HIDX
+        reg = {B: ((B, 1.0, 0),) for B in range(self.nu)}
+        wn = np.zeros(self.nu, int)
+        wpe = np.array(self.upe, int).copy()
+        for c in ((T, T), (T, Z), (Z, Z)):
+            wn[H[c]] = lam
+        wn[H[(T, X)]], wn[H[(T, Y)]] = lam + 1, lam - 1
+        wn[H[(X, Z)]], wn[H[(Y, Z)]] = lam + 1, lam - 1
+        wn[H[(X, X)]], wn[H[(Y, Y)]], wn[H[(X, Y)]] = lam + 2, lam - 2, lam
+        for a in (T, Z):
+            p, mi = H[(a, X)], H[(a, Y)]
+            reg[p] = ((p, 0.5, 0), (mi, 0.5, 0))
+            reg[mi] = ((p, -0.5j, 0), (mi, 0.5j, 0))
+        pp, mm, pm = H[(X, X)], H[(Y, Y)], H[(X, Y)]
+        reg[pp] = ((pm, 0.5, 0), (pp, 0.25, 0), (mm, 0.25, 0))
+        reg[mm] = ((pm, 0.5, 0), (pp, -0.25, 0), (mm, -0.25, 0))
+        reg[pm] = ((pp, -0.25j, 0), (mm, 0.25j, 0))
+        for kind, B0, lm in self.matter_groups():
+            if kind == 'scalar':
+                wn[B0] = lm
+            else:
+                for a in (T, Z):
+                    wn[B0 + a] = lm
+                wn[B0 + X], wn[B0 + Y] = lm + 1, lm - 1
+                reg[B0 + X] = ((B0 + X, 0.5, 0), (B0 + Y, 0.5, 0))
+                reg[B0 + Y] = ((B0 + X, -0.5j, 0), (B0 + Y, 0.5j, 0))
+        self.reg_map, self.w_n, self.w_pe = reg, wn, wpe
 
     def deriv_matrix_xq(self, B, s, q):
         """Spatial part of slot s acting on x^q W (W with the parity of unknown B; q even), by Leibniz."""
@@ -792,6 +972,8 @@ class Problem:
         G = self.G
         n = G.n
         NU = self.nu
+        if getattr(G, 'spectral', False) and self.reg_map is None:
+            self.spectral_setup()
         rows_def = [(J, 'id') for J in self.row_jets()]
         assert len(rows_def) == NU
         blocks = [[[None] * NU for _ in range(len(rows_def))] for _ in range(3)]
@@ -815,9 +997,9 @@ class Problem:
                     # unknown B in terms of the solved-for variables W: U_B = sum alpha x^q W_Bw
                     # (identity unless the subclass sets self.reg_map, e.g. for axis regularity)
                     for (Bw, alpha, q) in self.reg_terms(B):
-                        key = (B, s, q)
+                        key = self.col_key(B, s, q, Bw)
                         if key not in Dm:
-                            Dm[key] = self.deriv_matrix(B, s) if q == 0 else self.deriv_matrix_xq(B, s, q)
+                            Dm[key] = self.col_matrix(B, s, q, Bw)
                         M = sps.diags(c * fac * alpha) @ Dm[key]
                         blocks[nt][A][Bw] = M if blocks[nt][A][Bw] is None else blocks[nt][A][Bw] + M
         mats = []

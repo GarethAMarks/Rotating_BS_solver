@@ -73,6 +73,9 @@ class ProcaProblem(Problem):
             reg[B0 + Y] = ((B0 + X, -0.5j, qp), (B0 + Y, 0.5j, qm))
         return reg
 
+    def matter_groups(self):
+        return [('vector', UA0, self.m + self.kaz), ('vector', UB0, self.kaz - self.m)]
+
     # unknown parities: h (azimuthal number kaz), dA_a (m + kaz), dAbar_a (kaz - m)
     @staticmethod
     def unknown_parities(m, kaz=0):
