@@ -230,8 +230,8 @@ class Jet:
         return Jet(self.n, self.pax * F.pax, self.peq * F.peq, self.q + F.q,
                    {k: v * F.v for k, v in self.C.items()})
 
-    def total(self, x):
-        out = np.zeros((self.n, NU, NS), complex)
+    def total(self, x, nu=None):
+        out = np.zeros((self.n, NU if nu is None else nu, NS), complex)
         for (p, B, s), v in self.C.items():
             out[:, B, s] += v / x ** p
         return out
@@ -260,6 +260,8 @@ def unknown_parities(m, kaz=0):
 
 
 class Problem:
+    nu = NU                             # number of unknowns (subclasses with other matter override)
+
     def __init__(self, bs2d_path, grid, kappa=8 * np.pi, potential='mini', mu=1.0, lam=0.0, sigma_sol=0.05,
                  eq_sector=1, kaz=0):
         self.G = grid
@@ -348,7 +350,8 @@ class Problem:
     def setup_background(self):
         G = self.G
         rr, tt = G.r, G.th
-        f, l, g, W, ph = (self.bgval(n, rr, tt) for n in ['f', 'l', 'g', 'W', 'phi'])
+        f, l, g, W = (self.bgval(n, rr, tt) for n in ['f', 'l', 'g', 'W'])
+        self.bg = dict(f=f, l=l, g=g, W=W)
         s = G.sin
         n = G.n
         gm = [[None] * 4 for _ in range(4)]
@@ -389,6 +392,12 @@ class Problem:
                         v += 0.5 * self.gi[l_][k_].v * (dg[a_][k_][b_].v + dg[b_][k_][a_].v - dg[k_][a_][b_].v)
                     Gam[l_][a_][b_] = Field(v, *idx_parity((l_, a_, b_)))
         self.Gam = Gam
+        self.setup_matter()
+
+    def setup_matter(self):
+        G = self.G
+        rr, tt = G.r, G.th
+        ph = self.bgval('phi', rr, tt)
         # scalar field: Phi0 (charge +1), dPhi0_a, and second derivatives
         self.phi = Field(ph, (-1) ** self.m, 1, q=1)
         self.dphi = self._grad_charged(self.phi)
@@ -396,7 +405,7 @@ class Problem:
         self.Uv = Field(self.U(ph ** 2), 1, 1)
         self.dUv = Field(self.dU(ph ** 2), 1, 1)
         self.ddUv = Field(self.ddU(ph ** 2), 1, 1)
-        self.bg = dict(f=f, l=l, g=g, W=W, phi=ph)
+        self.bg['phi'] = ph
 
     def _lie_y_field(self, get, idx, q=0):
         """d_y of a background tensor component at y = 0 via axisymmetry (charge q)."""
@@ -518,7 +527,7 @@ class Problem:
         (a shift of U' by O(truncation error)) removes it; below floor * max|phi| no correction is applied."""
         G = self.G
         n = G.n
-        U0 = np.zeros(NU * n, complex)
+        U0 = np.zeros(self.nu * n, complex)
         U0[UA * n:(UA + 1) * n] = 1j * self.phi.v
         U0[UB * n:(UB + 1) * n] = -1j * np.conj(self.phi.v)
         ph = self.phi.v
@@ -689,6 +698,10 @@ class Problem:
         return E, KG
 
     # -------------------------------------------------------------- matrices
+    def row_jets(self):
+        """Equations in the order of the unknowns: 10 E_ab, then the matter equations."""
+        return [self.E[c] for c in HCOMP] + [self.KG, self.KGc]
+
     def deriv_matrix(self, B, s):
         """Sparse matrix for the spatial part of slot s acting on unknown B (t-derivatives separate)."""
         G = self.G
@@ -709,12 +722,13 @@ class Problem:
         """A0, A1, A2 with d_t -> -i sigma: A(sigma) = A0 + sigma A1 + sigma^2 A2 (rows: 10 E_ab, KG, conjugate KG)."""
         G = self.G
         n = G.n
-        eqs = [self.E[c] for c in HCOMP]
-        rows_def = [(J, 'id') for J in eqs] + [(self.KG, 'id'), (self.KGc, 'id')]
+        NU = self.nu
+        rows_def = [(J, 'id') for J in self.row_jets()]
+        assert len(rows_def) == NU
         blocks = [[[None] * NU for _ in range(len(rows_def))] for _ in range(3)]
         Dm = {}
         for A, (J, mode) in enumerate(rows_def):
-            Jt = J.total(G.x)
+            Jt = J.total(G.x, NU)
             for B in range(NU):
                 for s in range(NS):
                     c = Jt[:, B, s]
@@ -812,8 +826,8 @@ def jet_apply(P, J, U, sigma, part='id'):
     """Evaluate a jet on a perturbation vector U (all unknowns stacked) at frequency sigma."""
     n = P.G.n
     out = np.zeros(n, complex)
-    Jt = J.total(P.G.x)
-    for B in range(NU):
+    Jt = J.total(P.G.x, P.nu)
+    for B in range(P.nu):
         uB = U[B * n:(B + 1) * n]
         for s in range(NS):
             c = Jt[:, B, s]
