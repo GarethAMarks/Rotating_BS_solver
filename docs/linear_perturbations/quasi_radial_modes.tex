@@ -297,6 +297,74 @@ $\omega=0.80$: the $+$ run collapsed); $\epsilon=10^{-4}$ is used there.
   corner point.
 \end{itemize}
 
+\section{Spectral structure: real, imaginary and complex frequencies}\label{sec:spectral}
+
+This section explains why the fundamental $k=0$ mode is (to good accuracy) purely real or purely
+imaginary, while other $k=0$ modes can become complex and grow. It is an argument, not a theorem
+proved for our discretised operator; the checks we have made are listed at the end.
+
+\paragraph{Symmetries of the $k=0$ problem.} Write the eigenproblem as
+$Q(\chi)u=(A_0+\chi A_1+\chi^2A_2)u=0$ for modes $\propto e^{-i\chi t}$ (here $k=0$).
+\begin{enumerate}
+\item \emph{Reality.} The metric perturbation is real and the scalar perturbation enters as the pair
+  $(\delta\Phi,\delta\Phi^*)$. Complex conjugation of a solution is again a solution, with
+  $e^{-i\chi t}\to e^{+i\chi^* t}$, so $\chi\to-\chi^*$ is always a symmetry of the spectrum (for
+  $k\neq0$ it also sends $k\to-k$). Eigenvalues come in pairs $\{\chi,-\chi^*\}$.
+\item \emph{$(t,\phi)\to(-t,-\phi)$.} A stationary, axisymmetric, circular background is invariant
+  under the simultaneous reversal of $t$ and $\phi$ (the scalar's phase $e^{i(m\phi-\omega t)}$ is
+  also invariant). This maps a mode $e^{i(k\phi-\chi t)}$ to $e^{i(-k\phi+\chi t)}$. For $k=0$ it maps
+  $\chi\to-\chi$ within the same sector.
+\end{enumerate}
+For a conservative problem (no energy lost to infinity) both hold, so the $k=0$ spectrum is invariant
+under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
+
+\paragraph{Consequences.}
+\begin{itemize}
+\item An eigenvalue off both axes belongs to a quartet $\{\pm a\pm ib\}$. A simple, isolated eigenvalue
+  cannot turn continuously into four, so it must stay on the real or the imaginary axis.
+\item The fundamental is the lowest mode: isolated, and below the continuum threshold
+  $|\chi|<\mu-\omega$, so it is trapped. It can leave the real axis only through $\chi=0$, where $\chi$
+  and $-\chi$ meet, and then moves up the imaginary axis. This is the turning-point instability: the
+  zero mode at $\chi=0$ is the one that exists at $M_{\max}$ (where $\delta M=\delta Q=0$ along the
+  family), and Section~\ref{sec:branches} confirms $\chi^2=0$ at $M_{\max}$ in every family that has one.
+\item For a spherical star $A_1$ vanishes in a suitable (co-rotating-phase) frame and the problem is
+  self-adjoint in $\chi^2$, so $\chi^2$ is always real (Sturm--Liouville). Rotation, frame dragging and
+  the U(1) phase give a nonzero $A_1$. That removes self-adjointness in $\chi^2$, so complex modes
+  become possible, but only by one of the two routes below.
+\end{itemize}
+
+\paragraph{How a mode can become complex.}
+\begin{enumerate}
+\item \emph{Krein collision} (conservative problem). Two real modes whose canonical energies have
+  opposite signs meet on the real axis and split into a quartet. Near onset this gives
+  $\mathrm{Im}\,\chi\propto\sqrt{\omega_c-\omega}$, and two modes merge at $\omega_c$.
+\item \emph{Dissipation} (radiation to infinity). Outgoing radiation breaks time reversal, so only
+  $\chi\to-\chi^*$ survives and eigenvalues need no partner $\chi^*$. A single mode can then cross
+  the real axis. If the mode's canonical energy, measured in the frame that co-rotates with the
+  field, changes sign, radiation reaction makes it grow. This is the mechanism of the ergoregion and
+  Chandrasekhar--Friedman--Schutz instabilities. Near onset $\mathrm{Im}\,\chi$ is linear in
+  $\omega_c-\omega$, and no second mode is involved.
+\end{enumerate}
+The growing $k=0$ modes of compact stars (Section~\ref{sec:branches}) cross the real axis linearly,
+with no partner mode merging, at $\omega_c$ just after light-ring-trapped modes appear and before any
+ergoregion. That fits route 2: a light-ring-trapped mode whose energy changes sign, driven by
+radiation. We have not computed the canonical energy of the mode across $\omega_c$; doing so would
+test this directly.
+
+\paragraph{The fundamental is only approximately real.} A real $\chi\neq0$ at $k=0$ can still
+radiate gravitational waves at quadrupole order (scalar radiation is blocked below $\mu-\omega$). The
+traced fundamentals do carry a small negative $\mathrm{Im}\,\chi$, from about $-10^{-6}$ for diffuse
+stars to $-2\times10^{-5}$ for compact ones, increasing with compactness. This fits weak
+gravitational-wave damping. The outer boundary of the mode grid also absorbs, and we have not
+separated the two contributions.
+
+\paragraph{Checks so far.} (i) Every reported eigenvalue comes with its $-\chi^*$ partner when the
+search window covers it (e.g.\ box modes $\pm0.0106-0.0208i$). (ii) Of 130 real fundamentals, 125 have
+$|\mathrm{Im}\,\chi|/\mathrm{Re}\,\chi<10^{-3}$; the other five are the most compact stars of their
+families (largest: quartic $m=4$, $\omega=0.52$, $2\times10^{-2}$, where the background is least
+accurate). (iii) At mini $m=3$, $\omega=0.57$, the growing mode $0.063134+0.021652i$ has no mirror
+$\chi^*$ among the modes found near it (search window $\mathrm{Re}\,\chi>0$ only).
+
 \section{Results}\label{sec:results}
 
 Mini potential, fundamental quasi-radial mode (equatorially even). Linear: $R=150$, $b=4$,
