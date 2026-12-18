@@ -44,7 +44,7 @@ UA0, UB0 = 10, 14          # first dA and dAbar unknown
 class ProcaProblem(Problem):
     nu = NUP
 
-    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, lorenz_c=0.0, lorenz_damp=0.0):
+    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, lorenz_c=0.0, lorenz_damp=0.0, axis_reg=False):
         self.mu2 = mu * mu
         self.lorenz_c = lorenz_c
         self.lorenz_damp = lorenz_damp
@@ -52,6 +52,26 @@ class ProcaProblem(Problem):
         self.upa, self.upe = self.unknown_parities(self.m, kaz)
         if eq_sector == -1:
             self.upe = -self.upe
+        if axis_reg:
+            self.reg_map = self.helicity_reg_map(self.m, kaz)
+
+    @staticmethod
+    def helicity_reg_map(m, kaz):
+        """Axis regularity for the vector perturbations.  For azimuthal number lam, A_t and A_z behave as
+        x^|lam| and A_+- = A_x +- i A_y as x^|lam +- 1| near the axis; the parities of the Cartesian
+        components only impose the parity of these powers.  Solve instead for smooth W with
+            A_t = x^qt W_t, A_z = x^qt W_z, A_x = (x^q+ W_+ + x^q- W_-)/2, A_y = (x^q+ W_+ - x^q- W_-)/(2i),
+        q = the power minus its parity (W_+ stored in the A_x slot, W_- in the A_y slot)."""
+        reg = {B: ((B, 1.0, 0),) for B in range(NUP)}
+        for B0, lam in ((UA0, m + kaz), (UB0, kaz - m)):
+            qt = abs(lam) - abs(lam) % 2
+            pxy = (abs(lam) + 1) % 2
+            qp, qm = abs(lam + 1) - pxy, abs(lam - 1) - pxy
+            reg[B0 + T] = ((B0 + T, 1.0, qt),)
+            reg[B0 + Z] = ((B0 + Z, 1.0, qt),)
+            reg[B0 + X] = ((B0 + X, 0.5, qp), (B0 + Y, 0.5, qm))
+            reg[B0 + Y] = ((B0 + X, -0.5j, qp), (B0 + Y, 0.5j, qm))
+        return reg
 
     # unknown parities: h (azimuthal number kaz), dA_a (m + kaz), dAbar_a (kaz - m)
     @staticmethod

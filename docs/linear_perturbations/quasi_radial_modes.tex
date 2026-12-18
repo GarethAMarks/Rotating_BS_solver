@@ -759,4 +759,38 @@ and solving for $x^{-q}$-scaled helicity components $A_x\pm iA_y$ (axis regulari
 computed. Candidate cures: staggered (Yee-type) placement of $\delta A$, or a formulation that evolves
 $\delta F$ and $\delta Z$ explicitly.
 
+
+\emph{Follow-up (18 December, evening): what the $|m+k|\ge2$ spectrum is.}
+\begin{itemize}
+\item \emph{Not odd-even decoupling.} Products of centred first-derivative matrices annihilate the
+  checkerboard $(-1)^{i+j}$; the option \texttt{Grid(compact2=True)} builds $\pd_{xx},\pd_{xz},\pd_{zz}$
+  from direct second-derivative stencils instead. That improves the $k=0$ mode (gauge violation
+  $9\times10^{-6}$ against $5\times10^{-5}$ at $\omega=0.9$; at $\omega=0.65$ the mode becomes independent
+  of $\beta$) but leaves the $k=2$ spectrum unchanged. A staggered grid targets the same problem, so it was
+  not built.
+\item \emph{Most of the dense set is physical.} The same dense ladder appears for $k=0$ near
+  $\pm0.09$ (real, symmetric). It consists of bound states of the Proca perturbation in the star's
+  potential, which accumulate at the thresholds $\chi=\pm(\mu-\omega)$. For $k=2$ the ladders of
+  $\delta A$ ($\chi>\omega-\mu$) and $\delta\bar A$ ($\chi<\mu-\omega$) overlap across $|\chi|<0.1$. In flat
+  space the window is empty. A scan with two gauge settings ($\beta=0.05$, damping 0.5 against
+  $\beta=0.12$, 0.3) reproduces almost every mode, so they are not metric gauge modes.
+\item \emph{Where the Lorenz violation sits.} On the eigenvectors $\delta Z$ is concentrated on the axis,
+  where $\delta A$ (azimuthal number 3) is $O(1)$ instead of vanishing as $x^2$. That is an irregular axis
+  piece, admitted because the cartoon only imposes parities. Away from the axis $|\delta Z|/|\delta A|$ is
+  a few per cent. Solving for axis-regular helicity variables ($A_\pm=A_x\pm iA_y=x^{q_\pm}W_\pm$,
+  $A_{t,z}=x^{q}W$; option \texttt{axis\_reg=True}) removes the irregular piece.
+\item \emph{No converged bar-mode instability.} The overlapping ladders produce complex pairs with
+  $|\mathrm{Im}\,\chi|$ up to 0.02. These move by $3\times10^{-3}$ to $10^{-2}$ between $(120,16)$ and
+  $(160,24)$, with or without axis regularisation. So at this resolution there is no converged unstable
+  $k=2$ mode for $m=1$, $\omega=0.9$, which is consistent with the nonlinear stability found by
+  Sanchis-Gual et al.\ (2019), but not a proof of it. Settling it needs either a much finer grid near the
+  axis, angular functions that are regular by construction (spin-weighted harmonics in $\theta$), or a
+  linear time-domain evolution of the same operator, which would show growth directly and is not
+  disturbed by the dense real spectrum. Scans: \texttt{data/proca/raw/k2\_scans/}.
+\item \emph{$k=0$, $\omega=0.65$ with compact stencils}: $\chi=0.05128-0.00046i$ $(160,24)$ and
+  $0.04971-0.00022i$ $(200,32)$, against $0.0485$--$0.0486$ without. Both converge towards
+  $\chi\approx0.0486$, with $\mathrm{Im}\,\chi$ consistent with zero, so there is no evidence of instability
+  at $\omega=0.65$.
+\end{itemize}
+
 \end{document}

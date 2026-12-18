@@ -89,8 +89,14 @@ def fd_weights(xs, x0, k):
 class Grid:
     """Staggered polar grid on the quarter plane th in (0, pi/2), r in (0, R]; r = R sinh(b s)/sinh(b)."""
 
-    def __init__(self, Ns=120, Nth=16, R=200.0, b=5.0, order=4):
+    def __init__(self, Ns=120, Nth=16, R=200.0, b=5.0, order=4, compact2=False):
+        """compact2: second derivatives of the unknowns from direct (compact) second-derivative stencils in
+        r and theta instead of products of first-derivative matrices.  Products of centred first
+        derivatives annihilate the grid-scale checkerboard (-1)^(i+j), which then survives only through
+        the algebraic (1/x, d_t) terms of the operator and gives spurious modes (odd-even decoupling;
+        seen for Proca perturbations with azimuthal number >= 2)."""
         self.Ns, self.Nth, self.R, self.b, self.order = Ns, Nth, R, b, order
+        self.compact2 = compact2
         ds = 1.0 / Ns
         self.s = (np.arange(Ns) + 0.5) * ds
         self.ds = ds
@@ -169,6 +175,37 @@ class Grid:
                 M = sps.diags(self.sin) @ Dr + sps.diags(self.cos) @ ir @ Dth
             else:
                 M = sps.diags(self.cos) @ Dr - sps.diags(self.sin) @ ir @ Dth
+            self._D[key] = M.tocsr()
+        return self._D[key]
+
+    def D2(self, which, pax, peq):
+        """Sparse d_xx, d_xz or d_zz ('xx', 'xz', 'zz') for a field of parity (pax, peq), from direct
+        second-derivative stencils: chain rule with x = r sin th, z = r cos th, r = r(s)."""
+        key = ('2' + which, pax, peq)
+        if key not in self._D:
+            S = np.repeat(self.s, self.Nth)
+            r1 = self.drds(S)
+            r2 = self.R * self.b ** 2 * np.sinh(self.b * S) / np.sinh(self.b)
+            dg = sps.diags
+            Ds1 = self._Dr(1, pax, peq)
+            Ds2 = self._Dr(2, pax, peq)
+            Dr = dg(1.0 / r1) @ Ds1
+            Drr = dg(1.0 / r1 ** 2) @ Ds2 - dg(r2 / r1 ** 3) @ Ds1
+            Dt = self._Dth(1, pax, peq)
+            Dtt = self._Dth(2, pax, peq)
+            # d_r d_th: theta derivative first keeps the r-ghost parity of d_th f, which is that of f
+            # times -1 under th -> -th only; under (x, z) -> (-x, -z) d_th f has the parity of f
+            Drt = Dr @ Dt
+            sn, cs, r = self.sin, self.cos, self.r
+            if which == 'xx':
+                M = (dg(sn * sn) @ Drr + dg(2 * sn * cs / r) @ Drt + dg(cs * cs / r ** 2) @ Dtt
+                     + dg(cs * cs / r) @ Dr - dg(2 * sn * cs / r ** 2) @ Dt)
+            elif which == 'zz':
+                M = (dg(cs * cs) @ Drr - dg(2 * sn * cs / r) @ Drt + dg(sn * sn / r ** 2) @ Dtt
+                     + dg(sn * sn / r) @ Dr + dg(2 * sn * cs / r ** 2) @ Dt)
+            else:
+                M = (dg(sn * cs) @ Drr + dg((cs * cs - sn * sn) / r) @ Drt - dg(sn * cs / r ** 2) @ Dtt
+                     - dg(sn * cs / r) @ Dr - dg((cs * cs - sn * sn) / r ** 2) @ Dt)
             self._D[key] = M.tocsr()
         return self._D[key]
 
@@ -702,12 +739,44 @@ class Problem:
         """Equations in the order of the unknowns: 10 E_ab, then the matter equations."""
         return [self.E[c] for c in HCOMP] + [self.KG, self.KGc]
 
+    reg_map = None
+
+    def reg_terms(self, B):
+        if self.reg_map is None:
+            return ((B, 1.0, 0),)
+        return self.reg_map[B]
+
+    def to_physical(self, W):
+        """Perturbation U (the unknowns of the jets) from the solved-for vector W (see reg_map)."""
+        if self.reg_map is None:
+            return W
+        n = self.G.n
+        U = np.zeros_like(W)
+        for B in range(self.nu):
+            for (Bw, alpha, q) in self.reg_map[B]:
+                U[B * n:(B + 1) * n] += alpha * self.G.x ** q * W[Bw * n:(Bw + 1) * n]
+        return U
+
+    def deriv_matrix_xq(self, B, s, q):
+        """Spatial part of slot s acting on x^q W (W with the parity of unknown B; q even), by Leibniz."""
+        from math import comb, factorial
+        nx = SLOT_NX[s]
+        x = self.G.x
+        M = None
+        for j in range(0, min(nx, q) + 1):
+            s2 = {(0, 0): S0, (1, 0): Sx, (0, 1): Sz, (2, 0): Sxx, (1, 1): Sxz, (0, 2): Szz}[(nx - j, SLOT_NZ[s])]
+            T_ = sps.diags(comb(nx, j) * factorial(q) / factorial(q - j) * x ** (q - j)) @ self.deriv_matrix(B, s2)
+            M = T_ if M is None else M + T_
+        return M.tocsr()
+
     def deriv_matrix(self, B, s):
         """Sparse matrix for the spatial part of slot s acting on unknown B (t-derivatives separate)."""
         G = self.G
         pa, pe = self.upa[B], self.upe[B]
         I = sps.identity(G.n, format='csr')
         nx, nz = SLOT_NX[s], SLOT_NZ[s]
+        if getattr(G, 'compact2', False) and nx + nz == 2:
+            return G.D2({(2, 0): 'xx', (1, 1): 'xz', (0, 2): 'zz'}[(nx, nz)], pa, pe)
         M = I
         cur_pa, cur_pe = pa, pe
         for _ in range(nz):
@@ -743,11 +812,14 @@ class Problem:
                     nt = SLOT_NT[s]
                     # (-i sigma)^nt
                     fac = (-1j) ** nt
-                    key = (B, s)
-                    if key not in Dm:
-                        Dm[key] = self.deriv_matrix(B, s)
-                    M = sps.diags(c * fac) @ Dm[key]
-                    blocks[nt][A][B] = M if blocks[nt][A][B] is None else blocks[nt][A][B] + M
+                    # unknown B in terms of the solved-for variables W: U_B = sum alpha x^q W_Bw
+                    # (identity unless the subclass sets self.reg_map, e.g. for axis regularity)
+                    for (Bw, alpha, q) in self.reg_terms(B):
+                        key = (B, s, q)
+                        if key not in Dm:
+                            Dm[key] = self.deriv_matrix(B, s) if q == 0 else self.deriv_matrix_xq(B, s, q)
+                        M = sps.diags(c * fac * alpha) @ Dm[key]
+                        blocks[nt][A][Bw] = M if blocks[nt][A][Bw] is None else blocks[nt][A][Bw] + M
         mats = []
         for p in range(3):
             bl = [[(blocks[p][A][B] if blocks[p][A][B] is not None else None) for B in range(NU)] for A in range(NU)]
