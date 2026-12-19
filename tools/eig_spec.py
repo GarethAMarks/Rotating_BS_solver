@@ -1,11 +1,12 @@
-"""Eigenvalues of rotating scalar/Proca star perturbations near given targets.
+"""Eigenvalues of rotating scalar/Proca/Dirac star perturbations near given targets.
 
 usage: eig_spec.py bs2d.dat Ns Nth target1,target2,...   env: SPEC (1: axis-regular spectral angular
-basis, default; 0: finite differences), KAZ (k), PF (phase fix, k=0 only), GSRC, DAMP, RMAX, BSTR, NEV, EQ, OUT."""
+basis, default; 0: finite differences), KAZ (k), PF (phase fix, k=0 only), GSRC, DAMP, RMAX, BSTR, NEV, MAXIT (ARPACK iteration cap), EQ, OUT."""
 import sys, os, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rot_modes import Grid, SpectralGrid, Problem, qep_eigs, gauge_violation
 from rot_modes_proca import ProcaProblem, lorenz_violation
+from rot_modes_dirac import DiracProblem
 E=os.environ.get
 bg=sys.argv[1]; Ns=int(sys.argv[2]); Nth=int(sys.argv[3]); kaz=int(E('KAZ','0'))
 R=float(E('RMAX','150')); b=float(E('BSTR','4'))
@@ -13,8 +14,11 @@ targets=[complex(t) for t in sys.argv[4].split(',')]
 spec=E('SPEC','1')=='1'
 G=(SpectralGrid if spec else Grid)(Ns=Ns,Nth=Nth,R=R,b=b,order=int(E('ORD','4')))
 t=time.time()
-proca='matter=proca' in open(bg).readline()
-if proca:
+hdr=open(bg).readline()
+proca='matter=proca' in hdr
+if 'matter=dirac' in hdr:
+    P=DiracProblem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
+elif proca:
     P=ProcaProblem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
 else:
     P=Problem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
@@ -23,7 +27,7 @@ A0,A1,A2=P.matrices(); print('build %.1fs n=%d nnz=%d'%(time.time()-t, A0.shape[
 out=[]
 for s0 in targets:
     t=time.time()
-    sig,vec=qep_eigs(A0,A1,A2,s0,k=int(E('NEV','8')))
+    sig,vec=qep_eigs(A0,A1,A2,s0,k=int(E('NEV','8')),maxiter=int(E('MAXIT')) if E('MAXIT') else None)
     print('target',s0,'%.1fs'%(time.time()-t), flush=True)
     for s,v in zip(sig,vec.T):
         U=P.to_physical(v)
