@@ -323,8 +323,8 @@ under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
 \item An eigenvalue off both axes belongs to a quartet $\{\pm a\pm ib\}$. A simple, isolated eigenvalue
   cannot turn continuously into four, so it must stay on the real or the imaginary axis.
 \item The fundamental is the lowest mode: isolated, and below the continuum threshold
-  $|\chi|<\mu-\omega$, so it is trapped. It can leave the real axis only through $\chi=0$, where $\chi$
-  and $-\chi$ meet, and then moves up the imaginary axis. This is the turning-point instability: the
+  $|\chi|<\mu-\omega$, so it is trapped. In the conservative idealisation it can leave the real axis only through $\chi=0$, where $\chi$
+  and $-\chi$ meet, and then moves up the imaginary axis. (With radiation a single mode could also cross the real axis away from 0, route 2 below; for the fundamental we have not seen this.) This is the turning-point instability: the
   zero mode at $\chi=0$ is the one that exists at $M_{\max}$ (where $\delta M=\delta Q=0$ along the
   family), and Section~\ref{sec:branches} confirms $\chi^2=0$ at $M_{\max}$ in every family that has one.
 \item For a spherical star $A_1$ vanishes in a suitable (co-rotating-phase) frame and the problem is
@@ -346,7 +346,7 @@ under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
   $\omega_c-\omega$, and no second mode is involved.
 \end{enumerate}
 The growing $k=0$ modes of compact stars (Section~\ref{sec:branches}) cross the real axis linearly,
-with no partner mode merging, at $\omega_c$ just after light-ring-trapped modes appear and before any
+with no partner mode merging, at $\omega_c$ after light-ring-trapped modes appear (light-ring onset 0.789 for mini $m=3$, $\omega_c=0.670$) and before any
 ergoregion. That fits route 2: a light-ring-trapped mode whose energy changes sign, driven by
 radiation. We have not computed the canonical energy of the mode across $\omega_c$; doing so would
 test this directly.
@@ -516,6 +516,78 @@ below is a mode with $\mathrm{Im}\,\chi\sim5\times10^{-5}$ (e-folding time $\sim
 on two grids and for outer radii 100, 150 and 300, so it is not a boundary artefact. (Grid
 $(120,16)$, $R=150$ unless stated.)
 
+\subsection*{Bar-mode ($k=2$) branches for $m=1$--$6$}\label{sec:k2branches}
+
+\paragraph{Set-up.} Same backgrounds and grids as the $k=0$ branches (Section~\ref{sec:branches}),
+sector $k=2$, no phase fix, no constraint damping; a mode is clean if its gauge violation over $r<30$ is
+below $10^{-3}$. The driver \texttt{bar.py} starts at the most diffuse star with the clean mode of
+largest $\mathrm{Im}\,\chi$ and continues it from star to star with the growing mode
+($\mathrm{Im}\,\chi>2\times10^{-4}$) nearest to the linear prediction from the previous two stars; if
+none lies within $0.3|\chi_{\rm pred}|+3\times10^{-3}$, it searches broadly and records a ``jump''.
+A first pass that instead followed the most unstable nearby mode switched branches mid-family (mini
+$m=3$ at $\omega=0.68$, mini $m=4$ at $0.75$ and $0.66$, quartic $m=3$ at $0.80$); those tracks were
+redone. Tracks are split at every jump and wherever a point deviates by more than 25\% from the
+prediction. At each such split we solved an extra star at intermediate $\omega$ (16 stars) and joined
+the two pieces only where that star has a single growing mode near the midpoint (or, with several, one
+within 10\%). All values are in \texttt{data/k2\_branches.csv}; the most unstable clean mode found at
+each star, on a drawn branch or not, is in \texttt{data/k2\_most\_unstable.csv}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/k2_branches.png}
+\caption{$k=2$ bar-mode branches of the mini (a, c) and repulsive quartic, $\lambda=100$ (b, d)
+families, $m=1$--$6$: $\mathrm{Im}\,\chi$ (a, b) and $\mathrm{Re}\,\chi$ (c, d) against $\omega$.
+Lines: continued branches (separate lines in one colour are separate branches). Open markers: a
+more unstable clean mode found at the same star but not on a drawn branch. Dotted (b, d): the weak
+quartic $m=1$ mode ($\mathrm{Im}\,\chi\sim5\times10^{-5}$).}
+\label{fig:k2branches}
+\end{figure}
+
+\paragraph{Results.} Every mini star computed, $m=1$--$6$ and $\omega\le0.95$, has a growing bar
+mode, and so does every quartic star with $m\ge2$. The largest growth rates along the drawn
+branches are:
+\begin{center}
+\small
+\begin{tabular}{lll}
+family & max $\mathrm{Im}\,\chi$ (at $\omega$) & branches\\\hline
+mini $m=1$ & 0.0411 (0.75, end of range) & one, 0.95--0.75\\
+mini $m=2$ & 0.0353 (0.625) & one, 0.90--0.62; a more unstable mode for $\omega\le0.635$\\
+mini $m=3$ & 0.0351 (0.59) & two coexisting below $\omega\approx0.72$\\
+mini $m=4$ & 0.0296 (0.60) & one, 0.90--0.55\\
+mini $m=5$ & 0.0254 (0.60) & one, 0.90--0.55\\
+mini $m=6$ & 0.0221 (0.62) & one, 0.90--0.55\\
+quartic $m=1$ & 0.0036 (0.90) & see text\\
+quartic $m=2$ & 0.0391 (0.60) & one, 0.92--0.60\\
+quartic $m=3$ & 0.0256 (0.60) & one, 0.90--0.52\\
+quartic $m=4$ & 0.0234 (0.58) & main 0.875--0.52; weaker one 0.875--0.825\\
+quartic $m=5$ & 0.0208 (0.58) & one, 0.90--0.52 (link at 0.875 tentative)\\
+quartic $m=6$ & 0.0186 (0.60) & one, 0.90--0.52 (link at 0.875 tentative)\\
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item $\mathrm{Im}\,\chi$ grows as the stars become more compact and, for $m\ge2$, levels off or
+  peaks near $\omega\approx0.58$--$0.62$. At fixed $\omega$ it decreases with $m$ for $m\ge3$. The
+  repulsive self-interaction strongly suppresses the $m=1$ bar mode but changes $m\ge2$ much less.
+\item Quartic $m=1$: $\mathrm{Im}\,\chi=0.0036$ at $\omega=0.90$, then $\sim5\times10^{-5}$ at
+  0.875--0.825, no clean mode with $\mathrm{Im}\,\chi>2\times10^{-4}$ at 0.80--0.73, and $0.0006$ at
+  0.71.
+\item Mini $m=2$: from $\omega=0.635$ down a second clean mode is more unstable than the tracked one
+  ($-0.2199+0.0375i$ at 0.635, $-0.2347+0.0381i$ at 0.62). Mini $m=3$: the branch from $\omega=0.85$
+  continues to 0.57 ($\mathrm{Im}\,\chi\le0.0228$), and a second, more unstable branch is present from
+  $\omega=0.715$ ($-0.1097+0.0285i$) down ($\mathrm{Im}\,\chi$ up to 0.0351).
+\item $\mathrm{Re}\,\chi<0$ throughout: the pattern rotates in the sense of the star (see above), with
+  $|\mathrm{Re}\,\chi|$ growing towards compact stars.
+\item The tracks of mini $m=1,2,4,5,6$ and quartic $m=2$ contained apparent jumps that the
+  intermediate stars show to be coarse $\omega$ steps (or, quartic $m=2$ at 0.88, a real mode picked by
+  mistake): each is one branch. In quartic $m=5$ and $6$ the single growing mode at $\omega=0.875$ joins
+  0.90 to 0.85 only with a sharp dip in $\mathrm{Im}\,\chi$ ($0.0144\to0.0067\to0.0082$ for $m=5$),
+  so that link is tentative. In quartic $m=4$ the 0.90 mode ($\mathrm{Im}\,\chi=0.0133$) is not linked
+  to either lower branch.
+\item Constraint-damping check ($\gamma=0.2$) at mini $m=1$ (0.90), $m=2$, $4$, $6$ (0.70) and quartic
+  $m=3$ (0.70), $m=5$ (0.62): the tracked mode survives in each, with $\chi$ changed by at most
+  $4\times10^{-5}$ and gauge violation $\le3\times10^{-6}$.
+\end{itemize}
+
 \subsection*{The axisymmetric ($k=0$) instability of compact $m=3$ mini stars}
 
 The 2DChombo $\pm0.1\%$ pairs of the m=3 audit found the $\bar\varphi_{\max}=0.065$ star
@@ -560,7 +632,7 @@ $\omega$ & $\bar\varphi_{\max}$ & $M$ & $\chi^{(0)}_{\rm unstable}$ ($\gamma=0.2
 \item The mode is mostly metric: the scalar carries about 1\% of the eigenvector norm.
 \item Evolutions. For the $\omega=0.6287$ star the table gives $\mathrm{Im}\,\chi\approx0.0103$. The
   $dx=1/8$ pair difference of $\max|\varphi|$ grows by $\times9$ between $t\approx10$ and $175$, a rate
-  of $\approx0.015$, before levelling off. So that star is linearly unstable, and the earlier verdict
+  of $\approx0.013$, before levelling off. So that star is linearly unstable, and the earlier verdict
   ``stable'' came from a short, coarse run. At $\omega=0.5032$ the evolution's e-folding 20--30
   ($\mathrm{Im}\,\chi\approx0.03$--$0.05$) matches the trend of the table. The linear operator is not
   converged there (background residual $10^{-3}$ on this grid), so we quote no number.
