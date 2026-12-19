@@ -832,4 +832,55 @@ unchanged (hooks \texttt{spectral\_setup}, \texttt{col\_matrix}); the driver is 
   constraint-violating, not physical.
 \end{itemize}
 
+\subsection*{Proca families $m=1$--$6$: growth rates for $k=0$ and $k=2$ (19 December)}
+
+\paragraph{Backgrounds.} $m=3$--$6$ were seeded by \texttt{bump\_m.py} (stretch $1.2$) from the $m-1$ star at
+$\omega=0.72$ and marched in $\omega$ to $0.70,0.65,\dots,0.40$ (Nr 300; $N_\theta=41$ for $m\le4$, 61 for $m=5,6$;
+co-rotating radius $0.16m$). The masses at $\omega=0.72$ ($2.790, 3.618, 4.427, 5.220$ for $m=3$--$6$) agree with the
+stored family tables. Profiles: \texttt{data/proca/backgrounds/p\{m\}\_w*}.
+
+\paragraph{Protocol.} Spectral basis, $R=60$, $b=2.5$, gauge source $\beta=0.05$, damping $0.5$; phase fix for
+$k=0$ only. For each star: (i) eigenvalues near a set of targets at $(120,8)$ (for $k=0$: $0.01\le\mathrm{Re}\,\chi\le0.11$; for $k=2$:
+$-0.18\le\mathrm{Re}\,\chi\le0.10$, extended to $-0.32\le\mathrm{Re}\,\chi\le0.24$ after the $m=2$ bar mode was found to move
+to more negative $\mathrm{Re}\,\chi$ as $\omega$ falls); (ii) every growing candidate recomputed at $(160,12)$, with damping
+$0.3$ and with $\beta=0.1$. A mode counts as \emph{confirmed} if it moves by less than $2\times10^{-3}$ between grids
+and by less than $5\times10^{-4}$ (and less than 20\% in $\mathrm{Im}\,\chi$) under both setting changes;
+\emph{tentative} if it is setting-independent but not resolution-converged, or weak ($\mathrm{Im}\,\chi\sim10^{-3}$)
+with a large Hilbert-gauge violation. Many low-resolution growing eigenvalues failed these checks (mostly the
+$\beta$ test). The gauge-violation diagnostic is normalised by $\nabla h$ and is large for matter-dominated modes,
+so it was not used as a pass/fail test. Compact stars ($m=2$, $\omega=0.45$) remain unresolved at $(160,12)$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/proca_growth_rates.pdf}
+\caption{Largest growth rate $\mathrm{Im}\,\chi$ of a $k=0$ (top) and $k=2$ (bottom) perturbation along the Proca families
+$m=1$--$6$ (filled: confirmed; triangles: tentative; open: no growing mode passing the checks; crosses: unresolved).
+Table: \texttt{data/proca/proca\_growth\_summary.csv}.}
+\label{fig:proca_growth}
+\end{figure}
+
+\paragraph{Results.}
+\begin{itemize}
+\item \emph{$m=1$}: no growing mode for $k=0$ ($\omega=0.90$--$0.65$) or for $k=2$ ($\omega=0.90,0.80,0.70$, with
+  $-0.28\le\mathrm{Re}\,\chi\le0.20$ searched).
+\item \emph{$m=2$ is bar-unstable.} $\chi^{(2)}=-0.073455+0.025218i$ ($\omega=0.80$, $M=1.650$),
+  $-0.141160+0.034326i$ ($0.70$, $M=1.986$), $-0.218039+0.033588i$ ($0.60$, $M=2.197$). Each is identical to
+  $10^{-6}$ under the damping and $\beta$ changes and between grids, with gauge violation $10^{-7}$--$10^{-5}$. At
+  $\omega=0.80$ it is also unchanged for $R=100$. At $\omega=0.50$ the same branch ($-0.306+0.026i$) is
+  setting-independent but not yet resolution-converged. $M\,\mathrm{Im}\,\chi=0.042, 0.068, 0.074$.
+\item \emph{$m=2$, $k=0$}: real fundamentals $0.03390$ ($0.80$), $0.04008$ ($0.70$), $0.0364$ ($0.60$). At $\omega=0.50$ a
+  purely imaginary mode $\chi=0.01286i$ passes all checks (gauge violation $1.7\times10^{-3}$). It may be the start of
+  a non-oscillatory axisymmetric instability, but it was seen at one star only and needs tracing along the family.
+\item \emph{$m=4$, $k=2$}: a confirmed bar mode at $\omega=0.70$, $\chi=-0.095436+0.019561i$ (gauge violation
+  $4\times10^{-5}$). At $\omega=0.60$ there are two setting-independent growing modes ($-0.1249+0.0221i$ and
+  $-0.0919+0.0154i$) that are not resolution-converged.
+\item \emph{$m=3,5,6$}: no confirmed growing modes. Tentative ones: $m=3$, $\omega=0.70$: $0.0574+0.0016i$;
+  $m=5$, $\omega=0.70$: $-0.0493+0.0082i$; $m=5$, $\omega=0.60$: $0.0639+0.0009i$.
+\item No confirmed growing $k=0$ mode for $m\ge3$. The $k=0$ fundamentals of the compact $m\ge3$ stars are not cleanly
+  identified at this resolution.
+\end{itemize}
+The scalar families are the opposite: there $m=1$ is bar-unstable. Among the Proca families $m=1$ is stable, while
+$m=2$ (and at least part of $m=4$) is bar-unstable. Open: converge the compact ends (higher $N_s$, $N_\theta$), trace the
+$m=2$ $k=0$ imaginary mode, and settle the odd-$m$ tentative modes.
+
 \end{document}
