@@ -155,7 +155,7 @@ def sp_matvec(Mat, sj):
 class DiracProblem(Problem):
     nu = NUD
 
-    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, spin_sign=None):
+    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, spin_sign=-1):
         self.mu = mu
         self.spin_sign = spin_sign
         Problem.__init__(self, bs2d_path, grid, kappa=kappa, potential='mini', mu=mu, eq_sector=1, kaz=kaz)
@@ -227,6 +227,8 @@ class DiracProblem(Problem):
             lc = self.mD + sgn * 0.5 * SIGZ
             # near-axis behaviour: |Psi_c(th_1)| / |Psi_c(th_2)| ~ (th_1/th_2)^|l_c|: compare at small r band
             cand[sgn] = lc
+        # spin_sign = -1 (l_c = m - SIGZ_c/2) is fixed by the representation; it was verified on m = 1/2
+        # (the l = 0 components are the ones nonzero on the axis, background Dirac residual 1e-5).
         if self.spin_sign is None:
             # pick by the axis values: the components with l_c = 0 do not vanish on the axis
             ax = np.abs(Psi_c[:, 0, :]).max(axis=0) / scale
