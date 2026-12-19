@@ -2482,17 +2482,18 @@ bool RotatingSolver::run_impl() {
 
     // 3. March in omega (secant predictor). If charge_target > 0, stop at the first
     //    crossing of Q = charge_target and solve there with the fixed-Q constraint.
-    if (p_.delta_omega <= 0.0) return true;
+    if (p_.delta_omega == 0.0) return true;
+    const double wsgn = p_.delta_omega > 0.0 ? 1.0 : -1.0;  // delta_omega < 0: march up to rot_omega_stop
     Vec x_prev = x_;
     double Q_prev = charge(x_);
-    double dw = p_.delta_omega;
+    double dw = std::abs(p_.delta_omega);
     double w_last_step = 0.0;
     // The last step is shortened to land exactly on rot_omega_stop.
-    for (int step = 0; step < p_.rot_max_steps && x_.back() > p_.rot_omega_stop + 1e-12; ) {
+    for (int step = 0; step < p_.rot_max_steps && wsgn * (x_.back() - p_.rot_omega_stop) > 1e-12; ) {
         const Vec x_cur = x_;
         const double w_cur = x_cur.back();
-        const double dw_eff = std::min(dw, w_cur - p_.rot_omega_stop);
-        omega_target_ = w_cur - dw_eff;
+        const double dw_eff = std::min(dw, wsgn * (w_cur - p_.rot_omega_stop));
+        omega_target_ = w_cur - wsgn * dw_eff;
         Vec seed = x_cur;
         if (w_last_step != 0.0) {
             const double s = dw_eff / w_last_step;
