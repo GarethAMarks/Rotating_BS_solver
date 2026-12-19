@@ -824,42 +824,59 @@ $m=1$ points $\omega=0.90,0.89,0.88$ lie on the unstable branch between the Newt
 ($0.9857$) and $M_{\min}$ ($0.880$). Raw data: \texttt{data/raw/solitonic\_fix/}; table rows
 \texttt{sol0}, \texttt{sol1} in \texttt{data/k0\_branches.csv}.
 
-\paragraph{Solitonic $m=1$--$6$ campaign (2026-12-19).} Families marched in $\omega$ with the solver
+\paragraph{Solitonic $m=1$--$6$ campaign (2026-12-19, revised).} Families marched in $\omega$ with the solver
 (adaptive radial map: log band 0.45, cluster 0.15; $400\times31$ for $m=1,2$, $600\times41$ for $m=3,4$,
 $600\times61$ for $m=5$, $600\times71$ for $m=6$), 65 stars from $\omega=0.7$ down to near $M_{\max}$
-($m=6$: $\omega=0.2$--$0.6$). Every star: $k=0$ and $k=2$ spectra with the settings above
-($N_s=200$, $N_\theta=24$ for $m=1$ and $32$ for $m\ge2$, $R=\max(60,4R_{99})$, $b=2.5$, order 6,
-$\beta=0.05$, $\gamma=0.5$), shifts taken from the Cowling sub-spectrum. Table
-\texttt{data/solitonic\_campaign\_modes.csv}, figure \texttt{figures/solitonic\_campaign.pdf},
-raw spectra \texttt{data/raw/solitonic\_campaign/}.
+($m=6$: $\omega=0.2$--$0.6$). A first pass with angular finite differences was superseded for two reasons.
 \begin{itemize}
-\item \emph{$k=0$ fundamental}, found with gauge violation $\le10^{-2}$ and within 15\% of the Cowling value:
-  $m=1$: $\omega=0.7$--$0.2$ ($\chi=0.2585\to0.0546$); $m=2$: $0.7$--$0.25$ ($0.1460\to0.0519$);
-  $m=3$: $0.7$--$0.4$ ($0.0970\to0.0619$); $m=4$: $0.7$--$0.5$ ($0.0720\to0.0569$); $m=5$: only
-  $\omega=0.6$ ($0.0518$); $m=6$: none. $\chi$ falls monotonically towards the compact end, but the
-  gauge violation of the mode rises from $10^{-5}$ to $10^{-2}$ along each family and for the more compact
-  stars the mode is lost in the crowd of near-real gauge/constraint modes described above. So the
-  $\chi^2\to0$ check at $M_{\max}$ is still open for every solitonic $m$, and the higher-$m$ families
-  need more resolution than $(200,32)$.
-\item \emph{$k=0$ growing modes} (second pass, Cowling shifts on the imaginary axis and at
-  $0.04+0.01i$, $0.08+0.01i$): $m=1,2$ compact stars give only modes with gauge violation $\ge10^{-2}$
-  (spurious); results for $m=3$--$6$ in \texttt{data/raw/solitonic\_campaign/pass2\_growing/}.
-\item \emph{$k=2$}: most stars with $\omega\lesssim0.4$, for every $m$, carry growing modes with small
-  gauge violation ($<5\times10^{-3}$), strongest $\mathrm{Im}\,\chi$ between $0.002$ and $0.031$ (largest
-  $m=1$, $\omega=0.2$: $0.0266+0.0308i$). None for $m=1$ at $\omega\ge0.25$, $m=2$ at $0.35$--$0.6$,
-  $m=3$ at $0.5$--$0.6$, $m=4$ at $\omega\ge0.5$. Changing $\beta$ from $0.05$ to $0.1$ moves 13 of 18
-  checked modes by less than $2.5\times10^{-3}$ and 5 by up to $5\times10^{-3}$ ($m=4$, $\omega=0.2$;
-  $m=5$, $0.7$; $m=6$, $0.6$, $0.25$; $m=6$, $0.4$ borderline), against $4\times10^{-5}$ for the mini and
-  quartic bar modes. These values are therefore preliminary (10--30\% in $\mathrm{Im}\,\chi$): the strongest mode
-  per star jumps between branches, the branches have not been traced, and resolution convergence has
-  not been checked.
+\item It applied the phase-mode fix to $k=2$. The fix is only valid for $k=0$ (see the spectral-basis
+  section), and it distorts the bar sector. Every $k=2$ ``growing mode'' of that pass is withdrawn.
+\item Purely imaginary $k=0$ eigenvalues of compact $m\ge3$ stars ($\chi\approx0.07i$--$0.11i$, gauge-source
+  invariant) came from the scalar sub-block itself. They depend on $N_\theta$ and on the stencil order: at $m=3$,
+  $\omega=0.25$ the mode is there at $N_\theta=24,32$ and gone at $40,48$. With the axis-regular spectral basis
+  the $m=5$, $\omega=0.7$ one disappears by $N_\theta=16$. These are angular-discretisation artefacts.
+\end{itemize}
+The revised run uses \texttt{SpectralGrid} with $N_s=200$ and $N_\theta=12$ ($m=1,2$) or $16$ ($m\ge3$),
+$R=\max(60,4R_{99})$, $b=2.5$ and 6th-order radial differences. It takes $\beta=0.05$ and $\gamma=0.5$, and
+\texttt{phase\_fix} only for $k=0$. Shifts come from the Cowling sub-spectrum, plus $0.01i$ for $k=2$. Each
+$k=2$ candidate (gauge violation $<5\times10^{-3}$, scalar fraction $>0.01$) was repeated with $\beta=0.1$
+and with $N_\theta+4$. It counts as confirmed when both reproduce it within $\max(10^{-3},0.15|\chi|)$.
+The table is \texttt{data/solitonic\_campaign\_modes.csv} (it replaces the first-pass table), with figure
+\texttt{figures/solitonic\_campaign.pdf} and raw spectra in \texttt{data/raw/solitonic\_campaign/v2\_spectral/}.
+\begin{itemize}
+\item \emph{$k=0$ fundamental}, real to $|\mathrm{Im}\,\chi|<10^{-3}$:
+  \begin{itemize}
+  \item $m=1$: $\omega=0.7$--$0.25$, $\chi=0.2585\to0.0786$;
+  \item $m=2$: $\omega=0.7$--$0.4$, $0.1461\to0.0976$;
+  \item $m=3$: $\omega=0.6$, $0.5$, $0.0935$ and $0.0811$;
+  \item $m=4$: $\omega=0.7$, $0.5$, $0.0733$ and $0.0612$;
+  \item $m=5$: $\omega=0.7$, $0.0553$ (gauge-source invariant to $10^{-4}$).
+  \end{itemize}
+  Where both bases find the mode they agree to 0.1--2\%. Finite differences also gave $m=1$ down to
+  $\omega=0.2$ ($0.0546$), $m=2$ to $0.25$ ($0.0519$) and $m=3$ at $0.7$ and $0.4$ ($0.0970$, $0.0619$). For the more
+  compact stars (and all of $m=6$) the mode is still lost among gauge and constraint modes, so
+  $\chi^2\to0$ at $M_{\max}$ remains unchecked for every solitonic $m$.
+\item \emph{$k=2$, confirmed growing modes.} There are none for $m=4$--$6$ at any $\omega$, and none for the
+  less compact stars of $m=1$--$3$.
+  \begin{itemize}
+  \item $m=1$, near $M_{\max}$: a weak branch with $\chi\approx(0.0052$--$0.0080)+(0.0042$--$0.0067)i$ for
+    $\omega=0.2\to0.135$, and a weaker companion at $\mathrm{Im}\,\chi\lesssim0.0026$.
+  \item $m=1$, isolated: one clean mode at $\omega=0.5$, $\chi=-0.11257+0.00563i$ (gauge violation $10^{-5}$,
+    unchanged under both checks). At $\omega=0.4$ and $0.35$ the nearby mode is damped ($-0.1333-0.0027i$,
+    $-0.1200-0.0030i$), and none was found at $0.6$, $0.7$. So the window of instability around $\omega\approx0.5$
+    is narrow and needs intermediate stars.
+  \item $m=2$: $\mathrm{Im}\,\chi\le0.006$ for $\omega\le0.3$, e.g.\ $-0.0337+0.0058i$ at $0.16$.
+  \item $m=3$: $\omega=0.35$--$0.15$, up to $-0.0214+0.0156i$ at $\omega=0.16$.
+  \end{itemize}
+  Growth rates are therefore at most $\sim0.016\mu$, against $0.02$--$0.04$ for the mini and quartic bar modes.
+  Many further candidates in the compact $m=2,3$ stars were not reproduced (open squares in the figure).
 \end{itemize}
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\textwidth]{figures/solitonic_campaign.pdf}
-\caption{Solitonic $\sigma_0=0.05$ families, $m=1$--$6$. Left: stable $k=0$ fundamental where a clean
-mode was found. Right: strongest growing $k=2$ mode per star (branches not traced); red rings mark modes
-that move by more than $2.5\times10^{-3}$ when the gauge source changes from $\beta=0.05$ to $0.1$.}
+\caption{Solitonic $\sigma_0=0.05$ families, $m=1$--$6$, spectral angular basis. Left: $k=0$ fundamental where
+a clean mode was found. Right: growing $k=2$ modes; filled squares are reproduced with gauge source $0.1$ and
+with $N_\theta+4$, open ones are not.}
 \label{fig:solcampaign}\end{figure}
 
 \noindent Observations so far:
