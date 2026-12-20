@@ -1,3 +1,4 @@
+
 \section{Cross-thread audit of open items (20 December)}\label{sec:audit}
 Each mode campaign left items open, and several later campaigns found fixes that the earlier ones never used:
 the spectral angular basis (Proca), the gauge source $\beta$ with constraint damping and sixth-order radial
@@ -43,15 +44,47 @@ For $m=1/2$ the zero of $\chi^2$ moves from $\omega=0.7937$ to $0.7942$, exactly
 ($\chi=0.01735$, $0.00674$, $0.01558i$ at $\omega=0.80$, $0.795$, $0.79$); for $m=3/2$ it moves from $0.6215$ to
 $\approx0.6209$ (mass maximum $0.6180$, where $M(\omega)$ is very flat).
 
-\paragraph{Solitonic $m=1$.} (i) The isolated growing bar candidate $-0.11257+0.00563i$ at $\omega=0.5$ is absent
-at $\omega=0.459$, $0.499$, $0.516$ and $0.572$ (new backgrounds, same mode settings): we regard it as spurious.
-(ii) New backgrounds through the turning point give $M_{\max}=7.635$ at $\omega=0.1309$ (the $\omega$ minimum
-$0.1298$ comes after it). At two stars either side every eigenvalue has gauge violation $\approx2\times10^{-2}$ and
-small imaginary eigenvalues appear on both sides, so the zero crossing of $\chi^2$ is not yet resolvable; it
-needs finer backgrounds than $200\times41$. (iii) At $\omega=0.3016$ \texttt{eig\_spec.py} misses the campaign's
-fundamental ($0.1031$) with fourth- and with sixth-order stencils alike, so the driver difference noted in
-\S\ref{sec:resolution} is not the radial order; the campaign driver itself was never saved.
+\paragraph{Solitonic $m=1$.} The morning solitonic runs in this section were made with \texttt{eig\_spec.py},
+which ignored the potential named in the background header and always used the mini potential; they are void
+and are replaced by \S\ref{sec:diagnosis}.
 
 \paragraph{Lesson.} Sixth-order radial stencils, introduced for thin-wall solitonic stars, should be the default for
 every compact star ($\omega\lesssim0.65$ for Proca $m=1$, $\lesssim0.60$ for Dirac): at equal cost they remove
 errors of $10^{-3}$ that fourth order leaves at $N_s=100$--$160$.
+
+
+\subsection*{Diagnosis of the remaining open items (20 December, afternoon)}\label{sec:diagnosis}
+\paragraph{\texttt{eig\_spec.py} and the solitonic $\omega=0.3$ mode.} \texttt{Problem} defaults to the mini
+potential and \texttt{eig\_spec.py} never passed the potential, so every scalar background was treated as mini.
+With the potential read from the header (and $\sigma$, $\lambda$ from the environment) it finds
+$\chi=0.10383-0.00079i$ at $\omega=0.3016$, the campaign's mode. Only the audit's own solitonic runs used the
+driver on a non-mini scalar background.
+
+\paragraph{Solitonic $m=1$, $k=2$: a strong instability on the diffuse side.} With the right potential the
+``isolated'' $\omega=0.5$ mode is the low-frequency end of a band: $\chi=-0.1099+0.0031i$ ($\omega=0.499$),
+$-0.1220+0.0292i$ ($0.516$), $-0.1455+0.0707i$ ($0.572$), $-0.1933+0.1393i$ ($0.672$), $-0.2590+0.2224i$
+($0.779$), each with gauge violation $\le10^{-5}$ and unchanged by damping $0.3$ to $10^{-6}$; none at
+$\omega=0.459$. The Cowling estimates ($-0.154+0.080i$ at $0.6$, $-0.204+0.153i$ at $0.7$) predicted it; the
+campaign missed it because its targets had $\mathrm{Im}\,\chi=0.005$. Diffuse solitonic $m=1$ stars, which are
+nearly flat-space spinning Q-balls, therefore fragment non-axisymmetrically on a time $\sim(\mathrm{Im}\,\chi)^{-1}$.
+
+\paragraph{Compact Proca and Dirac stars: radial resolution of the core.} The background field equation evaluated
+on the mode grid (the residual the phase fix measures) grows toward the compact end: Proca $m=1$
+$3\times10^{-4}$ ($\omega=0.70$), $1\times10^{-2}$ ($0.62$), $6.5\times10^{-2}$ ($0.58$), $0.2$ ($0.555$); Dirac
+$m=5/2$ $1\times10^{-4}$ ($0.55$), $2\times10^{-3}$ ($0.50$), $m=7/2$ $3\times10^{-4}$ ($0.50$). It is the same for
+background grids $250\times41$ and $400\times61$ and falls with $N_s$, so it is the mode grid's radial resolution of
+the steep core, not the background. The failures sit exactly where it exceeds $\sim10^{-3}$. Clustering the
+radial map harder at the core cures it: Dirac $m=5/2$, $\omega=0.50$, $b=5$: $\chi=0.01508$ (damping 0.3:
+$0.01498$, gauge violation $7\times10^{-6}$); Proca $m=1$, $b=3.5$ with the Lorenz cure: $0.04853$ ($\omega=0.65$,
+gauge violation $3\times10^{-6}$), $0.04085$ ($0.62$), $0.02734$ ($0.58$; damping 0.3 agrees to $10^{-5}$),
+$0.0247$ ($0.57$, indicative). A single $\sinh$ map cannot be pushed further ($b\ge4$ starves the envelope), so the
+remaining Proca stars near $M_{\max}$ ($\omega\le0.56$, where only a $250\times41$ background exists) need a
+two-cluster radial map like the solver's, and a fine background. Switching the phase fix off does not help.
+
+\paragraph{Solitonic $M_{\max}$: a band of gauge modes near zero.} Near $M_{\max}$ ($\omega\approx0.131$) a dense band
+of eigenvalues with $|\chi|<0.02$ and gauge violation $10^{-2}$ persists with the phase fix off, at $N_\theta=20$,
+and on a $320\times41\to61$ background, while the background residual does fall with $N_\theta$ ($3.6\times10^{-3}$
+at 12, $9\times10^{-4}$ at 20). A separate mode at $\chi=0.0375$ is damping-invariant but moves with $\beta$. Since
+$\chi\to0$ at $M_{\max}$, the fundamental sits inside this band, so the zero crossing cannot be isolated with the
+present gauge. Next: a larger gauge source $\beta$ (gauge modes move by $\sim-\beta/5$) or a linear time-domain run.
+

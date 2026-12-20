@@ -60,3 +60,18 @@ dirac,9/2,0,0.7,120,12,80,3,6,0.05,0.5,0,0.020159,-0.000086,1.2e-04,ord6 lowest-
 dirac,1/2,0,0.7942,,,,,6,,,,0,0,,chi^2=0 crossing (linear in chi^2 between w .795 and .79) at w=.7942 = M_max .7942 (ord4 gave .7937)
 dirac,3/2,0,0.6209,,,,,6,,,,0,0,,chi^2=0 crossing between .63 and .62 at w~.6209 (ord4 .6215; M_max .6180, M flat)
 solitonic,1,0,0.3016,200,12,60,2.5,6,0.05,0.5,0,,,,eig_spec (ORD=6 and 4) misses the campaign's 0.1031 mode at w=.3: driver difference is NOT the radial order
+# --- afternoon 2026-12-20: diagnosis pass. CORRECTION: morning solitonic eig_spec runs used the MINI potential (eig_spec bug, fixed in 64cfe96); the solitonic rows above (k=2 'spurious', M_max) are void.
+solitonic,1,0,0.3016,200,12,60,2.5,6,0.05,0.5,0,0.103834,-0.000786,6.3e-03,with correct potential eig_spec reproduces the campaign mode (0.1031 at w .30): driver difference was the potential
+solitonic,1,2,0.499,200,12,60,2.5,6,0.05,0.5,0,-0.109908,0.003071,1.4e-05,physical (damp .3: -0.109908+0.003073i); continues the campaign's w=.5 mode -0.1126+0.0056i
+solitonic,1,2,0.516,200,12,60,2.5,6,0.05,0.5,0,-0.122027,0.029240,6.2e-06,physical (damp .3 identical)
+solitonic,1,2,0.572,200,12,60,2.5,6,0.05,0.5,0,-0.145535,0.070717,2.0e-06,strong bar instability on the diffuse side (campaign targets had Im .005 and missed it); Cowling .6: -0.154+0.080i
+solitonic,1,2,0.672,200,12,60,2.5,6,0.05,0.5,0,-0.193285,0.139324,4.2e-07,Cowling .7: -0.204+0.153i
+solitonic,1,2,0.779,200,12,60,2.5,6,0.05,0.5,0,-0.258954,0.222380,1.1e-07,
+solitonic,1,2,0.459,200,12,60,2.5,6,0.05,0.5,0,,,,no growing mode near -0.10..-0.12 (only -0.060761+0.000030i): instability band starts near w=.5
+solitonic,1,0,0.1339,200,12,70,2.5,6,0.05,0.5,0,0.037548,-0.000617,1.7e-03,correct potential; damp .3 0.037509-0.000581i; moves with gsrc .1; near-zero band of gauge-violating eigenvalues persists (PF=0, Nth 20, 320x61 bg): chi^2->0 still unresolved
+dirac,5/2,0,0.50,120,12,80,5,6,0.05,0.5,0,0.015078,0.000137,7.1e-06,core-clustered radial map b=5 (damp .3: 0.014976+0.000041i): resolved
+proca,1,0,0.65,160,12,60,3.5,6,0.05,0.5,1,0.048530,-0.000003,2.6e-06,core-clustered b=3.5 + Lorenz cure: clean
+proca,1,0,0.62,160,12,60,3.5,6,0.05,0.5,1,0.040848,-0.000025,8.8e-06,b=3.5: clean
+proca,1,0,0.58,160,12,60,3.5,6,0.05,0.5,1,0.027337,-0.000586,6.8e-05,b=3.5 (damp .3: 0.027344-0.000302i): resolved
+proca,1,0,0.57,160,12,60,3.5,6,0.05,0.5,1,0.024722,-0.001302,1.2e-04,b=3.5: indicative
+proca,1,0,0.555,160,12,60,3.5,6,0.05,0.5,1,,,,250x41 background: no clean mode; needs a 400x61 background near M_max
