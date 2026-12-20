@@ -76,3 +76,31 @@ proca,1,0,0.58,160,12,60,3.5,6,0.05,0.5,1,0.027337,-0.000586,6.8e-05,b=3.5 (damp
 proca,1,0,0.57,160,12,60,3.5,6,0.05,0.5,1,0.024722,-0.001302,1.2e-04,b=3.5: indicative
 proca,1,0,0.555,160,12,60,3.5,6,0.05,0.5,1,,,,250x41 background: no clean mode; needs a 400x61 background near M_max
 proca,1,0,0.60,160,12,60,3.5,6,0.05,0.5,1,0.034367,-0.000114,2.3e-05,b=3.5: clean; replaces morning .0442
+# --- evening 2026-12-20: zero modes at M_max (notes sec:evening). Solitonic: 200x41 arclength backgrounds (backgrounds/solitonic_m1/bs2d_*_w<omega>.dat; branch from families2d.dat order). Proca: R=30 core-clustered grids; past-M_max backgrounds backgrounds/proca_m1_arc.
+solitonic,1,0,0.3016,200,16,60,2.5,6,0.05,0.5,0,0.103884,-0.000768,1.0e-03,ladder with correct potential: Ns 60/80/120/160/200 at Nth16 .09432/.10183/.10367/.10385/.10388; Nth8 .0966 (too coarse); converged .10390
+solitonic,1,0,0.176772,200,12,70,2.5,6,0.05,0.5,0,0.044356,-0.000334,2.5e-02,stable fundamental; gsrc .1 .044395; damp .3 .044158
+solitonic,1,0,0.163084,200,12,70,2.5,6,0.05,0.5,0,0.037323,0.000449,2.0e-02,stable fundamental; gsrc .1 .037387
+solitonic,1,0,0.153835,200,12,70,2.5,6,0.05,0.5,0,0.030814,0.000138,8.0e-03,stable fundamental; gsrc .1 .030785
+solitonic,1,0,0.145462,200,12,70,2.5,6,0.05,0.5,0,0.025329,0.000258,8.0e-03,stable fundamental
+solitonic,1,0,0.140425,200,12,70,2.5,6,0.05,0.5,0,0.022298,0.000623,9.0e-03,stable fundamental
+solitonic,1,0,0.135922,200,12,70,2.5,6,0.05,0.5,0,0.019527,0.001113,1.0e-02,stable fundamental
+solitonic,1,0,0.133938,200,12,70,2.5,6,0.05,0.5,0,0.018241,0.001453,1.0e-02,stable fundamental (merging with constraint band)
+solitonic,1,0,0.132208,200,12,70,2.5,6,0.05,0.5,0,0.017028,0.001898,1.0e-02,stable fundamental (merging with constraint band); chi^2 fit vs phi_max -> 0 at phi_max .036742 (M_max .036722)
+solitonic,1,0,0.130898,200,12,70,2.5,6,0.05,0.5,0,,,,M_max star: inside the near-zero constraint band (damp .5/1/2)
+solitonic,1,0,0.132333,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.012304,1.0e-02,unstable branch; gsrc .1 .013527i damp .3 .011000i (contaminated)
+solitonic,1,0,0.137739,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.021808,2.7e-03,unstable branch growing; damp .3/1/2 .021447/.021927/.022010i; gsrc .1 .021893i
+solitonic,1,0,0.148128,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.027307,8.0e-04,unstable branch growing; gsrc .1 .027321i damp .3 .027307i
+solitonic,1,0,0.155129,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.029919,5.0e-04,unstable branch growing
+solitonic,1,0,0.162788,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.032400,4.0e-04,unstable branch growing; gsrc .1 .032403i damp .3 .032417i
+solitonic,1,0,0.172097,200,12,70,2.5,6,0.05,0.5,0,0.000000,0.035088,4.0e-04,unstable branch growing
+proca,1,0,0.58,160,12,30,3,6,0.05,0.5,1,0.025898,-0.000044,1.0e-05,R30 b3; R60 b4 .025909 (same core spacing); R45 b3.25 .026593; R60 b3.5 .027337: chi depends on core spacing only; PF=0 .025946
+proca,1,0,0.65,160,12,30,3.5,6,0.05,0.5,1,0.048522,-0.000001,1.2e-06,b4 .048521
+proca,1,0,0.62,160,12,30,3.5,6,0.05,0.5,1,0.040776,-0.000002,8.5e-07,b4 .040775
+proca,1,0,0.60,160,12,30,3.5,6,0.05,0.5,1,0.034055,0.000002,1.2e-06,b4 .034051
+proca,1,0,0.58,160,12,30,3.5,6,0.05,0.5,1,0.025697,0.000036,2.1e-06,damp .3 .025758 gsrc .1 .025640; constraint mode .0115i (damp .3: .0328i)
+proca,1,0,0.57,160,12,30,3.5,6,0.05,0.5,1,0.020648,0.000082,3.0e-06,b4 .020573
+proca,1,0,0.56,160,12,30,3.5,6,0.05,0.5,1,0.014627,0.000078,5.0e-06,b4 .014355 b4.5 .014323 (250x41 bg)
+proca,1,0,0.555,160,12,30,3.5,6,0.05,0.5,1,0.010941,-0.000009,7.3e-06,b4 .010288 b4.5 .010205 (250x41 bg)
+proca,1,0,0.550175,160,12,30,3.5,6,0.05,0.5,1,0.006785,-0.000222,1.2e-05,b4 .004365 b4.5 .003660; M_max (parabola) at w .5500
+proca,1,0,0.543337,160,12,30,3.5,6,0.05,0.5,1,0.000000,0.008857,1.9e-05,past M_max growing; b4 .010277i b4.5 .010498i; chi^2 zero at w .5478/.5492/.5494 (b 3.5/4/4.5)
+proca,1,0,0.536920,160,12,30,3.5,6,0.05,0.5,1,0.000000,0.011061,3.2e-05,past M_max growing; b4 .013851i

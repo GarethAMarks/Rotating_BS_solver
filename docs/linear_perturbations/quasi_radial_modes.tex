@@ -5,12 +5,18 @@
 \title{Quasi-radial oscillation modes of rotating boson stars\\
 \large Running notes: method, conventions and results}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 19 December 2026}
+\date{Last updated: 20 December 2026}
 \begin{document}
 \maketitle
 
 \noindent\textbf{Status.} Running document, updated as the work goes. Section~\ref{sec:results}
 holds the current numbers; entries marked ``pending'' are still being computed.
+
+\noindent\textbf{Corrections of 20 December.} Later fixes changed some earlier statements: sixth-order radial
+stencils and harder core clustering for compact stars, the Lorenz cure for Proca stars, the phase fix restricted
+to $k=0$, and a bug in \texttt{eig\_spec.py} that treated every scalar background as mini. Each affected
+statement is marked in place with ``Update (20 Dec.)''; details are in Secs.~\ref{sec:audit} and \ref{sec:diagnosis}.
+Solitonic results are being regenerated.
 
 \section{Which modes are the analogue of the radial modes?}
 
@@ -869,6 +875,11 @@ The table is \texttt{data/solitonic\_campaign\_modes.csv} (it replaces the first
   \item $m=3$: $\omega=0.35$--$0.15$, up to $-0.0214+0.0156i$ at $\omega=0.16$.
   \end{itemize}
   Growth rates are therefore at most $\sim0.016\mu$, against $0.02$--$0.04$ for the mini and quartic bar modes.
+  \emph{Update (20 Dec.):} \textbf{superseded.} The campaign searched with $\mathrm{Im}\,\chi=0.005$ targets and missed a strong $k=2$
+  band on the diffuse side of $m=1$ ($\mathrm{Im}\,\chi$ from $0.003$ at $\omega=0.50$ to $0.22$ at $0.78$,
+  Sec.~\ref{sec:diagnosis}); the ``isolated'' $\omega=0.5$ mode is its low end. The statements ``none for the
+  less compact stars'' and the bound on growth rates do not hold, and the $m=2$--$6$ searches may share the
+  same blind spot. The $k=2$ results of this campaign are being regenerated.
   Many further candidates in the compact $m=2,3$ stars were not reproduced (open squares in the figure).
 \end{itemize}
 
@@ -936,8 +947,14 @@ near-real spurious modes and no clean fundamental is found at $(160,24)$, so the
 $\chi^2\to0$ at $M_{\max}$ is still open. Background resolution matters: on the $250\times41$
 background the $\omega=0.70$ mode has $\mathrm{Im}\,\chi=-2.5\times10^{-4}$, and the whole spectrum
 near $\omega=0.65$ is cluttered; on $400\times61$ it is clean.
+\emph{Update (20 Dec.):} $\omega=0.70$ is $0.05624$ (Richardson, Sec.~\ref{sec:resolution}). $\omega=0.65$ is real,
+$\chi=0.04853$. With sixth-order stencils, core clustering $b=3.5$ and the Lorenz cure the compact end is resolved
+down to $\omega=0.58$ (afternoon values $0.04085$, $0.03437$, $0.02734$ at $0.62$, $0.60$, $0.58$; superseded: with $R=30$ and a harder core clustering they are $0.04078$, $0.03405$, $0.02570$, Sec.~\ref{sec:evening})
+(Sec.~\ref{sec:diagnosis}). The difficulty was mostly the mode grid's radial resolution of the core, not the
+background. \emph{Update (20 Dec., evening):} $\chi^2\to0$ at $M_{\max}$ is now confirmed: the zero converges to $\omega=0.5494$ against $M_{\max}$ at $0.5500$, and the star is unstable past it (Sec.~\ref{sec:evening}).
 
-\emph{Open problem: azimuthal number $\ge2$.} When the vector perturbation carries $|m+k|\ge2$
+\emph{Open problem: azimuthal number $\ge2$} (superseded: solved by the axis-regular spectral basis below,
+which gives the Proca bar sector and the $m\ge2$ families). When the vector perturbation carries $|m+k|\ge2$
 ($m=1$, $k=2$ bar mode; $m=2$, $k=0$), the spectrum near the expected frequencies is dense with
 modes whose $\delta Z$ is as large as $\nabla\delta A$. These are discretisation artefacts: in the
 continuum $\delta Z=0$ follows identically. They peak near the axis and origin, and these did not
@@ -1056,9 +1073,12 @@ Table: \texttt{data/proca/proca\_growth\_summary.csv}.}
   $10^{-6}$ under the damping and $\beta$ changes and between grids, with gauge violation $10^{-7}$--$10^{-5}$. At
   $\omega=0.80$ it is also unchanged for $R=100$. At $\omega=0.50$ the same branch ($-0.306+0.026i$) is
   setting-independent but not yet resolution-converged. $M\,\mathrm{Im}\,\chi=0.042, 0.068, 0.074$.
+  \emph{Update (20 Dec.):} at $\omega=0.50$ the bar branch is $-0.3076+0.0337i$ (Sec.~\ref{sec:audit}).
 \item \emph{$m=2$, $k=0$}: real fundamentals $0.03390$ ($0.80$), $0.04008$ ($0.70$), $0.0364$ ($0.60$). At $\omega=0.50$ a
   purely imaginary mode $\chi=0.01286i$ passes all checks (gauge violation $1.7\times10^{-3}$). It may be the start of
   a non-oscillatory axisymmetric instability, but it was seen at one star only and needs tracing along the family.
+  \emph{Update (20 Dec.):} spurious: it is absent with the Lorenz cure (Sec.~\ref{sec:audit}). The $m=2$ family has no
+  $k=0$ instability.
 \item \emph{$m=4$, $k=2$}: a confirmed bar mode at $\omega=0.70$, $\chi=-0.095436+0.019561i$ (gauge violation
   $4\times10^{-5}$). At $\omega=0.60$ there are two setting-independent growing modes ($-0.1249+0.0221i$ and
   $-0.0919+0.0154i$) that are not resolution-converged.
@@ -1106,7 +1126,8 @@ $m=6$ star, setting-independent but $N_\theta=16\to20$ moves $\chi$ by $(0.7$--$
 \item \emph{$m=2$}: $k=2$ (bar) and $k=1$ are unstable; $k=3,4$ none. Re-traced at $N_\theta=12/16$, the bar mode is
   $\mathrm{Im}\,\chi=0.0252$ ($\omega=0.80$), $0.0351$ ($0.65$), $0.0332$ ($0.55$); the earlier $(160,12)$ values above
   agree to $5\times10^{-4}$ down to $\omega=0.60$ and are superseded below. At $\omega=0.50$ two growing modes are
-  $N_\theta$-converged but move by $4\times10^{-3}$ under damping $0.3$: still unresolved. The $k=1$ mode grows from
+  $N_\theta$-converged but move by $4\times10^{-3}$ under damping $0.3$: still unresolved
+  (\emph{Update (20 Dec.):} the bar branch is $-0.3076+0.0337i$; the stored $-0.2753+0.0096i$ was a branch switch, Sec.~\ref{sec:audit}). The $k=1$ mode grows from
   $0.0188$ ($0.80$) to $0.0321$ ($0.60$) and is $0.0257$ at $0.50$.
 \item \emph{$m=3$ has no bar mode}: all four $k=2$ candidates at $\omega=0.76$ fail, and the earlier tentative
   $0.0574+0.0016i$ ($\omega=0.70$) disappears at $N_\theta=16$. Instead $k=1$ and $k=3$ are unstable, with almost the same
@@ -1126,6 +1147,13 @@ The picture now resembles the mini scalar families (Sec.~\ref{sec:ksectors}): $m
 $k=2,3,4$ and $m=6$ at least in $k=1$, with growth rates of $0.015$--$0.035$ that change slowly along the family and $\mathrm{Re}\,\chi$
 roughly linear in $k$. The exceptions are $m=1$ (stable throughout) and $m=3$ (no $k=2$ or $k=4$ instability).
 Compact stars ($\omega\lesssim0.55$ for $m\ge4$) need $N_\theta\ge20$.
+
+\emph{Update (20 Dec.):} \emph{Lorenz cure.} The spurious $m=0$ Proca modes of Sec.~\ref{sec:dipolar} were invariant under damping and
+$\beta$, the two tests used above, so the growing modes were rechecked with the Lorenz term and Lorenz damping
+($\texttt{LC}=1$, $\texttt{LD}=0.5$, $(100,12)$, $R=60$, $b=2.5$). All eleven tested survive:
+$m=2$ $k=1$, $k=2$ ($0.70$); $m=3$ $k=1$ ($0.70$), $k=3$ ($0.72$); $m=4$ $k=2$ ($0.70$), $k=3$, $k=4$ ($0.72$) move by
+$\le1.4\times10^{-4}$; $m=5$ $k=1$--$4$ ($0.70$--$0.72$) by $10^{-5}$--$8\times10^{-4}$, within the $N_\theta=12$ error for $m=5$.
+Raw: \texttt{data/proca/raw/lorenz\_cure\_check\_1220/}.
 
 
 \section{Dirac stars (\texttt{tools/rot\_modes\_dirac.py})}\label{sec:dirac}
@@ -1203,11 +1231,11 @@ backgrounds in \texttt{data/dirac/backgrounds/}); Fig.~\ref{fig:dirac}.
 \toprule
 $m$ & $\omega$: $\chi$ & notes\\
 \midrule
-$\tfrac12$ & .90: .03294, .86: .03794, .82: .03213, .80: .01733, .795: .00856, .79: $0.0144i$, .78: $0.0296i$ & $M_{\max}$ at .7942\\
+$\tfrac12$ & .90: .03294, .86: .03794, .82: .03213, .80: .01735, .795: .00674, .79: $0.01558i$, .78: $0.0296i$ & $M_{\max}$ at .7942\\
 $\tfrac32$ & .95: .01186, .90: .02130, .80: .03179, .70: .02857, .65: .01914, .63: .01101, .62: $0.0049i$, .60: $0.0203i$ & $M_{\max}$ at .6180\\
-$\tfrac52$ & .75: .02723, .70: .02806, .65: .02724, .60: .02412 & no $M_{\max}$ for $\omega\ge0.50$\\
-$\tfrac72$ & .75: .02233, .70: .02367, .65: .02393, .60: .02211 & no $M_{\max}$ for $\omega\ge0.50$\\
-$\tfrac92$ & .75: .01870, .70: .02003, .65: .02055, .60: .01981 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac52$ & .75: .02723, .70: .02806, .65: .02724, .60: .02521, .55: .02117, .50: .01508 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac72$ & .75: .02233, .70: .02367, .65: .02393, .60: .02301, .55: .02071, .50: .01658 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac92$ & .75: .01870, .70: .02003, .65: .02055, .60: .01981, .55: .01814 & no $M_{\max}$ for $\omega\ge0.50$\\
 $\tfrac{11}2$ & .75: .0160 (gauge violation $4\times10^{-4}$) & \\
 \bottomrule
 \end{tabular}
@@ -1219,6 +1247,11 @@ ergoregion for $\omega\lesssim0.63$) is not resolved: the candidate near $\chi\a
 constraint damping ($0.0197+0.0008i$ for damping $0.2$, $0.0205+0.0018i$ for $0.4$ at $m=\tfrac52$,
 $\omega=0.55$, grid $(140,12)$), so whether these stars carry the oscillatory $k=0$ instability seen for scalar
 $m\ge3$ stars is open.
+\emph{Update (20 Dec.):} the table now holds the sixth-order values of Sec.~\ref{sec:audit} for $m=\tfrac12$ near $M_{\max}$ (zero of
+$\chi^2$ at $\omega=0.7942$, exactly $M_{\max}$; for $m=\tfrac32$ it moves from $0.6215$ to $\approx0.6209$) and for
+$\omega\le0.60$ (the fourth-order values were low by $\sim10^{-3}$ at $0.60$; $\tfrac52$ at $0.50$ needs $b=5$, Sec.~\ref{sec:diagnosis}).
+With sixth-order stencils the compact-end fundamental is clean and real, so these stars show no sign of an
+oscillatory $k=0$ instability down to $\omega=0.55$ ($\tfrac72$ at $0.50$ has $\mathrm{Im}\,\chi=7\times10^{-4}$, indicative).
 
 \emph{$k=2$: a bar-type instability for every $m\ge\tfrac32$, none for $m=\tfrac12$.}
 \begin{itemize}
@@ -1493,7 +1526,9 @@ $3\times10^{-6}$ are drawn at that floor.}
  (Dirac $\tfrac12$ near $M_{\max}$) between $150\times21$ and $400\times61$, and by $\le5\times10^{-5}$ from
  $200\times31$ on. Exceptions found in other sections: compact Proca stars ($\omega\le0.70$) need
  $400\times61$, or spurious complex eigenvalues appear (sec.~\ref{sec:proca}), and thin-wall solitonic stars need
- order-6 interpolation and a small Klein--Gordon residual.
+ order-6 interpolation and a small Klein--Gordon residual. (\emph{Update (20 Dec.):} for compact Proca and Dirac stars the
+ limiting factor turned out to be the mode grid's radial resolution of the core, not the background:
+ Sec.~\ref{sec:diagnosis}.)
 \item \textbf{Diagnostic.} The gauge violation of a resolved physical mode falls with resolution
  ($10^{-4}$--$10^{-7}$); a candidate with $\mathrm{gv}\gtrsim10^{-3}$ at $N_s\ge120$ is under-resolved or not physical.
 \end{enumerate}
@@ -1507,6 +1542,11 @@ $3\times10^{-6}$ are drawn at that floor.}
 \item \emph{Radial points (at $R=80$, $b=3$):} diffuse stars ($C<0.1$, no light ring, more than $0.05$ in $\omega$ from
  $M_{\max}$) $N_s=80$--120; everything else $N_s=120$ and $160$ with the Richardson extrapolation above, which
  is good to $10^{-4}$. For a different $R$ or $b$, scale $N_s$ so that $h$ at the matter peak is unchanged.
+ \emph{Update (20 Dec.):} for compact stars use sixth-order radial stencils (\texttt{ORD=6}); at equal cost they remove
+ $10^{-3}$ errors that fourth order leaves at $N_s=100$--$160$. If the background residual on the mode grid exceeds
+ $\sim10^{-3}$, cluster the core harder ($b=3.5$ Proca, $b=5$ Dirac at $R=60$--80).
+\item \emph{Proca stars:} add the Lorenz cure (\texttt{LC=1}, \texttt{LD=0.5}); essential for $m=0$ and compact
+ stars, harmless otherwise (Secs.~\ref{sec:dipolar}, \ref{sec:proca_ksectors}).
 \item \emph{Gauge and constraint modes} are not a resolution problem: compact Proca and solitonic stars need
  \texttt{gsrc} and \texttt{damp} (secs.~\ref{sec:proca}, \ref{sec:spectral}), and the $\beta$-invariance test.
 \item \emph{Cost} (one target, 4 eigenvalues; Dirac or Proca, 18 unknowns): $120\times8$ 1.5\,GB, 30\,s;
@@ -1530,6 +1570,8 @@ independently solved backgrounds of the same star ($250\times41$ and $400\times4
 only gauge and constraint modes near it (gv $\ge2\times10^{-3}$, $\mathrm{Im}\,\chi\approx-0.03$). Since the background
 resolution made no difference, the cause is a difference between the two drivers, still to be found; it is not
 evidence against the mode. Until then, use the campaign's driver and settings for compact solitonic stars.
+\emph{Update (20 Dec.):} cause found: \texttt{eig\_spec.py} did not pass the potential and treated every scalar background as mini.
+Fixed; with the right potential it finds the mode (Sec.~\ref{sec:diagnosis}).
 
 \section{Cross-thread audit of open items (20 December)}\label{sec:audit}
 Each mode campaign left items open, and several later campaigns found fixes that the earlier ones never used:
@@ -1549,7 +1591,7 @@ sixth-order pair $N_s=120,160$ extrapolates to $\chi=0.04855$, real to $2\times1
 finite-difference value $0.0486$ and settles the ``unresolved imaginary part'' as numerical. At $\omega=0.62$ and
 $0.60$ the mode is found only with the Lorenz cure added ($0.0436$ and $0.0442$ at $N_s=160$, still moving by
 $\sim2\times10^{-3}$ with $N_s$; without the cure the $0.60$ mode splits into a complex pair). At $\omega\le0.58$
-no clean mode is found, so $\chi^2\to0$ at $M_{\max}$ ($\omega=0.551$) is still unchecked.
+no clean mode is found, so $\chi^2\to0$ at $M_{\max}$ ($\omega=0.551$) is still unchecked. \emph{Update (20 Dec., evening):} $\chi^2\to0$ at $M_{\max}$ is now confirmed: the zero converges to $\omega=0.5494$ against $M_{\max}$ at $0.5500$, and the star is unstable past it (Sec.~\ref{sec:evening}).
 
 \paragraph{Proca $m=2$, $k=0$ at $\omega=0.50$.} The purely imaginary growing mode $0.0129i$ (single star) is
 reproduced without the Lorenz cure ($0.0125i$) but is absent with it; at $\omega=0.55$ the analogous imaginary
@@ -1611,13 +1653,80 @@ $0.01498$, gauge violation $7\times10^{-6}$); Proca $m=1$, $b=3.5$ with the Lore
 gauge violation $3\times10^{-6}$), $0.04085$ ($0.62$), $0.03437$ ($0.60$, gauge violation $2\times10^{-5}$; the morning's $0.0442$ was wrong), $0.02734$ ($0.58$; damping 0.3 agrees to $10^{-5}$),
 $0.0247$ ($0.57$, indicative). A single $\sinh$ map cannot be pushed further ($b\ge4$ starves the envelope), so the
 remaining Proca stars near $M_{\max}$ ($\omega\le0.56$, where only a $250\times41$ background exists) need a
-two-cluster radial map like the solver's, and a fine background. Switching the phase fix off does not help.
+two-cluster radial map like the solver's, and a fine background. Switching the phase fix off does not help. (\emph{Evening:} wrong conclusion: the outer radius can be cut to $R=30$, which allows $b$ up to $4.5$; with that the fundamental is resolved through $M_{\max}$ and the values above at $\omega\le0.60$ were still $10^{-3}$ high, Sec.~\ref{sec:evening}.)
 
 \paragraph{Solitonic $M_{\max}$: a band of gauge modes near zero.} Near $M_{\max}$ ($\omega\approx0.131$) a dense band
 of eigenvalues with $|\chi|<0.02$ and gauge violation $10^{-2}$ persists with the phase fix off, at $N_\theta=20$,
 and on a $320\times41\to61$ background, while the background residual does fall with $N_\theta$ ($3.6\times10^{-3}$
 at 12, $9\times10^{-4}$ at 20). A separate mode at $\chi=0.0375$ is damping-invariant but moves with $\beta$. Since
 $\chi\to0$ at $M_{\max}$, the fundamental sits inside this band, so the zero crossing cannot be isolated with the
-present gauge. Next: a larger gauge source $\beta$ (gauge modes move by $\sim-\beta/5$) or a linear time-domain run.
+present gauge. Next: a larger gauge source $\beta$ (gauge modes move by $\sim-\beta/5$) or a linear time-domain run. (\emph{Evening:} the fundamental was traced on both sides instead and its $\chi^2$ extrapolates to zero at $M_{\max}$, Sec.~\ref{sec:evening}; the $0.0375$ mode is not the fundamental.)
+
+
+\subsection*{Follow-up: zero modes at $M_{\max}$ (20 December, evening)}\label{sec:evening}
+
+\paragraph{Solitonic results regenerated.} Only \texttt{eig\_spec.py} runs were affected by the potential bug: this
+audit's solitonic runs (all redone above and here) and the $\omega=0.30$ solitonic star of the resolution ladder
+(Sec.~\ref{sec:resolution}), which had been left out because the mode was missing. Every other solitonic result
+(the campaign, the $k=2$ branches, \texttt{trace\_k0\_branch.py} and the other tracing scripts) passed the potential
+explicitly. Ladder for that star with the correct potential (background $\omega=0.3016$, $R=60$, $b=2.5$, ORD 6,
+$\beta=0.05$, damping 0.5): $N_\theta=8$ is too coarse for the thin wall ($\chi=0.0966$ at $N_s=120$ and $160$); at $N_\theta=16$, $N_s=60,80,120,160,200$ give $0.09432$, $0.10183$, $0.10367$, $0.10385$, $0.10388$ ($\mathrm{Im}\,\chi\approx-0.00077$, gauge violation $10^{-3}$), and $N_\theta=12$ is within $6\times10^{-5}$ of $16$ ($0.10361$ at 120, $0.10383$ at 200). Converged value $0.10390$; the campaign's $0.1031$ was for the slightly different star $\omega=0.300$ ($d\chi/d\omega\approx0.5$ accounts for the difference). Rule: thin-wall solitonic stars need $N_\theta\ge12$ and $N_s\ge160$.
+
+\paragraph{Solitonic $m=1$: $\chi^2\to0$ at $M_{\max}$.} Backgrounds: the $200\times41$ arclength chain through the
+turning points (Sec.~\ref{sec:diagnosis}), labelled here by the central amplitude $\varphi_{\max}$, which is
+monotonic along the family ($M_{\max}=7.635$ at $\varphi_{\max}=0.036722$, $\omega=0.13088$; $\omega_{\min}=0.12984$
+at $\varphi_{\max}=0.037096$). Mode grid $(200,12)$, $R=70$, $b=2.5$, ORD 6, $\beta=0.05$, damping 0.5.
+Stable branch, fundamental $\chi$: $0.04436-0.00033i$ ($\omega=0.1768$; $\beta=0.1$: $0.04440$, damping 0.3:
+$0.04416$), $0.03732$ ($0.1631$; $\beta=0.1$: $0.03739$), $0.03081$ ($0.1538$; $\beta=0.1$: $0.03079$), $0.02533$
+($0.1455$), $0.02230$ ($0.1404$), $0.01953$ ($0.1359$), $0.01824$ ($0.1339$), $0.01703+0.0019i$ ($0.1322$).
+Unstable branch (past $M_{\max}$), a purely imaginary growing mode: $\chi=0.0123i$ ($\omega=0.1323$, moves by
+$\pm0.0013$ with $\beta$ and damping), $0.02181i$ ($0.1377$; damping 0.3, 1, 2: $0.02145i$, $0.02193i$, $0.02201i$;
+$\beta=0.1$: $0.02189i$), $0.02731i$ ($0.1481$; $\beta$ and damping change it by $<2\times10^{-5}$), $0.02992i$
+($0.1551$), $0.03240i$ ($0.1628$), $0.03509i$ ($0.1721$). A straight-line fit of $\chi^2$ against $\varphi_{\max}$ over
+the six stable stars from $\omega=0.1538$ to $0.1322$ vanishes at $\varphi_{\max}=0.036742$ (cubic: $0.036739$),
+against $0.036722$ for $M_{\max}$: the zero sits at the mass maximum to $5\times10^{-4}$ in $\varphi_{\max}$, and the
+sign change to a growing mode is seen on the other side. Within about $0.003$ in $\omega$ of $M_{\max}$
+($|\chi|\lesssim0.015$) the mode still merges with the band of near-zero eigenvalues of
+Sec.~\ref{sec:diagnosis}. That band is made of constraint-violating modes: its members move with damping
+(0.3, 0.5, 1, 2), some grow even on the stable branch, and stronger damping does not clear it.
+
+\paragraph{Proca $m=1$: the fundamental through $M_{\max}$.} The afternoon values were still under-resolved at the
+centre. The field and the residual peak at the origin ($|A|$ is largest at $r\approx0.1$, the residual at the
+first one or two radial points), and $\chi$ depends only on the radial spacing there, not on the outer radius:
+at $\omega=0.58$, $(160,12)$, $\chi=0.02734$ ($R=60$, $b=3.5$, central spacing $0.079$), $0.02659$ ($R=45$,
+$b=3.25$, $0.071$), $0.02590$ ($R=30$, $b=3$, $0.056$) and $0.02591$ ($R=60$, $b=4$, also $0.056$), $0.02570$ ($R=30$,
+$b=3.5$, $0.044$). So $R=30$ with a hard core clustering is the right grid (the Proca field decays like
+$e^{-r\sqrt{1-\omega^2}}$ and the star is small). The phase fix makes no difference ($0.02595$ without it), and
+$\beta=0.1$ or damping 0.3 move $\chi$ by $<6\times10^{-5}$. New backgrounds: a $250\times41$ arclength run
+through $M_{\max}$ from the $\omega=0.555$ star; $M=1.123782$ ($\omega=0.555$), $1.123859$ ($0.55018$), $1.123722$
+($0.54334$), $1.123316$ ($0.53692$), $1.122295$ ($0.52815$); a parabola gives $M_{\max}$ at $\omega=0.5500$.
+Mode grid $(160,12)$, $R=30$, ORD 6, Lorenz cure, $\beta=0.05$, damping 0.5, for $b=3.5$ / $4$ / $4.5$:
+
+\begin{center}\small
+\begin{tabular}{lccc}
+$\omega$ & $b=3.5$ & $b=4$ & $b=4.5$\\\hline
+0.65 & $0.048522$ & $0.048521$ & \\
+0.62 & $0.040776$ & $0.040775$ & \\
+0.60 & $0.034055$ & $0.034051$ & \\
+0.58 & $0.025697$ & & \\
+0.57 & $0.020648$ & $0.020573$ & \\
+0.56 & $0.014627$ & $0.014355$ & $0.014323$\\
+0.555 & $0.010941$ & $0.010288$ & $0.010205$\\
+0.55018 & $0.006785$ & $0.004365$ & $0.003660$\\
+0.54334 & $0.008857i$ & $0.010277i$ & $0.010498i$\\
+0.53692 & $0.011061i$ & $0.013851i$ & \\
+\end{tabular}
+\end{center}
+Real parts are given for real modes ($|\mathrm{Im}\,\chi|\le3\times10^{-4}$, gauge violation $\le2\times10^{-5}$) and
+the growing rates for the unstable branch. Linear interpolation of $\chi^2$ between $\omega=0.55018$ and $0.54334$
+puts the zero at $\omega=0.5478$, $0.5492$ and $0.5494$ for $b=3.5$, $4$, $4.5$: converging on $M_{\max}$ at $0.5500$
+(the remaining gap is within the background's accuracy, since $M$ changes by only $2\times10^{-5}$ between the two).
+So the Proca $m=1$ fundamental does go through zero at $M_{\max}$, and the star is radially unstable past it.
+The compact stable stars also carry a purely imaginary eigenvalue ($0.0115i$ at $\omega=0.58$, growing towards
+$M_{\max}$); it is a constraint mode (damping 0.3 moves it to $0.0328i$, while the fundamental moves by $6\times10^{-5}$).
+
+\paragraph{Grid rule for compact stars.} For stars whose field peaks at the centre (Proca $m=1$) the
+mode grid needs a central radial spacing of $\lesssim0.04$: take $R$ as small as the decay allows (about $30$ for
+compact Proca) and $b=3.5$--$4.5$, and check with one more value of $b$.
 
 \end{document}
