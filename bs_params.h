@@ -161,6 +161,11 @@ struct BSParams {
     // Rotating solver: find equatorial light rings for every model and add their number as a
     // "light_rings" column to families2d.dat (radii in the log).
     bool light_rings = false;
+    // Rotating solver: also search the whole meridional plane (r, theta) for light rings off the
+    // equator (critical points of H_+- by the winding of grad H around each grid cell). Adds the column
+    // light_rings_offeq (number of off-equatorial rings, both hemispheres) to families2d.dat; their
+    // positions and the (r, theta) type of every equatorial ring go to the log.
+    bool light_rings_offeq = false;
     // Rotating solver: ergoregion check (g_tt > 0) for every model: adds the column ergo_gtt_max
     // (max of g_tt over the grid; > 0 iff an ergoregion exists) to families2d.dat, equatorial
     // ergosurface radii in the log.

@@ -61,6 +61,34 @@ struct LightRings {
 LightRings find_light_rings(const std::vector<double>& r, const std::vector<double>& f, const std::vector<double>& l,
                             const std::vector<double>& W);
 
+// Light rings anywhere in the meridional plane. Off the equator the same algebra gives
+// g_tphi^2 - g_tt g_phiphi = l r^2 sin^2(theta), so H_+- = W/r +- f/(r sin(theta) sqrt(l)), and a light
+// ring is a critical point of H_+- in (r, theta) (Cunha, Berti & Herdeiro 2017). grad H is taken in
+// the grid's index space (uniform xi, theta; critical points do not depend on the coordinates), and a
+// grid cell holds a critical point when grad H winds around its four corners (topological charge
+// +1: extremum, -1: saddle). Cells from the second theta row to the equator are searched; a cell whose
+// equatorial edge holds an equatorial ring is left to the equatorial search. Each off-equatorial ring
+// has a mirror image in the other hemisphere; rings lists the theta < pi/2 one. Equatorial rings
+// (sign changes of d_r H on the equator) are classified as extrema or saddles in (r, theta) from
+// the signs of d_rr H and d_thth H: a ring that changes type sheds a mirror pair off the equator
+// (pitchfork), which then shows up in rings once it is more than a cell away from the equator.
+// Input: nodes i (radius r[i], increasing, finite) x j (theta[j], j = 0 the axis, last = pi/2),
+// fields stored [i * Nj + j].
+struct OffEqLightRing {
+    double r = 0, theta = 0, R = 0;  // R: circumferential radius r sqrt(l/f) at the cell
+    int sign = 0;                    // +1: H_+, -1: H_-
+    int charge = 0;                  // winding of grad H: +1 extremum, -1 saddle
+};
+struct OffEqLightRings {
+    std::vector<OffEqLightRing> rings;       // theta < pi/2 only
+    std::vector<double> eq_R;                // equatorial rings (both signs), circumferential radius
+    std::vector<int> eq_sign, eq_charge;     // their H sign and (r, theta) type (+1 extremum, -1 saddle)
+    int count() const { return 2 * static_cast<int>(rings.size()); }  // both hemispheres
+};
+OffEqLightRings find_offeq_light_rings(const std::vector<double>& r, const std::vector<double>& theta,
+                                       const std::vector<double>& f, const std::vector<double>& l,
+                                       const std::vector<double>& W);
+
 // Ergoregion: where the stationary Killing vector d_t is spacelike, g_tt = -f + l sin^2(theta) W^2 / f > 0.
 // gtt_max is the largest g_tt on the grid (> 0 iff there is an ergoregion; for these stars it is a
 // torus crossing the equator); R holds the circumferential radii r sqrt(l/f) of the equatorial
@@ -122,6 +150,7 @@ private:
         double lorenz = 0;            // Proca: max |nabla.A| / max sum|terms| (should be ~ truncation error)
         double R99_K = 0, R99_Q = 0;  // circular radii containing 99% of M / Q (Siemonsen & East)
         LightRings lr;                // equatorial light rings (light_rings = 1 only)
+        OffEqLightRings lr2;          // whole-plane search (light_rings_offeq = 1 only)
         Ergoregion ergo;              // ergoregion (ergoregion = 1 only)
         double curv_R_max = 0, curv_R_min = 0, curv_K_max = 0;  // extremes on the grid (curvature_scalars = 1)
         // Black-hole mode (bh_rh > 0). mass_komar = M_H + M_phi and angmom = J_H + J_phi there;

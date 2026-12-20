@@ -145,6 +145,97 @@ LightRings find_light_rings(const std::vector<double>& r, const std::vector<doub
     return out;
 }
 
+OffEqLightRings find_offeq_light_rings(const std::vector<double>& r, const std::vector<double>& theta,
+                                       const std::vector<double>& f, const std::vector<double>& l,
+                                       const std::vector<double>& W) {
+    OffEqLightRings out;
+    const int Ni = static_cast<int>(r.size()), Nj = static_cast<int>(theta.size());
+    if (Ni < 5 || Nj < 4) return out;
+    const int je = Nj - 1;
+    auto at = [&](int i, int j) { return static_cast<size_t>(i) * static_cast<size_t>(Nj) + static_cast<size_t>(j); };
+    std::vector<double> H(r.size() * theta.size()), Hx(H.size(), 0.0), Hy(H.size(), 0.0);
+    const double twopi = 2.0 * kPi;
+    for (int s : {+1, -1}) {
+        for (int i = 0; i < Ni; ++i)
+            for (int j = 1; j < Nj; ++j) {
+                const size_t k = at(i, j);
+                H[k] = W[k] / r[static_cast<size_t>(i)] +
+                       s * f[k] / (r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k]));
+            }
+        // index-space gradient; the equator is a mirror plane: H(je + 1) = H(je - 1), d_theta H = 0
+        for (int i = 1; i + 1 < Ni; ++i)
+            for (int j = 1; j < Nj; ++j) {
+                const size_t k = at(i, j);
+                Hx[k] = 0.5 * (H[at(i + 1, j)] - H[at(i - 1, j)]);
+                Hy[k] = (j == je) ? 0.0 : 0.5 * (H[at(i, j + 1)] - H[at(i, j - 1)]);
+            }
+        // equatorial rings and their (r, theta) type
+        std::vector<char> eq_edge(static_cast<size_t>(Ni), 0);  // edge (i, i+1) on the equator holds a ring
+        for (int i = 1; i + 2 < Ni; ++i) {
+            const double a = Hx[at(i, je)], b = Hx[at(i + 1, je)];
+            if (!(a * b < 0.0) && !(a == 0.0 && b != 0.0)) continue;
+            eq_edge[static_cast<size_t>(i)] = 1;
+            const double t = a / (a - b);
+            const double Hrr = b - a;  // sign of d_r of d_r H
+            const double Htt0 = H[at(i, je - 1)] - H[at(i, je)], Htt1 = H[at(i + 1, je - 1)] - H[at(i + 1, je)];
+            const double Htt = (1.0 - t) * Htt0 + t * Htt1;
+            auto Rc = [&](int ii) { const size_t k = at(ii, je); return r[static_cast<size_t>(ii)] * std::sqrt(l[k] / f[k]); };
+            out.eq_R.push_back((1.0 - t) * Rc(i) + t * Rc(i + 1));
+            out.eq_sign.push_back(s);
+            out.eq_charge.push_back((Hrr > 0.0) == (Htt > 0.0) ? +1 : -1);
+        }
+        // winding of (Hx, Hy) around each cell (i, i+1) x (j, j+1), j >= 2
+        for (int i = 1; i + 2 < Ni; ++i)
+            for (int j = 2; j + 1 <= je; ++j) {
+                if (j + 1 == je && eq_edge[static_cast<size_t>(i)]) continue;
+                const int ci[4] = {i, i + 1, i + 1, i}, cj[4] = {j, j, j + 1, j + 1};
+                double ang[4];
+                bool zero = false;
+                for (int c = 0; c < 4; ++c) {
+                    const size_t k = at(ci[c], cj[c]);
+                    if (Hx[k] == 0.0 && Hy[k] == 0.0) zero = true;
+                    ang[c] = std::atan2(Hy[k], Hx[k]);
+                }
+                if (zero) continue;
+                double tot = 0.0;
+                for (int c = 0; c < 4; ++c) {
+                    double d = ang[(c + 1) % 4] - ang[c];
+                    while (d > kPi) d -= twopi;
+                    while (d < -kPi) d += twopi;
+                    tot += d;
+                }
+                const int w = static_cast<int>(std::lround(tot / twopi));
+                if (w == 0) continue;
+                // locate the zero of the bilinear interpolant of (Hx, Hy) in the cell by Newton (cell centre if it fails)
+                auto bil = [&](const std::vector<double>& F, double u, double v) {
+                    return (1 - u) * (1 - v) * F[at(i, j)] + u * (1 - v) * F[at(i + 1, j)] + u * v * F[at(i + 1, j + 1)] +
+                           (1 - u) * v * F[at(i, j + 1)];
+                };
+                double u = 0.5, v = 0.5;
+                for (int it = 0; it < 30; ++it) {
+                    const double e = 1e-6;
+                    const double a = bil(Hx, u, v), b = bil(Hy, u, v);
+                    const double au = (bil(Hx, u + e, v) - a) / e, av = (bil(Hx, u, v + e) - a) / e;
+                    const double bu = (bil(Hy, u + e, v) - b) / e, bv = (bil(Hy, u, v + e) - b) / e;
+                    const double det = au * bv - av * bu;
+                    if (det == 0.0) break;
+                    u -= (a * bv - av * b) / det;
+                    v -= (au * b - a * bu) / det;
+                }
+                if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) u = v = 0.5;
+                OffEqLightRing ring;
+                ring.r = (1 - u) * r[static_cast<size_t>(i)] + u * r[static_cast<size_t>(i + 1)];
+                ring.theta = (1 - v) * theta[static_cast<size_t>(j)] + v * theta[static_cast<size_t>(j + 1)];
+                const size_t k = at(i, j);
+                ring.R = r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k] / f[k]);
+                ring.sign = s;
+                ring.charge = w;
+                out.rings.push_back(ring);
+            }
+    }
+    return out;
+}
+
 RotatingSolver::RotatingSolver(const BSParams& params)
     : p_(params), Nr_(params.Nr), Nt_(params.Ntheta), m_(params.m_azimuthal), hr_(0), ht_(0) {}
 
@@ -1524,6 +1615,20 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         }
         o.lr = find_light_rings(rr, ff, ll, WW);
     }
+    if (p_.light_rings_offeq) {
+        std::vector<double> rr, th, ff, ll, WW;
+        for (int j = 0; j <= je_; ++j) th.push_back(theta_[static_cast<size_t>(j)]);
+        for (int i = 1; i + 1 < Nr_; ++i)
+            for (int j = 0; j <= je_; ++j) {
+                double r1, f1, l1, g1, W1;
+                phys(x, i, j, r1, f1, l1, g1, W1);
+                if (j == 0) rr.push_back(r1);
+                ff.push_back(f1);
+                ll.push_back(l1);
+                WW.push_back(W1);
+            }
+        o.lr2 = find_offeq_light_rings(rr, th, ff, ll, WW);
+    }
     if (p_.ergoregion) {
         double gmax = -1e300;
         for (int i = 1; i + 1 < Nr_; ++i)
@@ -2227,7 +2332,8 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         // phi_max: max of the matter amplitude (|phi|; Proca sqrt(V^2 + H1^2 + H2^2 + H3^2))
         out << "# kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters"
                " J_over_M2 R99_K R99_Q C_K C_Q"
-            << (p_.light_rings ? " light_rings" : "") << (p_.ergoregion ? " ergo_gtt_max" : "")
+            << (p_.light_rings ? " light_rings" : "") << (p_.light_rings_offeq ? " light_rings_offeq" : "")
+            << (p_.ergoregion ? " ergo_gtt_max" : "")
             << (matter_ == Matter::Proca ? " lorenz" : "")
             << (p_.curvature_scalars ? " Ricci_max Ricci_min Kretschmann_max" : "")
             << (bh_ ? " rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread" : "") << "\n";
@@ -2248,6 +2354,23 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
             std::cout << "[info]   light rings (circumferential radius / M):";
             for (double R : o.lr.R_co) std::cout << " co-rotating " << R / o.mass_komar;
             for (double R : o.lr.R_counter) std::cout << " counter-rotating " << R / o.mass_komar;
+            std::cout << "\n";
+        }
+    }
+    if (p_.light_rings_offeq) {
+        out << ' ' << o.lr2.count();
+        if (!o.lr2.eq_R.empty()) {
+            std::cout << "[info]   equatorial light rings, (r,theta) type:";
+            for (size_t q = 0; q < o.lr2.eq_R.size(); ++q)
+                std::cout << " H" << (o.lr2.eq_sign[q] > 0 ? '+' : '-') << " R/M=" << o.lr2.eq_R[q] / o.mass_komar
+                          << (o.lr2.eq_charge[q] > 0 ? " extremum" : " saddle");
+            std::cout << "\n";
+        }
+        if (!o.lr2.rings.empty()) {
+            std::cout << "[info]   OFF-EQUATORIAL light rings (each with a mirror image):";
+            for (const auto& q : o.lr2.rings)
+                std::cout << " H" << (q.sign > 0 ? '+' : '-') << " r=" << q.r << " theta=" << q.theta
+                          << " R/M=" << q.R / o.mass_komar << (q.charge > 0 ? " extremum" : " saddle");
             std::cout << "\n";
         }
     }
