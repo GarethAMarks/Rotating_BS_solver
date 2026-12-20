@@ -26,7 +26,8 @@ int main() {
                 W.push_back(0.0);
             }
         OffEqLightRings o = find_offeq_light_rings(r, th, f, l, W);
-        std::printf("%s: %zu equatorial (both signs), %zu off-equatorial (theta < pi/2, both signs)\n", name, o.eq_R.size(), o.rings.size());
+        std::printf("%s: %zu equatorial (both signs), %zu off-equatorial (theta < pi/2, both signs); eq_margin %.3g lapse_monotone %d R_monotone %d\n",
+                    name, o.eq_R.size(), o.rings.size(), o.eq_margin, int(o.lapse_monotone), int(o.R_monotone));
         for (size_t q = 0; q < o.eq_R.size(); ++q)
             std::printf("   eq   H%c R/M=%.5f %s\n", o.eq_sign[q] > 0 ? '+' : '-', o.eq_R[q] / M, o.eq_charge[q] > 0 ? "extremum" : "saddle");
         for (auto& q : o.rings)
@@ -37,7 +38,7 @@ int main() {
     {   // Schwarzschild isotropic: f = ((1 - M/2r)/(1 + M/2r))^2, l/f = (1 + M/2r)^4 -> not of the U form; use the
         // extremal RN = single MP hole instead: U = 1 + M/R, ring at isotropic R = M (areal 2M).
         auto o = run("single extremal RN hole", [](double rho, double z) { return 1.0 + 1.0 / std::hypot(rho, z); }, 1.0);
-        if (o.rings.size() != 0 || o.eq_R.size() != 2) ++fails;
+        if (o.rings.size() != 0 || o.eq_R.size() != 2 || !(o.eq_margin < 1.0)) ++fails;
     }
     for (double d : {0.3, 0.6, 1.0, 2.0}) {
         auto U = [d](double rho, double z) { return 1.0 + 1.0 / std::hypot(rho, z - d) + 1.0 / std::hypot(rho, z + d); };
@@ -74,6 +75,7 @@ int main() {
         std::printf("\n");
         // static: H_+ and H_- have the same rings, so the grid search lists each twice
         if (o.rings.size() != 2 * found.size()) ++fails;
+        if (!found.empty() && o.eq_margin < 1.0) ++fails;  // the certificate must not claim "equatorial only"
         for (auto& q : o.rings) {
             double best = 1e9;
             for (auto& p : found) best = std::min(best, std::hypot(q.r * std::sin(q.theta) - p.first, q.r * std::cos(q.theta) - p.second));

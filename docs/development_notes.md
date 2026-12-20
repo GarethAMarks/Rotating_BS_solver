@@ -221,8 +221,22 @@ traces flat-space Q-ball families.
     of tangential photons are $H_\pm=W/r\pm f/(r\sqrt l)$. Light rings are their critical points
     (Cunha, Berti & Herdeiro 2017), found as sign changes of $\Delta H$ along the grid and refined by
     a parabola. The frame-dragging sign $W/r$ decides co- versus counter-rotating.
-  - **Limitations.** Only the equatorial plane is searched. Off-equatorial rings are possible in
-    principle but not expected for these stars.
+  - **Off the equator** (`light_rings_offeq = 1`). Reflection symmetry only makes $\partial_\theta H=0$ on
+    the equator; it does not forbid critical points of $H_\pm$ elsewhere, which come in mirror pairs.
+    Topology does not forbid them either: rings are born as extremum + saddle pairs (Cunha, Berti &
+    Herdeiro 2017), anywhere. With the lapse $N=\sqrt f$, $R=r\sin\theta\sqrt{l/f}$ and $\Omega=W/r$,
+    $H_\pm=\Omega\pm N/R$ everywhere, so a ring off the equator needs $\partial_\theta\Omega=\mp\partial_\theta(N/R)$.
+    Hence a **sufficient condition** for all rings to be equatorial: on every arc $r=$ const,
+    $|\partial_\theta\Omega|<-\partial_\theta(N/R)$ for $0<\theta<\pi/2$ ($H_+$ falls and $H_-$ rises towards the
+    equator). It holds if (a) $\partial_\theta N\le0$ (potential deepest on the equator), (b)
+    $\partial_\theta R>0$, and (c) $|\partial_\theta\Omega|<N\partial_\theta R/R^2$; flat space has margin 0.
+    The column `lr_eq_margin` is $\max|\partial_\theta\Omega|/(-\partial_\theta(N/R))$ over the grid. Two-lobe
+    (odd-parity) stars violate (a), and their first rings are off the equator.
+    - The search: $\nabla H$ in index space, winding around each cell from the second $\theta$ row to the
+      equator; a cell whose equatorial edge holds an equatorial ring is skipped. A ring within one
+      $\Delta\theta$ of the equator can be missed; the (r, θ) type of each equatorial ring flags a pitchfork.
+    - Test: `tools/test_offeq_lightrings.cpp` (Majumdar–Papapetrou di-hole: off-plane rings match a
+      brute-force root search; single extremal RN hole: margin 0).
   - **Tests** (`runs/maptest/lrtest.cpp`):
     - Schwarzschild in isotropic coordinates gives $R=3.000000\,M$.
     - The Lense–Thirring exterior gives $3M\mp(2/\sqrt3)a$ to $10^{-6}$, the first-order Kerr photon

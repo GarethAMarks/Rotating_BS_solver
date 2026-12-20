@@ -155,6 +155,25 @@ OffEqLightRings find_offeq_light_rings(const std::vector<double>& r, const std::
     auto at = [&](int i, int j) { return static_cast<size_t>(i) * static_cast<size_t>(Nj) + static_cast<size_t>(j); };
     std::vector<double> H(r.size() * theta.size()), Hx(H.size(), 0.0), Hy(H.size(), 0.0);
     const double twopi = 2.0 * kPi;
+    {   // sufficient condition for equatorial light rings only (see OffEqLightRings)
+        auto NR = [&](int i, int j) {
+            const size_t k = at(i, j);
+            return f[k] / (r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k]));
+        };
+        auto Rc = [&](int i, int j) {
+            const size_t k = at(i, j);
+            return r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k] / f[k]);
+        };
+        for (int i = 0; i < Ni; ++i)
+            for (int j = 1; j < je; ++j) {
+                const double dNR = NR(i, j + 1) - NR(i, j - 1 > 0 ? j - 1 : j);
+                const double dOm = (W[at(i, j + 1)] - W[at(i, j > 1 ? j - 1 : j)]) / r[static_cast<size_t>(i)];
+                const double ratio = (dNR < 0.0) ? std::abs(dOm) / (-dNR) : HUGE_VAL;
+                out.eq_margin = std::max(out.eq_margin, ratio);
+                if (f[at(i, j + 1)] > f[at(i, j)] * (1.0 + 1e-12)) out.lapse_monotone = false;
+                if (!(Rc(i, j + 1) > Rc(i, j))) out.R_monotone = false;
+            }
+    }
     for (int s : {+1, -1}) {
         for (int i = 0; i < Ni; ++i)
             for (int j = 1; j < Nj; ++j) {
@@ -2332,7 +2351,8 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         // phi_max: max of the matter amplitude (|phi|; Proca sqrt(V^2 + H1^2 + H2^2 + H3^2))
         out << "# kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters"
                " J_over_M2 R99_K R99_Q C_K C_Q"
-            << (p_.light_rings ? " light_rings" : "") << (p_.light_rings_offeq ? " light_rings_offeq" : "")
+            << (p_.light_rings ? " light_rings" : "")
+            << (p_.light_rings_offeq ? " light_rings_offeq lr_eq_margin lapse_monotone R_monotone" : "")
             << (p_.ergoregion ? " ergo_gtt_max" : "")
             << (matter_ == Matter::Proca ? " lorenz" : "")
             << (p_.curvature_scalars ? " Ricci_max Ricci_min Kretschmann_max" : "")
@@ -2358,7 +2378,8 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         }
     }
     if (p_.light_rings_offeq) {
-        out << ' ' << o.lr2.count();
+        out << ' ' << o.lr2.count() << ' ' << std::min(o.lr2.eq_margin, 1e30) << ' ' << int(o.lr2.lapse_monotone) << ' '
+            << int(o.lr2.R_monotone);
         if (!o.lr2.eq_R.empty()) {
             std::cout << "[info]   equatorial light rings, (r,theta) type:";
             for (size_t q = 0; q < o.lr2.eq_R.size(); ++q)

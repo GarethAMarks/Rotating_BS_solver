@@ -54,7 +54,8 @@ differ by more than 0.5%. $G=\mu=1$.*
   solved with GMRES, preconditioned by an incomplete or exact sparse LU from Eigen (vendored). The
   factorization is reused across iterations and continuation steps.
 - **Diagnostics:**
-  - equatorial light rings, split into co- and counter-rotating;
+  - equatorial light rings, split into co- and counter-rotating, and optionally light rings off the
+    equator with a per-model check of a condition that rules them out;
   - ergoregions;
   - the Komar mass against the asymptotic mass, and $J$ against $mQ$;
   - Proca's Lorenz condition.
@@ -465,7 +466,7 @@ All files are written to the current directory.
 
   ```
   kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters
-  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [ergo_gtt_max] [lorenz] [Ricci_max Ricci_min Kretschmann_max]
+  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [light_rings_offeq lr_eq_margin lapse_monotone R_monotone] [ergo_gtt_max] [lorenz] [Ricci_max Ricci_min Kretschmann_max]
   ```
 
   | column(s) | meaning |
@@ -475,6 +476,9 @@ All files are written to the current directory.
   | `angmom`, `angmom_asym` | $J$ by quadrature, and fitted to $W$ at large $r$ |
   | `R99_K`, `R99_Q`, `C_K`, `C_Q` | circumferential radii holding 99% of $M$ / $Q$, and $C=M/R_{99}$ |
   | `light_rings` | number of equatorial light rings (with `light_rings = 1`) |
+  | `light_rings_offeq` | number of light rings off the equator, both hemispheres (with `light_rings_offeq = 1`) |
+  | `lr_eq_margin` | $\max|\partial_\theta\Omega|/(-\partial_\theta(N/R))$ over the grid; $<1$ means no light ring can exist off the equator (see the development notes); `1e30` where $N/R$ does not fall towards the equator |
+  | `lapse_monotone`, `R_monotone` | 1 if $\partial_\theta N\le0$, resp. $\partial_\theta R>0$, at every node off the equator |
   | `ergo_gtt_max` | largest $g_{tt}$ on the grid; $>0$ means an ergoregion (with `ergoregion = 1`) |
   | `lorenz` | Proca only: violation of $\nabla\cdot A=0$, relative |
   | `Ricci_max`, `Ricci_min`, `Kretschmann_max` | largest and smallest Ricci scalar $R$, and largest Kretschmann scalar $K=R_{abcd}R^{abcd}$, over the grid (with `curvature_scalars = 1`; $R$ takes both signs) |
@@ -697,6 +701,7 @@ These change speed and memory, not the solutions.
 | parameter | default | description |
 |---|---|---|
 | `light_rings` | `0` | `1`: find the equatorial light rings (circular photon orbits) of every model: count in the `light_rings` column; circumferential radii in $M$, co- or counter-rotating, in the log. |
+| `light_rings_offeq` | `0` | `1`: also search the whole meridional plane for light rings (critical points of $H_\pm$ in $(r,\theta)$, by the winding of $\nabla H$ around each cell) and check the sufficient condition for "all rings are equatorial": adds `light_rings_offeq lr_eq_margin lapse_monotone R_monotone` to `families2d.dat`; the log lists the off-equatorial rings and whether each equatorial ring is an extremum or a saddle in $(r,\theta)$. |
 | `ergoregion` | `0` | `1`: report the largest $g_{tt}=-f+l\sin^2\theta\,W^2/f$ on the grid (`ergo_gtt_max`; $>0$ means an ergoregion). The equatorial ergosurface radii go in the log. |
 | `ergoregion_stop_after` | `-1` | with `ergoregion = 1` and arclength continuation: stop the family this many accepted models after the first one with an ergoregion (`-1`: never). Useful for mapping the ergoregion onset cheaply. |
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |

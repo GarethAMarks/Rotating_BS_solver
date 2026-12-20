@@ -84,6 +84,17 @@ struct OffEqLightRings {
     std::vector<double> eq_R;                // equatorial rings (both signs), circumferential radius
     std::vector<int> eq_sign, eq_charge;     // their H sign and (r, theta) type (+1 extremum, -1 saddle)
     int count() const { return 2 * static_cast<int>(rings.size()); }  // both hemispheres
+    // Sufficient condition for "every light ring is equatorial". With the lapse N = sqrt(f), the
+    // circumferential radius R = r sin(theta) sqrt(l/f) and the frame-dragging rate Omega = W/r,
+    // H_+- = Omega +- N/R, so d_theta H_+- != 0 off the equator wherever
+    //   |d_theta Omega| < -d_theta (N/R)   (on the arc r = const, 0 < theta < pi/2).
+    // eq_margin = max over the grid of |d_theta Omega| / (-d_theta (N/R)); < 1 certifies (to grid
+    // accuracy) that H_+ falls and H_- rises monotonically towards the equator on every arc, so no
+    // light ring can exist off the equator, whatever the radius. +inf where -d_theta(N/R) <= 0.
+    // lapse_monotone / R_monotone: d_theta N <= 0 and d_theta R > 0 everywhere (deepest potential on
+    // the equator, circles growing towards it); together they give -d_theta(N/R) >= N d_theta R / R^2 > 0.
+    double eq_margin = 0.0;
+    bool lapse_monotone = true, R_monotone = true;
 };
 OffEqLightRings find_offeq_light_rings(const std::vector<double>& r, const std::vector<double>& theta,
                                        const std::vector<double>& f, const std::vector<double>& l,
