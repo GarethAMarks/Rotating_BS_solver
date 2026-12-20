@@ -1,0 +1,57 @@
+\section{Cross-thread audit of open items (20 December)}\label{sec:audit}
+Each mode campaign left items open, and several later campaigns found fixes that the earlier ones never used:
+the spectral angular basis (Proca), the gauge source $\beta$ with constraint damping and sixth-order radial
+stencils (solitonic), the Lorenz cure $\texttt{LC}=1$, $\texttt{LD}=0.5$ (dipolar Proca) and the $N_\theta$ rule
+(resolution study). We re-ran the open items with these fixes (driver \texttt{tools/audit\_1220/}, table
+\texttt{data/audit\_1220/audit\_modes.csv}, raw output \texttt{data/audit\_1220/raw/}).
+
+\paragraph{Driver safety.} \texttt{eig\_spec.py} applied the phase fix by default, also for $k\neq0$, where it is
+wrong (\S\ref{sec:proca}). Every campaign that used it for $k\neq0$ already set \texttt{PF=0}, so no stored value
+changes, but the driver now ignores \texttt{PF} for $k\neq0$.
+
+\paragraph{Proca $m=1$, compact end.} Sixth-order radial stencils (the solitonic thin-wall fix) converge much faster
+than fourth order on the spectral grid: at $\omega=0.70$, $N_s=120$ gives $0.05639$ against the reference $0.05624$
+(fourth order needs $N_s=160$ for $3\times10^{-4}$, and $N_s=100$ is $2\times10^{-3}$ off). At $\omega=0.65$ the
+sixth-order pair $N_s=120,160$ extrapolates to $\chi=0.04855$, real to $2\times10^{-4}$: this confirms the old
+finite-difference value $0.0486$ and settles the ``unresolved imaginary part'' as numerical. At $\omega=0.62$ and
+$0.60$ the mode is found only with the Lorenz cure added ($0.0436$ and $0.0442$ at $N_s=160$, still moving by
+$\sim2\times10^{-3}$ with $N_s$; without the cure the $0.60$ mode splits into a complex pair). At $\omega\le0.58$
+no clean mode is found, so $\chi^2\to0$ at $M_{\max}$ ($\omega=0.551$) is still unchecked.
+
+\paragraph{Proca $m=2$, $k=0$ at $\omega=0.50$.} The purely imaginary growing mode $0.0129i$ (single star) is
+reproduced without the Lorenz cure ($0.0125i$) but is absent with it; at $\omega=0.55$ the analogous imaginary
+eigenvalues move by 15\% with the cure or with damping $0.3$. The $m=2$ family has no mass maximum above
+$\omega=0.40$, so we regard this $k=0$ ``instability'' as spurious (Lorenz-violating), not as physics.
+
+\paragraph{Proca $m=2$ bar mode at $\omega=0.50$.} The two stored values disagreed. At $N_s=80$ the spectrum is
+identical for $N_\theta=16$ and $20$ and contains both: the bar branch continued from $\omega=0.55$ is
+$\chi=-0.3076+0.0337i$ (damping $0.3$: $-0.3044+0.0375i$, unchanged by $\beta=0.1$), while $-0.2753+0.0096i$, the
+value on the tracked branch, is a different weaker mode, i.e.\ a branch switch. The bar instability therefore
+continues to $\omega=0.50$ with $\mathrm{Im}\,\chi=0.034$--$0.037$; at $0.45$ several growing modes appear
+and the branch is unresolved.
+
+\paragraph{Dirac stars: sixth-order stencils.} Gauge source and damping alone do not separate the compact-end
+fundamental (the $m=5/2$, $\omega=0.55$ candidate at fourth order moves from $0.0184+0.0048i$ to $0.0238+0.0072i$
+as the damping goes from 0.3 to 0.8; a few star-independent spurious eigenvalues, $\approx0.005+0.0037i$ and
+$0.0095+0.006i$, recur for every $m$ and $\omega$). With sixth-order radial stencils (\texttt{ORD=6}, spectral
+$160\times12$, $\beta=0.05$) a clean mode appears: $\omega=0.55$: $\chi=0.02117$ ($m=5/2$; damping 0.3 gives
+$0.02109$), $0.02071$ ($7/2$), $0.01814$ ($9/2$, $N_\theta=16$); $\omega=0.50$: $0.01658$ ($7/2$, $\mathrm{Im}\,\chi=7\times10^{-4}$,
+indicative); $m=5/2$ at $0.50$ is still unresolved. Sixth order also corrects the stored table: diffuse stars
+($\omega\ge0.65$) agree within $2\times10^{-4}$, but at $\omega=0.60$ the stored values are low by about $10^{-3}$
+($5/2$: $0.02521$, converged between $N_s=120$ and $160$, against $0.02412$; $7/2$: $0.02301$ against $0.02211$).
+For $m=1/2$ the zero of $\chi^2$ moves from $\omega=0.7937$ to $0.7942$, exactly the mass maximum
+($\chi=0.01735$, $0.00674$, $0.01558i$ at $\omega=0.80$, $0.795$, $0.79$); for $m=3/2$ it moves from $0.6215$ to
+$\approx0.6209$ (mass maximum $0.6180$, where $M(\omega)$ is very flat).
+
+\paragraph{Solitonic $m=1$.} (i) The isolated growing bar candidate $-0.11257+0.00563i$ at $\omega=0.5$ is absent
+at $\omega=0.459$, $0.499$, $0.516$ and $0.572$ (new backgrounds, same mode settings): we regard it as spurious.
+(ii) New backgrounds through the turning point give $M_{\max}=7.635$ at $\omega=0.1309$ (the $\omega$ minimum
+$0.1298$ comes after it). At two stars either side every eigenvalue has gauge violation $\approx2\times10^{-2}$ and
+small imaginary eigenvalues appear on both sides, so the zero crossing of $\chi^2$ is not yet resolvable; it
+needs finer backgrounds than $200\times41$. (iii) At $\omega=0.3016$ \texttt{eig\_spec.py} misses the campaign's
+fundamental ($0.1031$) with fourth- and with sixth-order stencils alike, so the driver difference noted in
+\S\ref{sec:resolution} is not the radial order; the campaign driver itself was never saved.
+
+\paragraph{Lesson.} Sixth-order radial stencils, introduced for thin-wall solitonic stars, should be the default for
+every compact star ($\omega\lesssim0.65$ for Proca $m=1$, $\lesssim0.60$ for Dirac): at equal cost they remove
+errors of $10^{-3}$ that fourth order leaves at $N_s=100$--$160$.

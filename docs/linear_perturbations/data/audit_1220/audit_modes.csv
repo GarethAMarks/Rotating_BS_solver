@@ -1,0 +1,62 @@
+# Cross-thread audit of oscillation-mode data, 2026-12-20 (thread "Audit and fill gaps in oscillation mode data").
+# eig_spec.py (spectral angular basis), convention exp(i(k phi - chi t)), Im chi > 0 unstable. Raw outputs: raw/<name>.txt. Backgrounds: project data/proca|dirac/backgrounds, solitonic in backgrounds/solitonic_m1.
+# ord = radial FD order; LC/LD = Proca Lorenz cure (lorenz_c, lorenz_damp); gsrc/damp = gauge source / constraint damping.
+family,m,k,omega,Ns,Nth,R,b,ord,gsrc,damp,LC,chi_re,chi_im,gv,verdict
+proca,1,0,0.70,100,12,60,2.5,4,0.05,0.5,0,0.058563,-0.000560,1.6e-03,spectral Ns100 off by 2e-3 from reference .05624
+proca,1,0,0.70,160,12,60,2.5,4,0.05,0.5,0,0.056551,-0.000093,1.3e-04,spectral ord4 Ns160 within 3e-4 of reference
+proca,1,0,0.70,120,12,60,2.5,6,0.05,0.5,0,0.056390,-0.000058,9.2e-05,ord6 Ns120 within 1.5e-4 of reference
+proca,1,0,0.65,160,12,60,2.5,4,0.05,0.5,0,0.051672,-0.000791,5.0e-04,ord4 not converged
+proca,1,0,0.65,200,12,60,2.5,4,0.05,0.5,0,0.049833,-0.000358,1.9e-04,ord4 not converged
+proca,1,0,0.65,120,12,60,2.5,6,0.05,0.5,0,0.051241,-0.000993,6.4e-04,ord6
+proca,1,0,0.65,160,12,60,2.5,6,0.05,0.5,0,0.049030,-0.000194,1.2e-04,ord6; 6th-order Richardson 120/160 -> 0.04855 real: confirms FD 0.0486; old 'unresolved Im' resolved as real
+proca,1,0,0.62,160,12,60,2.5,6,0.05,0.5,0,0.044266,-0.001197,4.2e-04,ord6
+proca,1,0,0.62,200,12,60,2.5,6,0.05,0.5,0,0.041781,-0.000368,1.3e-04,ord6; still moving 2.5e-3: chi ~0.041+-0.002 (indicative)
+proca,1,0,0.62,160,12,60,2.5,6,0.05,0.5,1,0.043562,-0.000913,2.9e-04,ord6 + Lorenz cure
+proca,1,0,0.60,160,12,60,2.5,6,0.05,0.5,0,0.040423,-0.007799,2.7e-03,ord6 without Lorenz cure: mode split into pair with 0.044601+0.003950i
+proca,1,0,0.60,160,12,60,2.5,6,0.05,0.5,1,0.044188,-0.002501,6.4e-04,ord6 + Lorenz cure: single mode (indicative)
+proca,1,0,0.58,160,12,60,2.5,6,0.05,0.5,1,,,,no clean mode near 0.03-0.05 (unresolved)
+proca,2,0,0.50,100,12,60,2.5,4,0.05,0.5,0,0.000000,0.012489,5.4e-03,stored 0.012862i reproduced without Lorenz cure ...
+proca,2,0,0.50,100,12,60,2.5,4,0.05,0.5,1,,,,... but ABSENT with Lorenz cure (LC=1 LD=.5): likely spurious; no k=0 instability confirmed (m=2 has no M_max above w=.40)
+proca,2,0,0.55,100,12,60,2.5,4,0.05,0.5,0,0.000000,0.010925,2.1e-03,moves to 0.009624i (LC) and 0.009369i (damp .3): not physical
+proca,2,0,0.55,100,12,60,2.5,4,0.05,0.5,0,0.000000,0.022313,1.8e-03,absent at damp .3: constraint mode
+proca,2,2,0.50,80,16,60,2.5,4,0.05,0.5,0,-0.307606,0.033693,1.1e-03,bar branch continued from .55 (-0.2622+0.0332i); identical at Nth 20
+proca,2,2,0.50,80,16,60,2.5,4,0.05,0.3,0,-0.304443,0.037478,1.4e-03,damp .3 (gsrc .1 gives -0.304467+0.037432i): bar unstable, Im 0.034-0.037 (damping-sensitive 4e-3)
+proca,2,2,0.50,80,16,60,2.5,4,0.05,0.5,0,-0.275287,0.009568,2.8e-03,the value stored on the bar branch in proca_ksector_branches: a different, weaker mode (branch switch)
+proca,2,2,0.45,80,16,60,2.5,4,0.05,0.5,0,-0.304583,0.033844,1.1e-02,several growing modes (also -0.3360+0.0461i, -0.2771+0.0201i), unresolved
+dirac,5/2,0,0.55,100,12,80,3,4,0.05,0.5,0,0.021274,0.006663,1.3e-03,candidate moves with damping: d.3 0.018410+0.004780i, d.8 0.023757+0.007208i -> constraint mode; fundamental unresolved
+dirac,5/2,0,0.55,100,12,80,3,4,0.10,0.5,0,0.021242,0.006425,1.3e-03,gsrc .1
+dirac,9/2,0,0.55,100,16,80,3,4,0.05,0.5,0,0.017477,0.001648,3.6e-04,old gsrc=0 run gave 0.017643-0.000017i: moves with gsrc, unresolved
+solitonic,1,2,0.459,200,12,60,2.5,6,0.05,0.5,0,,,,no growing mode near -0.11 (all Im < -0.027)
+solitonic,1,2,0.499,200,12,60,2.5,6,0.05,0.5,0,,,,no growing mode near -0.1126+0.0056i (v2 isolated w=.5 mode not reproduced: likely spurious)
+solitonic,1,2,0.516,200,12,60,2.5,6,0.05,0.5,0,,,,no growing mode
+solitonic,1,2,0.572,200,12,60,2.5,6,0.05,0.5,0,,,,no growing mode
+solitonic,1,0,0.1339,200,12,70,2.5,6,0.05,0.5,0,,,,before M_max (w .1309): every eigenvalue gv ~2e-2; small imaginary modes on both sides of M_max: chi^2->0 not resolvable with Nr200 Nth41 backgrounds
+solitonic,1,0,0.1302,200,12,70,2.5,6,0.05,0.5,0,,,,after M_max: same
+dirac,11/2,0,0.75,120,12,80,3,6,0.05,0.5,0,0.015357,0.000440,7.2e-04,ord6 lowest-gv eigenvalue; not clean (gv>1.5e-4): unresolved
+dirac,1/2,0,0.795,120,12,80,3,6,0.05,0.5,0,0.006739,0.000006,2.5e-05,ord6 lowest-gv eigenvalue
+dirac,1/2,0,0.79,120,12,80,3,6,0.05,0.5,0,0.000000,0.015582,2.9e-05,ord6 lowest-gv eigenvalue
+dirac,1/2,0,0.8,120,12,80,3,6,0.05,0.5,0,0.017346,-0.000004,1.9e-05,ord6 lowest-gv eigenvalue
+dirac,3/2,0,0.615,120,12,80,3,6,0.05,0.5,0,0.001394,0.004133,2.2e-04,ord6 lowest-gv eigenvalue; not clean (gv>1.5e-4): unresolved
+dirac,3/2,0,0.62,120,12,80,3,6,0.05,0.5,0,0.000001,0.003895,1.6e-04,ord6 lowest-gv eigenvalue; not clean (gv>1.5e-4): unresolved
+dirac,3/2,0,0.63,120,12,80,3,6,0.05,0.5,0,0.012166,0.000185,1.2e-04,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.5,160,12,80,3,6,0.05,0.5,0,0.007734,-0.000688,6.6e-04,ord6 lowest-gv eigenvalue; not clean (gv>1.5e-4): unresolved
+dirac,5/2,0,0.55,160,12,80,3,6,0.05,0.5,0,0.021167,0.000151,5.5e-05,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.55,160,12,80,3,6,0.05,0.3,0,0.021093,0.000068,5.5e-05,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.6,120,12,80,3,6,0.05,0.5,0,0.025216,0.000058,3.7e-05,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.6,160,12,80,3,6,0.05,0.5,0,0.025207,0.000013,7.7e-06,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.65,120,12,80,3,6,0.05,0.5,0,0.027471,0.000008,8.0e-06,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.75,120,12,80,3,6,0.05,0.5,0,0.027262,-0.000001,1.7e-06,ord6 lowest-gv eigenvalue
+dirac,5/2,0,0.7,120,12,80,3,6,0.05,0.5,0,0.028132,0.000001,2.5e-06,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.5,160,12,80,3,6,0.05,0.5,0,0.016583,0.000659,1.1e-04,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.55,160,12,80,3,6,0.05,0.5,0,0.020711,0.000068,2.1e-05,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.6,120,12,80,3,6,0.05,0.5,0,0.023011,0.000060,1.9e-05,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.65,120,12,80,3,6,0.05,0.5,0,0.023958,0.000020,8.4e-06,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.75,120,12,80,3,6,0.05,0.5,0,0.022353,-0.000020,1.3e-05,ord6 lowest-gv eigenvalue
+dirac,7/2,0,0.7,120,12,80,3,6,0.05,0.5,0,0.023710,-0.000000,7.1e-06,ord6 lowest-gv eigenvalue
+dirac,9/2,0,0.55,160,16,80,3,6,0.05,0.5,0,0.018141,0.000451,5.8e-05,ord6 lowest-gv eigenvalue
+dirac,9/2,0,0.65,120,12,80,3,6,0.05,0.5,0,0.020674,0.000055,1.4e-04,ord6 lowest-gv eigenvalue
+dirac,9/2,0,0.75,120,12,80,3,6,0.05,0.5,0,0.018625,-0.000096,1.3e-04,ord6 lowest-gv eigenvalue
+dirac,9/2,0,0.7,120,12,80,3,6,0.05,0.5,0,0.020159,-0.000086,1.2e-04,ord6 lowest-gv eigenvalue
+dirac,1/2,0,0.7942,,,,,6,,,,0,0,,chi^2=0 crossing (linear in chi^2 between w .795 and .79) at w=.7942 = M_max .7942 (ord4 gave .7937)
+dirac,3/2,0,0.6209,,,,,6,,,,0,0,,chi^2=0 crossing between .63 and .62 at w~.6209 (ord4 .6215; M_max .6180, M flat)
+solitonic,1,0,0.3016,200,12,60,2.5,6,0.05,0.5,0,,,,eig_spec (ORD=6 and 4) misses the campaign's 0.1031 mode at w=.3: driver difference is NOT the radial order

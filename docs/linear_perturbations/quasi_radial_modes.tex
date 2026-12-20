@@ -455,7 +455,7 @@ $\chi^2$ already moves the crossing by $0.0015$ in $\omega$.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{figures/quasi_radial_chi2.png}
+\includegraphics[width=\textwidth]{../figures/quasi_radial_chi2.png}
 \caption{(a) $\chi^2$ of the fundamental quasi-radial mode against the star's frequency $\omega$
 for the mini families $m=0$ (radial code), $m=1,2,3$ (2D linear operator); open markers are the
 2DChombo $\pm$ pair frequencies; dotted lines mark the mass maximum of each family. (b) Near the mass
@@ -534,7 +534,7 @@ each star, on a drawn branch or not, is in \texttt{data/k2\_most\_unstable.csv}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/k2_branches.png}
+\includegraphics[width=\textwidth]{../figures/k2_branches.png}
 \caption{$k=2$ bar-mode branches of the mini (a, c) and repulsive quartic, $\lambda=100$ (b, d)
 families, $m=1$--$6$: $\mathrm{Im}\,\chi$ (a, b) and $\mathrm{Re}\,\chi$ (c, d) against $\omega$.
 Lines: continued branches (separate lines in one colour are separate branches). Open markers: a
@@ -606,7 +606,7 @@ stars), $0.85,0.75,0.68,0.61$ ($m=3$) and $0.90,0.80,0.70,0.62$ ($m=4$--$6$). Va
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/ksectors_mini.png}
+\includegraphics[width=\textwidth]{../figures/ksectors_mini.png}
 \caption{Growth rates of non-axisymmetric modes of the mini families, $m=1$--$6$, against $\omega$:
 continued branches in sectors $k=1$ and $3\le k\le m+1$ (solid, markers), and the $k=2$ bar-mode
 branches of Fig.~\ref{fig:k2branches} (dashed).}
@@ -721,7 +721,7 @@ All values are in \texttt{data/k0\_branches.csv}; Figure~\ref{fig:branches} show
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/k0_branches_chi2.png}
+\includegraphics[width=\textwidth]{../figures/k0_branches_chi2.png}
 \caption{$k=0$ branches. (a, b) $\chi^2$ of the fundamental mode against $\omega$ for mini and
 quartic families, $m=1$--$6$; dotted lines mark $\omega$ at $M_{\max}$ (parabola through the solver's
 $M(\omega)$); open triangle: mini $m=3$ at $\omega=0.5032$, not converged. $\chi^2$ is clipped below
@@ -842,7 +842,7 @@ $R=\max(60,4R_{99})$, $b=2.5$ and 6th-order radial differences. It takes $\beta=
 $k=2$ candidate (gauge violation $<5\times10^{-3}$, scalar fraction $>0.01$) was repeated with $\beta=0.1$
 and with $N_\theta+4$. It counts as confirmed when both reproduce it within $\max(10^{-3},0.15|\chi|)$.
 The table is \texttt{data/solitonic\_campaign\_modes.csv} (it replaces the first-pass table), with figure
-\texttt{figures/solitonic\_campaign.pdf} and raw spectra in \texttt{data/raw/solitonic\_campaign/v2\_spectral/}.
+\texttt{../figures/solitonic\_campaign.pdf} and raw spectra in \texttt{data/raw/solitonic\_campaign/v2\_spectral/}.
 \begin{itemize}
 \item \emph{$k=0$ fundamental}, real to $|\mathrm{Im}\,\chi|<10^{-3}$:
   \begin{itemize}
@@ -873,7 +873,7 @@ The table is \texttt{data/solitonic\_campaign\_modes.csv} (it replaces the first
 \end{itemize}
 
 \begin{figure}[ht]\centering
-\includegraphics[width=\textwidth]{figures/solitonic_campaign.pdf}
+\includegraphics[width=\textwidth]{../figures/solitonic_campaign.pdf}
 \caption{Solitonic $\sigma_0=0.05$ families, $m=1$--$6$, spectral angular basis. Left: $k=0$ fundamental where
 a clean mode was found. Right: growing $k=2$ modes; filled squares are reproduced with gauge source $0.1$ and
 with $N_\theta+4$, open ones are not.}
@@ -1040,7 +1040,7 @@ so it was not used as a pass/fail test. Compact stars ($m=2$, $\omega=0.45$) rem
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/proca_growth_rates.pdf}
+\includegraphics[width=0.8\textwidth]{../figures/proca_growth_rates.pdf}
 \caption{Largest growth rate $\mathrm{Im}\,\chi$ of a $k=0$ (top) and $k=2$ (bottom) perturbation along the Proca families
 $m=1$--$6$ (filled: confirmed; triangles: tentative; open: no growing mode passing the checks; crosses: unresolved).
 Table: \texttt{data/proca/proca\_growth\_summary.csv}.}
@@ -1092,7 +1092,7 @@ plotted as converged when the two grids agree to $10^{-3}$. Data: \texttt{data/p
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{figures/proca_ksector_growth.pdf}
+\includegraphics[width=\textwidth]{../figures/proca_ksector_growth.pdf}
 \caption{Growth rates of the traced growing modes of the Proca families, one panel per $m$, coloured by sector $k$.
 Filled: converged ($N_\theta$ change below $10^{-3}$); open circles: not converged; open triangles: tentative (single
 $m=6$ star, setting-independent but $N_\theta=16\to20$ moves $\chi$ by $(0.7$--$1.9)\times10^{-3}$).}
@@ -1126,5 +1126,458 @@ The picture now resembles the mini scalar families (Sec.~\ref{sec:ksectors}): $m
 $k=2,3,4$ and $m=6$ at least in $k=1$, with growth rates of $0.015$--$0.035$ that change slowly along the family and $\mathrm{Re}\,\chi$
 roughly linear in $k$. The exceptions are $m=1$ (stable throughout) and $m=3$ (no $k=2$ or $k=4$ instability).
 Compact stars ($\omega\lesssim0.55$ for $m\ge4$) need $N_\theta\ge20$.
+
+
+\section{Dirac stars (\texttt{tools/rot\_modes\_dirac.py})}\label{sec:dirac}
+
+\emph{Added 19 December 2026.} Free (non-self-interacting) Dirac stars of the solver: one classical
+spinor of mass $\mu=1$, $\kappa=8\pi$, ground state (\texttt{dirac\_parity}$=-1$), with azimuthal number
+$m=\tfrac12,\tfrac32,\dots,\tfrac{11}{2}$ (\texttt{m\_azimuthal}$=2m$). In the solver's tetrad and gamma
+representation (\texttt{tools/derive\_dirac.py})
+\[
+\Psi=e^{i(m\phi-\omega t)}\,(\psi_1,\psi_2,-i\psi_1^*,-i\psi_2^*),\qquad
+(\gamma^a e_a{}^\mu D_\mu-\mu)\Psi=0,\qquad
+T_{ab}=-\tfrac{i}{4}\sum_{(ab)}\big[\bar\Psi\gamma_aD_b\Psi-(D_a\bar\Psi)\gamma_b\Psi\big],
+\]
+$\bar\Psi=-\Psi^\dagger\gamma^0$. Note that the solver's phase is $e^{i(m\phi-\omega t)}$ (opposite sign of $\omega t$
+to the scalar convention), so the solver reports $J<0$. Frequencies below use $\delta\Psi\propto
+e^{i(m\phi-\omega t)}e^{i(k\phi-\chi t)}$, $\mathrm{Im}\,\chi>0$ unstable.
+
+\subsection*{Formulation}
+\begin{itemize}
+\item \emph{Cartesian tetrad.} The perturbation code works with Cartesian components on the meridional
+  plane $y=0$. The spinor is therefore re-expressed in the tetrad
+  $e_t=f^{-1/2}(\partial_t+W\sin\theta\,\partial_y)$,
+  $e_x=\sqrt{f/(lg)}\,\partial_x$, $e_y=\sqrt{f/l}\,\partial_y$, $e_z=\sqrt{f/(lg)}\,\partial_z$ (the
+  cylindrical orthonormal frame rotated by $\phi$; smooth on the axis), with the Dirac representation
+  $\gamma^t=i\beta$, $\gamma^k=i\beta\alpha_k$. Then $\Psi_{\rm cart}=M(\theta)\Psi_{\rm solver}$, where $M$
+  solves $M\,(\sin\theta\gamma^r+\cos\theta\gamma^\theta)M^{-1}=\gamma^x$ etc.\ (a spin rotation by $\theta$
+  times a change of representation; found numerically, phase fixed by continuity). In this frame
+  $S_z$ and the reflection $z\to-z$ ($\gamma^5\gamma^z$) are diagonal: component $c$ is a smooth function
+  with integer azimuthal number $\ell_c=m-s_c$ ($s_c=\pm\tfrac12$) and a definite equatorial parity, read
+  off from the zeros on $\theta=\pi/2$. $\partial_\phi\Psi_c=i\ell_c\Psi_c$ supplies the out-of-plane
+  derivative. For $m=\tfrac12$ the two $\ell=0$ components are the ones nonzero on the axis.
+\item \emph{Linearisation.} Symmetric tetrad perturbation $\delta e_a{}^\mu=-\tfrac12h^\mu{}_\nu e_a{}^\nu$,
+  for which $\delta\omega_{\mu ab}=\tfrac12e_a{}^\nu e_b{}^\lambda(\nabla_\lambda h_{\nu\mu}-\nabla_\nu h_{\lambda\mu})$ and
+  \[
+  \delta(\text{Dirac})=\gamma^\mu D_\mu\delta\Psi-\mu\,\delta\Psi-\tfrac12h_{\lambda\nu}\gamma^\nu D^\lambda\Psi
+  +\tfrac18\nabla_\lambda h_{\nu\mu}\big(\gamma^\mu\gamma^\nu\gamma^\lambda-\gamma^\mu\gamma^\lambda\gamma^\nu\big)\Psi ,
+  \]
+  exact in any gauge (no Hilbert-gauge vector appears); $\delta\gamma_\mu=\tfrac12h_{\mu\nu}\gamma^\nu$ in $\delta T_{ab}$, and
+  $\delta S_{ab}=\delta T_{ab}-\tfrac12h_{ab}T-\tfrac12g_{ab}\,\delta(g^{cd}T_{cd})$. Unknowns: the ten $h_{ab}$ (Hilbert gauge,
+  same Einstein operator as for the scalar), $\delta\Psi_c$ (charge $+1$, azimuthal number $\ell_c+k$) and
+  $\delta\Psi_c^*$ (charge $-1$, $k-\ell_c$): 18 per point, as for Proca. The Dirac rows are first order in time.
+\item \emph{Grid.} Spectral angular basis of Sec.~\ref{sec:proca} (each spinor component is a ``scalar''
+  group with its own $\ell$), $N_s=100$, $N_\theta=8$, $R=80$, $b=3$ ($N_s=120$, $N_\theta=12$ for
+  $m\ge\tfrac92$); no gauge source or damping needed for the values quoted. Backgrounds: Nr $=300$,
+  $N_\theta^{\rm bg}=41$ ($51$ for $m=\tfrac72,\tfrac92$; $61$ for $\tfrac{11}{2}$), omega continuation.
+  $m=\tfrac12$ from \texttt{examples/dirac\_ground.par}, $m=\tfrac32$ from the solver's built-in seed at
+  $\omega=0.95$; for $m\ge\tfrac52$ the built-in seed fails, and each family was started by multiplying the
+  converged $m-1$ star at $\omega=0.75$ by $\sin\theta$ (\texttt{bump\_m.py}, $r$ stretched by 1.2--1.25).
+  So the $m\ge\tfrac52$ families cover $\omega\le0.75$ only.
+\end{itemize}
+
+\subsection*{Validation}
+\begin{itemize}
+\item Background Dirac residual on the mode grid: $10^{-5}$ of $\max|\Psi|$; tetrad orthonormal to
+  $4\times10^{-16}$; $\mathrm{Im}\,T_{ab}/|T|=10^{-8}$.
+\item $m=\tfrac12$, $\omega=0.90$, $k=0$: $\chi=0.032954$, $0.032945$ (finite differences $(80,12)$, $(120,16)$),
+  $0.032949$, $0.032944$ (spectral $(80,6)$, $(120,8)$); gauge violation $3\times10^{-5}$.
+\item \textbf{$\chi^2=0$ at the mass maximum.} $m=\tfrac12$: $\chi^2$ changes sign at $\omega=0.7937$; the same
+  backgrounds have $M_{\max}=0.7543$ at $\omega=0.7942$. $m=\tfrac32$: $\chi^2=0$ at $\omega=0.6215$,
+  $M_{\max}=1.67165$ at $\omega=0.6180$ (the mass is flat there: $M$ changes by $3\times10^{-5}$ between 0.615 and 0.62).
+\item $k=2$ bar-type modes are reproduced across grids: $m=\tfrac32$, $\omega=0.90$: $0.036794+0.015287i$ on
+  $(100,8)$, $(100,10)$, $(120,12)$ and with gauge source $\beta=0.05$, damping $0.5$ (all to $10^{-6}$; gauge
+  violation $10^{-6}$). $m=\tfrac52$, $\omega=0.75$: $0.0790004+0.0200144i$ / $0.0790014+0.0200117i$
+  ($(100,8)$/$(120,12)$). $m=\tfrac72$, $\omega=0.60$: $0.107670+0.018266i$ / $0.107681+0.018248i$.
+  $m=\tfrac{11}2$, $\omega=0.75$: $0.05692+0.01752i$ / $0.05696+0.01742i$ ($(120,12)$/$(140,14)$).
+\end{itemize}
+
+\subsection*{Results}
+All frequencies are in \texttt{data/dirac/dirac\_modes.csv} (raw eigenvalue lists in \texttt{data/dirac/raw/},
+backgrounds in \texttt{data/dirac/backgrounds/}); Fig.~\ref{fig:dirac}.
+
+\emph{$k=0$, fundamental $\chi_0^{(0)}$.}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$m$ & $\omega$: $\chi$ & notes\\
+\midrule
+$\tfrac12$ & .90: .03294, .86: .03794, .82: .03213, .80: .01733, .795: .00856, .79: $0.0144i$, .78: $0.0296i$ & $M_{\max}$ at .7942\\
+$\tfrac32$ & .95: .01186, .90: .02130, .80: .03179, .70: .02857, .65: .01914, .63: .01101, .62: $0.0049i$, .60: $0.0203i$ & $M_{\max}$ at .6180\\
+$\tfrac52$ & .75: .02723, .70: .02806, .65: .02724, .60: .02412 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac72$ & .75: .02233, .70: .02367, .65: .02393, .60: .02211 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac92$ & .75: .01870, .70: .02003, .65: .02055, .60: .01981 & no $M_{\max}$ for $\omega\ge0.50$\\
+$\tfrac{11}2$ & .75: .0160 (gauge violation $4\times10^{-4}$) & \\
+\bottomrule
+\end{tabular}
+\end{center}
+For $m\ge\tfrac52$ the mass still grows at $\omega=0.50$ with $|J|/M^2\to1^+$ (1.005 for $m=\tfrac52$), like the
+scalar $m\ge2$ families that end at extremal Kerr (Sec.~\ref{sec:branches}), and the fundamental stays
+real down to $\omega=0.60$. At $\omega\le0.55$ the $k=0$ spectrum of these compact stars (light rings, and an
+ergoregion for $\omega\lesssim0.63$) is not resolved: the candidate near $\chi\approx0.02$ moves with the
+constraint damping ($0.0197+0.0008i$ for damping $0.2$, $0.0205+0.0018i$ for $0.4$ at $m=\tfrac52$,
+$\omega=0.55$, grid $(140,12)$), so whether these stars carry the oscillatory $k=0$ instability seen for scalar
+$m\ge3$ stars is open.
+
+\emph{$k=2$: a bar-type instability for every $m\ge\tfrac32$, none for $m=\tfrac12$.}
+\begin{itemize}
+\item $m=\tfrac12$ (scanned at $\omega=0.90$, $0.80$ with targets $-0.12\le\mathrm{Re}\,\chi\le0.12$,
+  $\mathrm{Im}\,\chi$ up to $0.03$): no gauge-clean growing mode; the physical $k=2$ modes are real
+  (e.g.\ $\omega=0.90$: $-0.0686$, $-0.0717$, $0.0726$, $0.0845$). The ground state behaves like the
+  Proca $m=1$ star, not the scalar $m=1$ star.
+\item $m=\tfrac32$: one clean, converged growing mode along the whole sampled family,
+  $\chi=0.01617+0.00727i$ ($\omega=0.95$), $0.03679+0.01529i$ (0.90), $0.06274+0.02363i$ (0.85),
+  $0.09510+0.03171i$ (0.80), $0.1353+0.0389i$ (0.75), $0.1854+0.0448i$ (0.70). Its growth rate rises
+  monotonically towards compact stars; it is present already at $\omega=0.95$, without light ring or ergoregion.
+  (Tracking further, $\omega\le0.65$, became too slow: shift-invert targets at $\mathrm{Re}\,\chi>0.2$ need
+  $>1$\,h per star.)
+\item $m=\tfrac52$--$\tfrac{11}{2}$ ($\omega=0.75\to0.55$): a growing mode in every star,
+  $\mathrm{Im}\,\chi\approx0.011$--$0.026$, with $\mathrm{Re}\,\chi/2$ (the pattern speed) well below
+  $\omega/m$. Values are in the CSV; e.g.\ $\omega=0.75$: $0.07900+0.02001i$ ($\tfrac52$), $0.05546+0.01129i$
+  ($\tfrac72$), $0.06876+0.01922i$ ($\tfrac92$), $0.0569+0.0175i$ ($\tfrac{11}{2}$). These families may carry more
+  than one growing $k=2$ mode (e.g.\ $m=\tfrac92$, $\omega=0.75$ also has $0.04241+0.00637i$); the one tracked is
+  the most unstable found near the targets scanned, so the growth rates are lower bounds.
+\item There are also growing candidates with $\mathrm{Re}\,\chi<0$ ($-0.06$ to $-0.12$, $\mathrm{Im}\,\chi\approx0.005$--$0.028$)
+  with gauge violation $10^{-4}$--$10^{-3}$ for compact $m\ge\tfrac52$ stars. At $m=\tfrac32$, $\omega=0.90$ the
+  analogous one ($-0.1192+0.0006i$) is not reproduced on $(120,12)$; these are not counted.
+\end{itemize}
+No published linear or nonlinear stability analysis of spinning Dirac stars was found to compare with.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/dirac_modes.pdf}
+\caption{Rotating Dirac stars. (a) Square of the fundamental $k=0$ frequency; it crosses zero at the mass
+maximum for $m=\tfrac12$ and $\tfrac32$. (b) Growth rate of the tracked $k=2$ bar-type mode.}
+\label{fig:dirac}
+\end{figure}
+
+\section{Dipolar stars}\label{sec:dipolar}
+
+\emph{Added 19 December 2026.} Stars whose matter field is odd under the reflection $z\to-z$ through the
+equatorial plane: two lobes of opposite phase on the symmetry axis. Six families, all with $\mu=1$,
+$\kappa=8\pi$, no self-interaction, built from the parameter files of the dipolar-star threads
+(\texttt{boson\_star\_dipolar/data/} in the project files):
+\begin{itemize}
+\item scalar $m=0$ (static dipole, \texttt{scalar\_parity}$=-1$) and $m=1$ (spinning dipole);
+\item Proca $m=0$ two-lobe star (\texttt{proca\_parity}$=+1$ with \texttt{proca\_seed\_dipole}$=1$: the
+  vector is $\simeq\psi\cos\theta\,e_z$, so $A_t$ is odd under $z\to-z$) and the spinning Proca dipole $m=1$
+  (\texttt{proca\_parity}$=-1$);
+\item Dirac $m=\tfrac12$ and $m=\tfrac32$ dipoles (\texttt{dirac\_parity}$=+1$, \texttt{dirac\_seed\_cos}$=1$).
+\end{itemize}
+Backgrounds: $N_r=300$, $N_\theta^{\rm bg}=41$ (Dirac $m=\tfrac12$: $160\times21$; $m=\tfrac32$: $240\times31$, as in
+the original families), omega continuation from $\omega=0.95$ down to just beyond the mass maximum.
+
+\subsection*{What changes in the method}
+Nothing structural. The background field now has equatorial parity $-1$; the metric is still even. The
+linear perturbations therefore still split into two decoupled sectors under $z\to-z$, but the matter
+perturbation carries the \emph{opposite} parity to the metric relative to the even-parity case:
+\begin{itemize}
+\item \texttt{eq\_sector}$=+1$: $h_{ab}$ even (as before), $\delta\varphi$ odd like the background. This sector holds
+  the U(1) phase mode and the turning-point mode ($\chi^2=0$ at $M_{\max}$).
+\item \texttt{eq\_sector}$=-1$: $h_{ab}$ odd, $\delta\varphi$ even. Then $\delta|\varphi|^2=2\,\mathrm{Re}(\varphi_0^*\delta\varphi)$ is odd: the
+  sector in which charge moves from one lobe to the other. It also holds the translation of the star along $z$
+  (a zero mode).
+\end{itemize}
+Code: \texttt{Problem(scalar\_parity=None)} reads the parity off the background ($\varphi=0$ on the equator) and
+sets the equatorial parities of the background spline, of $\varphi_0$ and of $\delta\varphi$;
+\texttt{ProcaProblem(proca\_parity=None)} does the same from $A_t$; the Dirac code already took the parity of each
+spinor component from the zeros on the equator. While doing this, the $r\to-r$ extension of the background
+splines was found to use $F(r,\tfrac\pi2-\theta)$ instead of $F(r,\pi-\theta)$; it only affected the first solver cell
+at the origin, and the $m=1$, $\omega=0.95$, $k=0$ value $0.011728$ is unchanged. Drivers and scripts:
+\texttt{tools/dipolar\_campaign/} (branch \texttt{claude/project-thread-vxaul0}). Data:
+\texttt{data/dipolar/dipolar\_modes.csv}, raw eigenvalue lists \texttt{data/dipolar/raw/}; Fig.~\ref{fig:dipolar}.
+
+Grids: spectral $(N_s,N_\theta)=(120,8)$, $R=150$, $b=4$ for scalar stars; Proca $(120,8)$, $R=80$, $b=3$, gauge
+source $\beta=0.05$, damping $0.5$; Dirac $(100,8)$, $R=80$, $b=3$. Growing modes were searched for at
+$\omega=0.90$ in every sector $k=0,1,2$, both \texttt{eq\_sector}s, with shift-invert targets
+$|\mathrm{Re}\,\chi|\le0.12$, $\mathrm{Im}\,\chi\le0.03$ ($k=-1$ is not separate: $\chi_{-k}=-\chi_k^*$), and then followed
+along each family by continuation.
+
+\subsection*{Validation}
+\begin{itemize}
+\item Scalar $m=0$, $\omega=0.90$: fundamental $\chi=0.017725$ $(120,8)$, $0.017728$ $(160,12)$; the growing
+  \texttt{eq\_sector}$=-1$ mode $0.029368+0.016482i$ on $(120,8)$, $(160,12)$, with constraint damping $0.2$ and with
+  $R=100$ (all to $10^{-6}$, gauge violation $2\times10^{-6}$).
+\item \textbf{$\chi^2=0$ at the mass maximum}, for all six families (backgrounds' $M_{\max}$ from a parabola through
+  models $0.0025$--$0.005$ apart):
+  \begin{center}\small
+  \begin{tabular}{lll}
+  \toprule
+  family & $\chi^2=0$ at $\omega=$ & $M_{\max}$ at $\omega=$\\
+  \midrule
+  scalar $m=0$ & $0.8351$ & $0.8349$ ($M=1.0346$)\\
+  scalar $m=1$ & $0.7926$ (between $0.795$ and $0.79$, $(160,12)$) & $0.7925$ ($1.8017$)\\
+  Proca $m=0$ & $0.8335$ & $0.8333$ ($1.1537$)\\
+  Proca $m=1$ & $0.757$--$0.760$ & $0.7594$ ($1.3560$)\\
+  Dirac $m=\tfrac12$ & $0.8041$ & $0.8043$ ($1.1523$)\\
+  Dirac $m=\tfrac32$ & $0.7650$ ($\chi=0.00024$ at $0.765$) & $0.7655$ ($1.9960$)\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  (Scalar $m=1$: on $(120,8)$ the fundamental collides near $M_{\max}$ with a spurious pair $\pm0.0004$--$0.001$
+  from the U(1) Jordan block; the phase fix of Sec.~\ref{sec:algorithm} is weaker here because it divides
+  by $\varphi_0$, which vanishes on the equator. Use $(160,12)$ there.)
+\end{itemize}
+
+\subsection*{Results}
+\emph{1. All four scalar and Dirac dipoles have a growing ``lobe-exchange'' mode, already at $\omega=0.95$} (Proca dipoles too: see 3).
+It lives in \texttt{eq\_sector}$=-1$, $k=0$, and comes as a quartet $\pm\mathrm{Re}\,\chi+i\,\mathrm{Im}\,\chi$ (with the decaying
+partners): an oscillation of charge between the two lobes with growing amplitude. So the dipole should collapse
+into a single-lobe (fundamental) star, as seen in the evolutions of mini dipolar stars by Ildefonso et al.\
+(arXiv:2307.00044), where the dipoles without self-interaction decay. The mode is present on the whole sampled
+family, on both sides of $M_{\max}$:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+family & $\chi$ (lobe exchange) at $\omega$\\
+\midrule
+scalar $m=0$ & .95: $0.01486+0.00667i$; .90: $0.02937+0.01648i$; .85: $0.04302+0.03018i$; .80: $0.05435+0.04977i$\\
+scalar $m=1$ & .95: $0.01031+0.00333i$; .90: $0.02032+0.00747i$; .80: $0.03914+0.01784i$; .72: $0.05207+0.02734i$\\
+Dirac $m=\tfrac12$ & .95: $0.01469+0.00615i$; .90: $0.02881+0.01412i$; .80: $0.05487+0.03558i$; .76: $0.06467+0.04651i$\\
+Dirac $m=\tfrac32$ & .95: $0.01012+0.00310i$; .90: $0.01959+0.00646i$; .80: $0.03616+0.01284i$; .76: $0.04158+0.01387i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rates of the $m=0$ scalar and $m=\tfrac12$ Dirac dipoles are close, and so are those of the spinning scalar
+$m=1$ and Dirac $m=\tfrac32$ dipoles; in both pairs the second has the larger angular momentum and the smaller rate.
+
+\emph{2. Spinning dipoles also have non-axisymmetric instabilities.} Scalar $m=1$: a $k=1$ mode
+($-0.01828+0.00313i$ at .95, $-0.03775+0.00722i$ at .90, $-0.08305+0.01807i$ at .80, $-0.11969+0.02668i$ at .74)
+and a $k=2$ bar mode ($-0.01320+0.00464i$ at .95, $-0.03023+0.00977i$ at .90, $-0.09700+0.02291i$ at .78,
+$-0.13584+0.02697i$ at .74), plus partners of each in the other \texttt{eq\_sector} at $\omega=0.90$
+($k=1$: $-0.04182+0.00589i$; $k=2$: $-0.02910+0.00830i$). Dirac $m=\tfrac32$ (Dirac phase convention, so the
+sign of $\mathrm{Re}\,\chi$ is opposite): $k=1$ $0.03657+0.00687i$ (.90; $(140,12)$ agrees to $10^{-6}$) to $0.09517+0.02115i$ (.76); $k=2$
+$0.02912+0.00980i$ (.90) to $0.09476+0.02407i$ (.77); other sector at .90: $k=1$ $0.04049+0.00505i$, $k=2$ $0.02827+0.00767i$. The static
+dipoles (scalar $m=0$, Dirac $m=\tfrac12$) have no growing $k=1$ or $k=2$ mode at $\omega=0.90$; their $k=1$ sector
+only shows the split zero modes (translation, and for $m=0$ the rotation of the dipole axis) at $|\chi|<10^{-3}$.
+
+\emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
+spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
+
+\emph{(a) Proca $m=0$: spurious Lorenz-violating modes.} With the formulation of Sec.~\ref{sec:proca} (no
+Lorenz term) every $m=0$ Proca star, the non-dipolar prolate $m=0$ star included, carries a set of real
+eigenvalues ($0.0018$, $0.0095$, $0.0134$, $0.0202$ at $\omega=0.90$) with Lorenz violation
+$|\delta Z|/|\nabla\delta A|\sim0.7$ and gauge violation $\sim5\times10^{-2}$. Their eigenvectors sit near the
+axis inside the lobes ($r\approx6$--10). They do not move with constraint damping or the gauge source,
+they appear on the finite-difference grid as well as the spectral one and in the Cowling approximation
+($\kappa=0$), but not in flat space (background fields scaled by $10^{-9}$). The divergence identity
+$\nabla^b\delta P_b=-\mu^2\delta Z$ holds to the same accuracy ($2$--$9\times10^{-3}$ at $4<r<12$ on $(120,8)$)
+for the $m=0$, prolate and $m=1$ stars, so there is no $m=0$-specific error in the Proca rows: these are
+modes of the discrete operator in which $\delta Z\neq0$, which the continuum identity excludes but the
+discretisation does not. They move when a Lorenz term $c\,\nabla_b\delta Z$ is added, which confirms what they
+are. With $c=1$ and Lorenz damping $0.5$ (\texttt{lorenz\_c=1, lorenz\_damp=0.5}; \texttt{LC=1 LD=0.5} in
+\texttt{eig\_spec.py}) they leave the region $|\chi|<0.1$, and the $m=0$ lobe-exchange mode appears clean:
+$\chi=0.028827+0.013212i$ at $\omega=0.90$ (gauge and Lorenz violation $2\times10^{-5}$), unchanged to
+$10^{-6}$ for $c=1,2$, Lorenz damping 0.5, 1, constraint damping 0.2, 0.5, $\beta=0.05,0.1$ and the mode
+grid $(160,12)$. Without the cure it hybridises with the spurious modes (a dirty $0.0217+0.0120i$). The
+phase fix must stay off for $m=0$ Proca: it divides by background components that vanish in places.
+For Proca stars with $m\ge1$ the cure changes nothing (the $m=1$ lobe-exchange mode at $\omega=0.76$ is
+$0.058964+0.027211i$ without it and $0.058962+0.027212i$ with it), so it can be used throughout.
+
+\emph{(b) Proca $m=1$: the earlier scans at $\omega=0.90$ simply missed the lobe-exchange mode} (their targets
+were too far away). A scan of the compact star $\omega=0.76$ found it, and it was traced back up the family.
+The near-zero $k=1$ pair $\pm0.0033+0.0010i$ in \texttt{eq\_sector}$=+1$ (and its $m=0$ twin
+$\pm0.0032+0.0010i$, which moves the same way: $0.0028+0.0007i$ at damping 0.2, $0.0005+0.0003i$ at 0) is not physical: it follows the constraint damping
+($0.0004+0.0004i$ at damping 0, $0.0021+0.0003i$ at 0.05, $0.0033+0.0010i$ at 0.5, $0.0036+0.0013i$ at 1),
+so it is a translation zero mode split by the discretisation. The $k=0$, \texttt{eq\_sector}$=-1$ pair
+$\pm0.0036+0.0011i$ is its $z$-translation partner. By contrast the small $k=1$, \texttt{eq\_sector}$=-1$ mode
+$-0.001848+0.001604i$ at $\omega=0.90$ is physical: it is unchanged (to $10^{-5}$) for damping 0.2, 0.5, 1 and
+$\beta=0.05$, 0.1, and it is the diffuse end of a branch that grows continuously to $-0.0219+0.0078i$
+at $\omega=0.76$, where it is unchanged under $N_\theta=12\to16$, damping 0.3, $\beta=0.1$ and $c=2$.
+The $k=2$ sector and $k=1$, \texttt{eq\_sector}$=+1$ have no growing mode at $\omega=0.90$, 0.81 or 0.76
+(a $k=2$ candidate $0.0102i$ at 0.76 with gauge violation $10^{-3}$ vanishes at damping 0.3).
+Grids: spectral $(120,12)$, $R=80$, $b=3$, $\beta=0.05$, damping 0.5, $c=1$, Lorenz damping 0.5.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+mode & $\chi$ at $\omega$\\
+\midrule
+$m=0$ lobe exchange & .95: $0.01467+0.00593i$; .90: $0.02883+0.01321i$; .85: $0.04286+0.02150i$; .826: $0.05062+0.02445i$\\
+$m=1$ lobe exchange & .95: $0.01444+0.00555i$; .90: $0.02782+0.01155i$; .81: $0.04898+0.02238i$; .76: $0.05896+0.02721i$;\\
+ & .72: $0.06587+0.02867i$; .70: $0.06870+0.02732i$\\
+$m=1$, $k=1$ (\texttt{eq\_sector}$=-1$) & .90: $-0.00185+0.00160i$; .84: $-0.00610+0.00372i$; .81: $-0.01001+0.00510i$;\\
+ & .76: $-0.02194+0.00779i$; .72: $-0.04361+0.00980i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Proca lobe-exchange rates are close to those of the scalar $m=0$ and Dirac $\tfrac12$ dipoles, and unlike
+the scalar case the spinning Proca dipole is about as unstable as the static one. At $\omega=0.70$ the gauge
+violation of the $m=1$ modes reaches $10^{-4}$ and the $k=1$ trace jumps in $\mathrm{Re}\,\chi$, so the most
+compact values are less certain. The $m=0$ two-lobe star has $A_t$ odd but $A_z$ even under $z\to-z$, so
+$|A|^2$ need not vanish on the equator; the instability is there all the same.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/dipolar_modes.pdf}
+\caption{Dipolar stars. (a) Square of the fundamental $k=0$ frequency (metric even under $z\to-z$); dotted
+lines mark each family's mass maximum. (b) Growth rates of the growing modes: lobe exchange ($k=0$, metric
+odd; solid), $k=1$ (dashed) and $k=2$ (dash-dotted).}
+\label{fig:dipolar}
+\end{figure}
+
+\section{Resolution requirements: a rule of thumb}\label{sec:resolution}
+
+\emph{Added 19 December.} To turn the scattered convergence checks of the earlier sections into
+a rule, the same mode was recomputed on twelve stars over a ladder of grids: Dirac
+$m=\tfrac12$ ($\omega=0.90$, $0.80$), $\tfrac32$ ($0.90$ bar mode, $0.65$), $\tfrac92$ ($0.65$),
+$\tfrac{11}{2}$ ($0.75$ bar mode); Proca $m=1$ ($0.90$, $0.70$); mini $m=1$ ($0.90$ $k=0$ and bar
+mode, $0.80$) and the growing $k=0$ mode of mini $m=3$ at $\omega=0.66$. All use the spectral
+angular basis, radial order 4, one shift-invert target at the known $\chi$. The radial ladder is
+$N_s=40,60,80,120,160$ at fixed $N_\theta$, the angular ladder $N_\theta=4,\dots,16$ at $N_s=120$, and
+the reference is the Richardson extrapolation of $N_s=160$ and $200$ (with $N_\theta+4$). Outer radius
+and stretch were varied on three stars, and the background grid on two. Data:
+\texttt{resolution/resolution\_ladder.json}; figure script \texttt{resolution/resolution\_fig.py}.
+
+\paragraph{The radial grid.} With $r=R\sinh(bs)/\sinh b$ the spacing is
+\begin{equation}
+ h(r)=\frac{b}{N_s}\sqrt{r_0^2+r^2},\qquad r_0=\frac{R}{\sinh b},
+\end{equation}
+uniform ($h_0=b r_0/N_s$) inside $r_0$ and logarithmic ($h/r=b/N_s$) outside. For $R=80$, $b=3$:
+$r_0=8$, $h_0\approx 24/N_s$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/resolution_rule.pdf}
+\caption{Relative error of $\chi$ against the radial points $N_s$ (left, $N_\theta=8$, or 12 for $m\ge 3$)
+and against $N_\theta-2m$ (right, $N_s=120$). Blue: diffuse stars; red: compact ($C>0.1$) or
+light-ring stars. $^\ast$: within $0.01$--$0.03$ in $\omega$ of the family's $M_{\max}$. Errors below
+$3\times10^{-6}$ are drawn at that floor.}
+\label{fig:resolution}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{enumerate}
+\item \textbf{Radial convergence is clean fourth order} (fig.~\ref{fig:resolution}), so two radial
+ resolutions give an extrapolation: $\chi_\infty\simeq\chi_{160}+0.463(\chi_{160}-\chi_{120})$. Checked
+ against $N_s=200$ it is good to $\le10^{-4}$ (Proca $0.70$: $7\times10^{-5}$; mini $m=1$, $0.80$:
+ $5\times10^{-5}$; Dirac $\tfrac12$, $0.80$: $10^{-4}$). The two compact tori (Dirac $\tfrac32$ at
+ $0.65$, mini $m=3$) converge more slowly than fourth order below $10^{-3}$, apparently because of a floor of
+ a few $10^{-4}$ from interpolating the background.
+\item \textbf{Diffuse stars are cheap.} For $C\lesssim0.08$, no light ring and far from $M_{\max}$,
+ $N_s=80$ gives $\le2\times10^{-4}$ and $N_s=120$ gives $\le3\times10^{-5}$ ($h_0\lesssim0.2$, i.e.\ at least
+ 8--10 points across the smallest matter length $\ell$, the smaller of the half-maximum width of the
+ matter density and its 90\%$\to$10\% fall-off; $\ell\approx(0.2$--$0.4)R_{99}$).
+\item \textbf{Compact stars, and stars near $M_{\max}$, need 2--3 times more points.} At $N_s=160$ their
+ error is $4\times10^{-4}$--$6\times10^{-3}$, and reaching $10^{-3}$ unextrapolated takes $N_s\approx250$.
+ Neither $R_{99}$ nor $C$ alone predicts the difficulty: the worst cases are stars whose matter peaks at or
+ near the centre and that sit near $M_{\max}$ (Dirac $\tfrac12$ at $0.80$, mini $m=1$ at $0.80$) and the
+ light-ring Proca star at $0.70$; the compact $m\ge3$ tori are 5--10 times better at the same $C$. Near
+ $M_{\max}$ part of this is structural: a fixed error in $\chi^2$ gives a relative error in $\chi$ that grows like
+ $1/\chi^2$.
+\item \textbf{Growing non-axisymmetric modes converge much faster than the $k=0$ fundamental}
+ ($k=2$: $5\times10^{-5}$ already at $N_s=40$ for Dirac $\tfrac32$ and mini $m=1$ at $0.90$): their frequency is not
+ a near-cancellation.
+\item \textbf{Angular convergence is spectral} and sets in once $N_\theta\ge2m+4$ (error
+ $\le2\times10^{-4}$); $N_\theta=2m+1$ to $2m+2$ gives $10^{-3}$--$5\times10^{-3}$, and $N_\theta<2m$ gives 10\% or more. $k=2$ does
+ not change this. The finite-difference angular grid needed $N_\theta=24$--32 for the same job at $m=2,3$.
+\item \textbf{Outer radius.} The matter part of a bound mode decays like $e^{-\kappa r}$ with
+ $\kappa=\sqrt{\mu^2-(\omega+|\mathrm{Re}\,\chi|)^2}$. Dirac $\tfrac32$ bar mode ($R_{99}=16$, $1/\kappa=2.9$):
+ $R=20,30,40,60$ give $8\times10^{-3},10^{-3},2\times10^{-4},3\times10^{-5}$; Dirac $\tfrac12$ at $0.90$: $3\times10^{-4}$ at $R=20$
+ and $<5\times10^{-5}$ beyond. So $R\gtrsim r_{10}+10/\kappa$, about $4$--$5R_{99}$. A larger $R$ at fixed $N_s$ costs
+ core resolution ($R=120$ doubled the error of the compact Dirac star). If $\omega+|\mathrm{Re}\,\chi|\ge\mu$ the
+ mode is not bound and a residual $R$-dependence is the symptom.
+\item \textbf{Stretch} $b=3$--5 is equivalent for $R=60$--80; $b=2$ makes $h_0$ too coarse and lost 6\% on the
+ compact Dirac star. Choose $b$ so that $r_0$ is comparable to the outer edge of the matter.
+\item \textbf{Background resolution is rarely the bottleneck.} Re-solving two stars on $150\times21$, $200\times31$,
+ $300\times41$ and $400\times61$ solver grids moved $\chi$ by $4\times10^{-4}$ (compact Dirac $\tfrac32$) and $6\times10^{-5}$
+ (Dirac $\tfrac12$ near $M_{\max}$) between $150\times21$ and $400\times61$, and by $\le5\times10^{-5}$ from
+ $200\times31$ on. Exceptions found in other sections: compact Proca stars ($\omega\le0.70$) need
+ $400\times61$, or spurious complex eigenvalues appear (sec.~\ref{sec:proca}), and thin-wall solitonic stars need
+ order-6 interpolation and a small Klein--Gordon residual.
+\item \textbf{Diagnostic.} The gauge violation of a resolved physical mode falls with resolution
+ ($10^{-4}$--$10^{-7}$); a candidate with $\mathrm{gv}\gtrsim10^{-3}$ at $N_s\ge120$ is under-resolved or not physical.
+\end{enumerate}
+
+\paragraph{Rule of thumb} (target $10^{-3}$ in $\chi$; $\mu=1$ units, radii as in the solver output):
+\begin{itemize}
+\item \emph{Background:} $N_r\ge200$, $N_\theta\ge31$; $300$--$400\times41$--61 for compact Proca, thin-wall
+ solitonic or light-ring stars. Keep the solver residual well below the target.
+\item \emph{Outer radius and stretch:} $R=\max(60,\,r_{10}+10/\kappa)\approx4$--$5R_{99}$; $b=3$ ($b=2.5$ at $R=60$).
+\item \emph{Angular functions:} $N_\theta=2m+4$, rounded up to an even number; $+2$ for stars with a light ring.
+\item \emph{Radial points (at $R=80$, $b=3$):} diffuse stars ($C<0.1$, no light ring, more than $0.05$ in $\omega$ from
+ $M_{\max}$) $N_s=80$--120; everything else $N_s=120$ and $160$ with the Richardson extrapolation above, which
+ is good to $10^{-4}$. For a different $R$ or $b$, scale $N_s$ so that $h$ at the matter peak is unchanged.
+\item \emph{Gauge and constraint modes} are not a resolution problem: compact Proca and solitonic stars need
+ \texttt{gsrc} and \texttt{damp} (secs.~\ref{sec:proca}, \ref{sec:spectral}), and the $\beta$-invariance test.
+\item \emph{Cost} (one target, 4 eigenvalues; Dirac or Proca, 18 unknowns): $120\times8$ 1.5\,GB, 30\,s;
+ $160\times12$ 5\,GB, 80\,s; $200\times12$ 6.4\,GB; $200\times16$ about 8\,GB, 2\,min. Scalar stars about half. On a 15\,GB machine
+ run one job of $200\times12$ or larger at a time.
+\end{itemize}
+
+\paragraph{Consequences for values quoted above.} Values computed at $100$--$120$ radial points for compact
+stars carry errors of up to a few per cent: Dirac $\tfrac12$ at $0.80$ is $0.01733$ (extrapolated), not
+$0.01795$ ($100\times8$); Dirac $\tfrac92$ at $0.65$ is $0.02055$, not $0.02046$; Proca $m=1$ at $0.70$ is
+$0.05624$, not $0.05635$. The shift of the Dirac $\tfrac12$ zero crossing of $\chi^2$ is about $4\times10^{-4}$
+in $\omega$, so the agreement with $M_{\max}$ stands. Bar-mode growth rates are unaffected at the
+quoted digits.
+
+\paragraph{Solitonic stars.} The solitonic $m=1$, $\omega=0.30$ mode is real: the solitonic campaign
+reproduces $\chi\approx0.1028$--$0.1031$ on finite-difference $(160,32)$ and $(200,32)$ and spectral $(200,12)$ grids
+($0.10307-0.00076i$), invariant under the gauge source ($\beta=0.05,0.1,-0.05$), with $\beta=0.05$, damping 0.5,
+6th-order differences, $R=60$, $b=2.5$; without the gauge source it is hidden among gauge and constraint modes.
+It was left out of this study's ladder because \texttt{tools/eig\_spec.py} with nominally the same settings, on
+independently solved backgrounds of the same star ($250\times41$ and $400\times41$; $M=1.74952$ on both), returned
+only gauge and constraint modes near it (gv $\ge2\times10^{-3}$, $\mathrm{Im}\,\chi\approx-0.03$). Since the background
+resolution made no difference, the cause is a difference between the two drivers, still to be found; it is not
+evidence against the mode. Until then, use the campaign's driver and settings for compact solitonic stars.
+
+\section{Cross-thread audit of open items (20 December)}\label{sec:audit}
+Each mode campaign left items open, and several later campaigns found fixes that the earlier ones never used:
+the spectral angular basis (Proca), the gauge source $\beta$ with constraint damping and sixth-order radial
+stencils (solitonic), the Lorenz cure $\texttt{LC}=1$, $\texttt{LD}=0.5$ (dipolar Proca) and the $N_\theta$ rule
+(resolution study). We re-ran the open items with these fixes (driver \texttt{tools/audit\_1220/}, table
+\texttt{data/audit\_1220/audit\_modes.csv}, raw output \texttt{data/audit\_1220/raw/}).
+
+\paragraph{Driver safety.} \texttt{eig\_spec.py} applied the phase fix by default, also for $k\neq0$, where it is
+wrong (\S\ref{sec:proca}). Every campaign that used it for $k\neq0$ already set \texttt{PF=0}, so no stored value
+changes, but the driver now ignores \texttt{PF} for $k\neq0$.
+
+\paragraph{Proca $m=1$, compact end.} Sixth-order radial stencils (the solitonic thin-wall fix) converge much faster
+than fourth order on the spectral grid: at $\omega=0.70$, $N_s=120$ gives $0.05639$ against the reference $0.05624$
+(fourth order needs $N_s=160$ for $3\times10^{-4}$, and $N_s=100$ is $2\times10^{-3}$ off). At $\omega=0.65$ the
+sixth-order pair $N_s=120,160$ extrapolates to $\chi=0.04855$, real to $2\times10^{-4}$: this confirms the old
+finite-difference value $0.0486$ and settles the ``unresolved imaginary part'' as numerical. At $\omega=0.62$ and
+$0.60$ the mode is found only with the Lorenz cure added ($0.0436$ and $0.0442$ at $N_s=160$, still moving by
+$\sim2\times10^{-3}$ with $N_s$; without the cure the $0.60$ mode splits into a complex pair). At $\omega\le0.58$
+no clean mode is found, so $\chi^2\to0$ at $M_{\max}$ ($\omega=0.551$) is still unchecked.
+
+\paragraph{Proca $m=2$, $k=0$ at $\omega=0.50$.} The purely imaginary growing mode $0.0129i$ (single star) is
+reproduced without the Lorenz cure ($0.0125i$) but is absent with it; at $\omega=0.55$ the analogous imaginary
+eigenvalues move by 15\% with the cure or with damping $0.3$. The $m=2$ family has no mass maximum above
+$\omega=0.40$, so we regard this $k=0$ ``instability'' as spurious (Lorenz-violating), not as physics.
+
+\paragraph{Proca $m=2$ bar mode at $\omega=0.50$.} The two stored values disagreed. At $N_s=80$ the spectrum is
+identical for $N_\theta=16$ and $20$ and contains both: the bar branch continued from $\omega=0.55$ is
+$\chi=-0.3076+0.0337i$ (damping $0.3$: $-0.3044+0.0375i$, unchanged by $\beta=0.1$), while $-0.2753+0.0096i$, the
+value on the tracked branch, is a different weaker mode, i.e.\ a branch switch. The bar instability therefore
+continues to $\omega=0.50$ with $\mathrm{Im}\,\chi=0.034$--$0.037$; at $0.45$ several growing modes appear
+and the branch is unresolved.
+
+\paragraph{Dirac stars: sixth-order stencils.} Gauge source and damping alone do not separate the compact-end
+fundamental (the $m=5/2$, $\omega=0.55$ candidate at fourth order moves from $0.0184+0.0048i$ to $0.0238+0.0072i$
+as the damping goes from 0.3 to 0.8; a few star-independent spurious eigenvalues, $\approx0.005+0.0037i$ and
+$0.0095+0.006i$, recur for every $m$ and $\omega$). With sixth-order radial stencils (\texttt{ORD=6}, spectral
+$160\times12$, $\beta=0.05$) a clean mode appears: $\omega=0.55$: $\chi=0.02117$ ($m=5/2$; damping 0.3 gives
+$0.02109$), $0.02071$ ($7/2$), $0.01814$ ($9/2$, $N_\theta=16$); $\omega=0.50$: $0.01658$ ($7/2$, $\mathrm{Im}\,\chi=7\times10^{-4}$,
+indicative); $m=5/2$ at $0.50$ is still unresolved. Sixth order also corrects the stored table: diffuse stars
+($\omega\ge0.65$) agree within $2\times10^{-4}$, but at $\omega=0.60$ the stored values are low by about $10^{-3}$
+($5/2$: $0.02521$, converged between $N_s=120$ and $160$, against $0.02412$; $7/2$: $0.02301$ against $0.02211$).
+For $m=1/2$ the zero of $\chi^2$ moves from $\omega=0.7937$ to $0.7942$, exactly the mass maximum
+($\chi=0.01735$, $0.00674$, $0.01558i$ at $\omega=0.80$, $0.795$, $0.79$); for $m=3/2$ it moves from $0.6215$ to
+$\approx0.6209$ (mass maximum $0.6180$, where $M(\omega)$ is very flat).
+
+\paragraph{Solitonic $m=1$.} (i) The isolated growing bar candidate $-0.11257+0.00563i$ at $\omega=0.5$ is absent
+at $\omega=0.459$, $0.499$, $0.516$ and $0.572$ (new backgrounds, same mode settings): we regard it as spurious.
+(ii) New backgrounds through the turning point give $M_{\max}=7.635$ at $\omega=0.1309$ (the $\omega$ minimum
+$0.1298$ comes after it). At two stars either side every eigenvalue has gauge violation $\approx2\times10^{-2}$ and
+small imaginary eigenvalues appear on both sides, so the zero crossing of $\chi^2$ is not yet resolvable; it
+needs finer backgrounds than $200\times41$. (iii) At $\omega=0.3016$ \texttt{eig\_spec.py} misses the campaign's
+fundamental ($0.1031$) with fourth- and with sixth-order stencils alike, so the driver difference noted in
+\S\ref{sec:resolution} is not the radial order; the campaign driver itself was never saved.
+
+\paragraph{Lesson.} Sixth-order radial stencils, introduced for thin-wall solitonic stars, should be the default for
+every compact star ($\omega\lesssim0.65$ for Proca $m=1$, $\lesssim0.60$ for Dirac): at equal cost they remove
+errors of $10^{-3}$ that fourth order leaves at $N_s=100$--$160$.
 
 \end{document}
