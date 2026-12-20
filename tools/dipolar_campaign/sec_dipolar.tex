@@ -7,7 +7,7 @@ $\kappa=8\pi$, no self-interaction, built from the parameter files of the dipola
 \begin{itemize}
 \item scalar $m=0$ (static dipole, \texttt{scalar\_parity}$=-1$) and $m=1$ (spinning dipole);
 \item Proca $m=0$ two-lobe star (\texttt{proca\_parity}$=+1$ with \texttt{proca\_seed\_dipole}$=1$: the
-  vector is $\simeq\psi\cos\theta\,e_z$, so $A_t$ is odd under $z\to-z$) and the spinning Proca dipole $m=1$
+  spatial vector is $\simeq\psi\cos\theta\,e_z$, odd under $z\to-z$, while $A_t$ is even and largest on the equator) and the spinning Proca dipole $m=1$
   (\texttt{proca\_parity}$=-1$);
 \item Dirac $m=\tfrac12$ and $m=\tfrac32$ dipoles (\texttt{dirac\_parity}$=+1$, \texttt{dirac\_seed\_cos}$=1$).
 \end{itemize}
@@ -150,8 +150,17 @@ $m=1$, $k=1$ (\texttt{eq\_sector}$=-1$) & .90: $-0.00185+0.00160i$; .84: $-0.006
 The Proca lobe-exchange rates are close to those of the scalar $m=0$ and Dirac $\tfrac12$ dipoles, and unlike
 the scalar case the spinning Proca dipole is about as unstable as the static one. At $\omega=0.70$ the gauge
 violation of the $m=1$ modes reaches $10^{-4}$ and the $k=1$ trace jumps in $\mathrm{Re}\,\chi$, so the most
-compact values are less certain. The $m=0$ two-lobe star has $A_t$ odd but $A_z$ even under $z\to-z$, so
-$|A|^2$ need not vanish on the equator; the instability is there all the same.
+compact values are less certain. 
+\emph{(c) Relation to the non-spherical ground state.} The $m=0$ two-lobe star is not the prolate static
+Proca star that Herdeiro et al.\ (arXiv:2311.14800) found to be the ground state. That star
+(\texttt{proca\_parity}$=-1$, $m=0$; our \texttt{prd} background, $M_{\max}=0.7919$, matching the paper) is
+$A\simeq\psi_0\,e_z$ with a nodeless $\psi_0$: $A_t\propto\partial_z\psi_0$ is odd, so its time component is
+dipolar, but $A_z$ is even and the energy density is a single prolate lobe. The two-lobe star has a node in
+the spatial vector and a larger mass ($M_{\max}=1.153$); it is an excited state, the Proca analogue of the scalar
+dipole, and its lobe-exchange instability is the route down to the ground state. Check: the prolate star at
+$\omega=0.90$, with the same cure and grids, has no growing mode in $k=0$ and $k=1$ (both
+\texttt{eq\_sector}s). Its only candidates, a pair $\pm0.0027+0.0008i$ ($\pm0.0023+0.0005i$ at damping 0.2) and a
+mode $0.0082i$ with gauge violation $3\times10^{-2}$, move with the constraint damping.
 
 \begin{figure}[h]
 \centering
