@@ -11,3 +11,11 @@ write-up section "Dipolar stars" (sec:dipolar) of quasi_radial_modes.tex.
 - collect.py OUT CSV: builds dipolar_modes.csv (curated extra points and dropped branch switches inside).
 - dipolar_modes_fig.py CSV PDF: the figure.
 Pitfalls: Proca m=0 needs phase_fix off; far shift-invert targets without MAXIT can run > 30 min.
+
+## Proca follow-up (20 December)
+- `eig_spec.py` now takes `LC` and `LD` (Proca `lorenz_c`, `lorenz_damp`). Use `LC=1 LD=0.5` for m=0 Proca stars:
+  without it, Lorenz-violating spurious modes (axis-localised in the lobes) hide the lobe-exchange mode.
+- `diag_pr0.py`, `diag_fd.py`: eigenvector localisation (spectral / FD grid); `divtest.py`: divergence identity
+  check of the Proca rows; `lc_inv.py`: compare spectra across `lorenz_c`; `lanes_cure.sh`: cured scans.
+- Traces with the cure: `trace.py` with `BG=pr1 NTH=12 PF=0 LC=1 LD=0.5 GSRC=0.05 DAMP=0.5 RMAX=80 BSTR=3`.
+- `sec_dipolar.tex`: the notes section.

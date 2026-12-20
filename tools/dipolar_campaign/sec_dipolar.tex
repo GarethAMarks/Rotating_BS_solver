@@ -1,0 +1,164 @@
+\section{Dipolar stars}\label{sec:dipolar}
+
+\emph{Added 19 December 2026.} Stars whose matter field is odd under the reflection $z\to-z$ through the
+equatorial plane: two lobes of opposite phase on the symmetry axis. Six families, all with $\mu=1$,
+$\kappa=8\pi$, no self-interaction, built from the parameter files of the dipolar-star threads
+(\texttt{boson\_star\_dipolar/data/} in the project files):
+\begin{itemize}
+\item scalar $m=0$ (static dipole, \texttt{scalar\_parity}$=-1$) and $m=1$ (spinning dipole);
+\item Proca $m=0$ two-lobe star (\texttt{proca\_parity}$=+1$ with \texttt{proca\_seed\_dipole}$=1$: the
+  vector is $\simeq\psi\cos\theta\,e_z$, so $A_t$ is odd under $z\to-z$) and the spinning Proca dipole $m=1$
+  (\texttt{proca\_parity}$=-1$);
+\item Dirac $m=\tfrac12$ and $m=\tfrac32$ dipoles (\texttt{dirac\_parity}$=+1$, \texttt{dirac\_seed\_cos}$=1$).
+\end{itemize}
+Backgrounds: $N_r=300$, $N_\theta^{\rm bg}=41$ (Dirac $m=\tfrac12$: $160\times21$; $m=\tfrac32$: $240\times31$, as in
+the original families), omega continuation from $\omega=0.95$ down to just beyond the mass maximum.
+
+\subsection*{What changes in the method}
+Nothing structural. The background field now has equatorial parity $-1$; the metric is still even. The
+linear perturbations therefore still split into two decoupled sectors under $z\to-z$, but the matter
+perturbation carries the \emph{opposite} parity to the metric relative to the even-parity case:
+\begin{itemize}
+\item \texttt{eq\_sector}$=+1$: $h_{ab}$ even (as before), $\delta\varphi$ odd like the background. This sector holds
+  the U(1) phase mode and the turning-point mode ($\chi^2=0$ at $M_{\max}$).
+\item \texttt{eq\_sector}$=-1$: $h_{ab}$ odd, $\delta\varphi$ even. Then $\delta|\varphi|^2=2\,\mathrm{Re}(\varphi_0^*\delta\varphi)$ is odd: the
+  sector in which charge moves from one lobe to the other. It also holds the translation of the star along $z$
+  (a zero mode).
+\end{itemize}
+Code: \texttt{Problem(scalar\_parity=None)} reads the parity off the background ($\varphi=0$ on the equator) and
+sets the equatorial parities of the background spline, of $\varphi_0$ and of $\delta\varphi$;
+\texttt{ProcaProblem(proca\_parity=None)} does the same from $A_t$; the Dirac code already took the parity of each
+spinor component from the zeros on the equator. While doing this, the $r\to-r$ extension of the background
+splines was found to use $F(r,\tfrac\pi2-\theta)$ instead of $F(r,\pi-\theta)$; it only affected the first solver cell
+at the origin, and the $m=1$, $\omega=0.95$, $k=0$ value $0.011728$ is unchanged. Drivers and scripts:
+\texttt{tools/dipolar\_campaign/} (branch \texttt{claude/project-thread-vxaul0}). Data:
+\texttt{data/dipolar/dipolar\_modes.csv}, raw eigenvalue lists \texttt{data/dipolar/raw/}; Fig.~\ref{fig:dipolar}.
+
+Grids: spectral $(N_s,N_\theta)=(120,8)$, $R=150$, $b=4$ for scalar stars; Proca $(120,8)$, $R=80$, $b=3$, gauge
+source $\beta=0.05$, damping $0.5$; Dirac $(100,8)$, $R=80$, $b=3$. Growing modes were searched for at
+$\omega=0.90$ in every sector $k=0,1,2$, both \texttt{eq\_sector}s, with shift-invert targets
+$|\mathrm{Re}\,\chi|\le0.12$, $\mathrm{Im}\,\chi\le0.03$ ($k=-1$ is not separate: $\chi_{-k}=-\chi_k^*$), and then followed
+along each family by continuation.
+
+\subsection*{Validation}
+\begin{itemize}
+\item Scalar $m=0$, $\omega=0.90$: fundamental $\chi=0.017725$ $(120,8)$, $0.017728$ $(160,12)$; the growing
+  \texttt{eq\_sector}$=-1$ mode $0.029368+0.016482i$ on $(120,8)$, $(160,12)$, with constraint damping $0.2$ and with
+  $R=100$ (all to $10^{-6}$, gauge violation $2\times10^{-6}$).
+\item \textbf{$\chi^2=0$ at the mass maximum}, for all six families (backgrounds' $M_{\max}$ from a parabola through
+  models $0.0025$--$0.005$ apart):
+  \begin{center}\small
+  \begin{tabular}{lll}
+  \toprule
+  family & $\chi^2=0$ at $\omega=$ & $M_{\max}$ at $\omega=$\\
+  \midrule
+  scalar $m=0$ & $0.8351$ & $0.8349$ ($M=1.0346$)\\
+  scalar $m=1$ & $0.7926$ (between $0.795$ and $0.79$, $(160,12)$) & $0.7925$ ($1.8017$)\\
+  Proca $m=0$ & $0.8335$ & $0.8333$ ($1.1537$)\\
+  Proca $m=1$ & $0.757$--$0.760$ & $0.7594$ ($1.3560$)\\
+  Dirac $m=\tfrac12$ & $0.8041$ & $0.8043$ ($1.1523$)\\
+  Dirac $m=\tfrac32$ & $0.7650$ ($\chi=0.00024$ at $0.765$) & $0.7655$ ($1.9960$)\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  (Scalar $m=1$: on $(120,8)$ the fundamental collides near $M_{\max}$ with a spurious pair $\pm0.0004$--$0.001$
+  from the U(1) Jordan block; the phase fix of Sec.~\ref{sec:algorithm} is weaker here because it divides
+  by $\varphi_0$, which vanishes on the equator. Use $(160,12)$ there.)
+\end{itemize}
+
+\subsection*{Results}
+\emph{1. All four scalar and Dirac dipoles have a growing ``lobe-exchange'' mode, already at $\omega=0.95$} (Proca dipoles too: see 3).
+It lives in \texttt{eq\_sector}$=-1$, $k=0$, and comes as a quartet $\pm\mathrm{Re}\,\chi+i\,\mathrm{Im}\,\chi$ (with the decaying
+partners): an oscillation of charge between the two lobes with growing amplitude. So the dipole should collapse
+into a single-lobe (fundamental) star, as seen in the evolutions of mini dipolar stars by Ildefonso et al.\
+(arXiv:2307.00044), where the dipoles without self-interaction decay. The mode is present on the whole sampled
+family, on both sides of $M_{\max}$:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+family & $\chi$ (lobe exchange) at $\omega$\\
+\midrule
+scalar $m=0$ & .95: $0.01486+0.00667i$; .90: $0.02937+0.01648i$; .85: $0.04302+0.03018i$; .80: $0.05435+0.04977i$\\
+scalar $m=1$ & .95: $0.01031+0.00333i$; .90: $0.02032+0.00747i$; .80: $0.03914+0.01784i$; .72: $0.05207+0.02734i$\\
+Dirac $m=\tfrac12$ & .95: $0.01469+0.00615i$; .90: $0.02881+0.01412i$; .80: $0.05487+0.03558i$; .76: $0.06467+0.04651i$\\
+Dirac $m=\tfrac32$ & .95: $0.01012+0.00310i$; .90: $0.01959+0.00646i$; .80: $0.03616+0.01284i$; .76: $0.04158+0.01387i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rates of the $m=0$ scalar and $m=\tfrac12$ Dirac dipoles are close, and so are those of the spinning scalar
+$m=1$ and Dirac $m=\tfrac32$ dipoles; in both pairs the second has the larger angular momentum and the smaller rate.
+
+\emph{2. Spinning dipoles also have non-axisymmetric instabilities.} Scalar $m=1$: a $k=1$ mode
+($-0.01828+0.00313i$ at .95, $-0.03775+0.00722i$ at .90, $-0.08305+0.01807i$ at .80, $-0.11969+0.02668i$ at .74)
+and a $k=2$ bar mode ($-0.01320+0.00464i$ at .95, $-0.03023+0.00977i$ at .90, $-0.09700+0.02291i$ at .78,
+$-0.13584+0.02697i$ at .74), plus partners of each in the other \texttt{eq\_sector} at $\omega=0.90$
+($k=1$: $-0.04182+0.00589i$; $k=2$: $-0.02910+0.00830i$). Dirac $m=\tfrac32$ (Dirac phase convention, so the
+sign of $\mathrm{Re}\,\chi$ is opposite): $k=1$ $0.03657+0.00687i$ (.90; $(140,12)$ agrees to $10^{-6}$) to $0.09517+0.02115i$ (.76); $k=2$
+$0.02912+0.00980i$ (.90) to $0.09476+0.02407i$ (.77); other sector at .90: $k=1$ $0.04049+0.00505i$, $k=2$ $0.02827+0.00767i$. The static
+dipoles (scalar $m=0$, Dirac $m=\tfrac12$) have no growing $k=1$ or $k=2$ mode at $\omega=0.90$; their $k=1$ sector
+only shows the split zero modes (translation, and for $m=0$ the rotation of the dipole axis) at $|\chi|<10^{-3}$.
+
+\emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
+spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
+
+\emph{(a) Proca $m=0$: spurious Lorenz-violating modes.} With the formulation of Sec.~\ref{sec:proca} (no
+Lorenz term) every $m=0$ Proca star, the non-dipolar prolate $m=0$ star included, carries a set of real
+eigenvalues ($0.0018$, $0.0095$, $0.0134$, $0.0202$ at $\omega=0.90$) with Lorenz violation
+$|\delta Z|/|\nabla\delta A|\sim0.7$ and gauge violation $\sim5\times10^{-2}$. Their eigenvectors sit near the
+axis inside the lobes ($r\approx6$--10). They do not move with constraint damping or the gauge source,
+they appear on the finite-difference grid as well as the spectral one and in the Cowling approximation
+($\kappa=0$), but not in flat space (background fields scaled by $10^{-9}$). The divergence identity
+$\nabla^b\delta P_b=-\mu^2\delta Z$ holds to the same accuracy ($2$--$9\times10^{-3}$ at $4<r<12$ on $(120,8)$)
+for the $m=0$, prolate and $m=1$ stars, so there is no $m=0$-specific error in the Proca rows: these are
+modes of the discrete operator in which $\delta Z\neq0$, which the continuum identity excludes but the
+discretisation does not. They move when a Lorenz term $c\,\nabla_b\delta Z$ is added, which confirms what they
+are. With $c=1$ and Lorenz damping $0.5$ (\texttt{lorenz\_c=1, lorenz\_damp=0.5}; \texttt{LC=1 LD=0.5} in
+\texttt{eig\_spec.py}) they leave the region $|\chi|<0.1$, and the $m=0$ lobe-exchange mode appears clean:
+$\chi=0.028827+0.013212i$ at $\omega=0.90$ (gauge and Lorenz violation $2\times10^{-5}$), unchanged to
+$10^{-6}$ for $c=1,2$, Lorenz damping 0.5, 1, constraint damping 0.2, 0.5, $\beta=0.05,0.1$ and the mode
+grid $(160,12)$. Without the cure it hybridises with the spurious modes (a dirty $0.0217+0.0120i$). The
+phase fix must stay off for $m=0$ Proca: it divides by background components that vanish in places.
+For Proca stars with $m\ge1$ the cure changes nothing (the $m=1$ lobe-exchange mode at $\omega=0.76$ is
+$0.058964+0.027211i$ without it and $0.058962+0.027212i$ with it), so it can be used throughout.
+
+\emph{(b) Proca $m=1$: the earlier scans at $\omega=0.90$ simply missed the lobe-exchange mode} (their targets
+were too far away). A scan of the compact star $\omega=0.76$ found it, and it was traced back up the family.
+The near-zero $k=1$ pair $\pm0.0033+0.0010i$ in \texttt{eq\_sector}$=+1$ (and its $m=0$ twin
+$\pm0.0032+0.0010i$, which moves the same way: $0.0028+0.0007i$ at damping 0.2, $0.0005+0.0003i$ at 0) is not physical: it follows the constraint damping
+($0.0004+0.0004i$ at damping 0, $0.0021+0.0003i$ at 0.05, $0.0033+0.0010i$ at 0.5, $0.0036+0.0013i$ at 1),
+so it is a translation zero mode split by the discretisation. The $k=0$, \texttt{eq\_sector}$=-1$ pair
+$\pm0.0036+0.0011i$ is its $z$-translation partner. By contrast the small $k=1$, \texttt{eq\_sector}$=-1$ mode
+$-0.001848+0.001604i$ at $\omega=0.90$ is physical: it is unchanged (to $10^{-5}$) for damping 0.2, 0.5, 1 and
+$\beta=0.05$, 0.1, and it is the diffuse end of a branch that grows continuously to $-0.0219+0.0078i$
+at $\omega=0.76$, where it is unchanged under $N_\theta=12\to16$, damping 0.3, $\beta=0.1$ and $c=2$.
+The $k=2$ sector and $k=1$, \texttt{eq\_sector}$=+1$ have no growing mode at $\omega=0.90$, 0.81 or 0.76
+(a $k=2$ candidate $0.0102i$ at 0.76 with gauge violation $10^{-3}$ vanishes at damping 0.3).
+Grids: spectral $(120,12)$, $R=80$, $b=3$, $\beta=0.05$, damping 0.5, $c=1$, Lorenz damping 0.5.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+mode & $\chi$ at $\omega$\\
+\midrule
+$m=0$ lobe exchange & .95: $0.01467+0.00593i$; .90: $0.02883+0.01321i$; .85: $0.04286+0.02150i$; .826: $0.05062+0.02445i$\\
+$m=1$ lobe exchange & .95: $0.01444+0.00555i$; .90: $0.02782+0.01155i$; .81: $0.04898+0.02238i$; .76: $0.05896+0.02721i$;\\
+ & .72: $0.06587+0.02867i$; .70: $0.06870+0.02732i$\\
+$m=1$, $k=1$ (\texttt{eq\_sector}$=-1$) & .90: $-0.00185+0.00160i$; .84: $-0.00610+0.00372i$; .81: $-0.01001+0.00510i$;\\
+ & .76: $-0.02194+0.00779i$; .72: $-0.04361+0.00980i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Proca lobe-exchange rates are close to those of the scalar $m=0$ and Dirac $\tfrac12$ dipoles, and unlike
+the scalar case the spinning Proca dipole is about as unstable as the static one. At $\omega=0.70$ the gauge
+violation of the $m=1$ modes reaches $10^{-4}$ and the $k=1$ trace jumps in $\mathrm{Re}\,\chi$, so the most
+compact values are less certain. The $m=0$ two-lobe star has $A_t$ odd but $A_z$ even under $z\to-z$, so
+$|A|^2$ need not vanish on the equator; the instability is there all the same.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/dipolar_modes.pdf}
+\caption{Dipolar stars. (a) Square of the fundamental $k=0$ frequency (metric even under $z\to-z$); dotted
+lines mark each family's mass maximum. (b) Growth rates of the growing modes: lobe exchange ($k=0$, metric
+odd; solid), $k=1$ (dashed) and $k=2$ (dash-dotted).}
+\label{fig:dipolar}
+\end{figure}
+
