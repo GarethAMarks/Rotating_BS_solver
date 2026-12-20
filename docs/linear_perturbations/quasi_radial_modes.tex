@@ -588,6 +588,67 @@ quartic $m=6$ & 0.0186 (0.60) & one, 0.90--0.52 (link at 0.875 tentative)\\
   $4\times10^{-5}$ and gauge violation $\le3\times10^{-6}$.
 \end{itemize}
 
+\subsection*{Other non-axisymmetric sectors ($k=1$ and $k\ge3$), mini stars}\label{sec:ksectors}
+
+\paragraph{Question and set-up.} Are the mini stars unstable in sectors other than the bar mode? In
+sector $k$ the scalar perturbation carries the azimuthal numbers $m+k$ ($\delta\Phi$) and $k-m$
+($\delta\bar\Phi$), and the metric perturbation carries $k$; sector $-k$ is the mirror image
+($\chi\to-\chi^*$), so $k\ge1$ suffices. A first pass searched for growing modes at fixed stars
+($\omega=0.90, 0.80$ for $m=1,2$, eight shift targets per sector). It missed the $m=2$, $k=3$ mode at
+$\omega=0.80$, which continuation from $\omega=0.90$ then found ($-0.1158+0.0246i$): the dense real
+spectrum near the real axis can hide a growing mode from a blind search. All results below are
+therefore continued branches, with the driver of the $k=2$ campaign (\texttt{bar.py}, sector set by
+\texttt{KAZ}): the clean mode with the largest $\mathrm{Im}\,\chi$ at the most diffuse star,
+continued from star to star by the growing mode nearest the linear prediction. Grid $(N_s,N_\theta)=(120,24)$,
+$R=150$, no damping; stars $\omega=0.90,0.85,0.80,0.775,0.75$ ($m=1$), $0.90$--$0.63$ ($m=2$, eight
+stars), $0.85,0.75,0.68,0.61$ ($m=3$) and $0.90,0.80,0.70,0.62$ ($m=4$--$6$). Values in
+\texttt{data/kscan\_mini.csv}; raw solver output in \texttt{data/raw/kscan/}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ksectors_mini.png}
+\caption{Growth rates of non-axisymmetric modes of the mini families, $m=1$--$6$, against $\omega$:
+continued branches in sectors $k=1$ and $3\le k\le m+1$ (solid, markers), and the $k=2$ bar-mode
+branches of Fig.~\ref{fig:k2branches} (dashed).}
+\label{fig:ksectors}
+\end{figure}
+
+\paragraph{Results.}
+\begin{itemize}
+\item Every sector $1\le k\le m+1$ has a growing mode at every star computed, for all $m=1$--$6$
+  (Fig.~\ref{fig:ksectors}). $\mathrm{Re}\,\chi<0$ throughout (pattern co-rotating with the star) and
+  $|\mathrm{Re}\,\chi|$ grows roughly linearly with $k$.
+\item The bar mode is not the most unstable. The largest growth rates found (all at the most compact
+  star computed) are:
+  \begin{center}\small
+  \begin{tabular}{llll}
+  $m$ & most unstable sector & $\mathrm{Im}\,\chi$ (at $\omega$) & bar mode, max $\mathrm{Im}\,\chi$\\\hline
+  1 & $k=2$ ($k=1$: 0.0406 at 0.75) & 0.0411 (0.75) & 0.0411\\
+  2 & $k=1$ ($k=3$: 0.0431) & 0.0447 (0.63) & 0.0353\\
+  3 & $k=3$ ($k=4$: 0.0385) & 0.0393 (0.61) & 0.0351\\
+  4 & $k=4$ ($k=5$: 0.0363) & 0.0381 (0.62) & 0.0296\\
+  5 & $k=5$ ($k=4$: 0.0356) & 0.0368 (0.62) & 0.0254\\
+  6 & $k=6$ ($k=5$: 0.0351) & 0.0356 (0.62) & 0.0221\\
+  \end{tabular}
+  \end{center}
+  For $m\ge3$ the sectors $k\approx m$ to $m+1$ dominate, and their growth rate falls only slowly
+  with $m$, whereas the bar mode's falls from 0.035 to 0.022. The $k=1$ (one-armed) rate falls with
+  $m$ (0.041, 0.045, 0.033, 0.026, 0.021, 0.018).
+\item Sector $k=m+2$: a broad search (six shift targets, real parts scaled with $k$) at one compact
+  star per family ($m=3$, $k=5$ at $\omega=0.68$; $m=4$, $k=6$, $m=5$, $k=7$ and $m=6$, $k=8$ at 0.70)
+  found no clean growing mode; neither did the fixed-star searches for $m=1$, $k=3$ and $m=2$, $k=4$
+  at $\omega=0.90$ and 0.80. Since such a search once missed a mode (above), this is evidence, not
+  proof, that the unstable sectors stop at $k=m+1$.
+\item Checks: $m=1$, $k=1$ at $\omega=0.90$: $\chi=-0.045773+0.012186i$ at $(120,16)$ and
+  $(160,24)$, with constraint damping $\gamma=0.2$, and at $R=80$ (changes $\le2\times10^{-6}$; gauge
+  violation $\sim10^{-6}$); $m=2$, $k=3$ at 0.90: $-0.046472+0.011545i$ at $(120,16)$ with and without
+  damping against $-0.046474+0.011535i$ at $(160,24)$. The $k=1$ sector also contains a pair of
+  spurious near-zero modes ($\pm5\times10^{-4}i$, translations of the star), which we ignore
+  ($|\chi|<2\times10^{-3}$). Compact stars at $(160,32)$: $m=4$, $k=4$ at $\omega=0.62$ gives $-0.211020+0.038081i$ against
+  $-0.211018+0.038092i$ at $(120,24)$; $m=2$, $k=1$ at 0.63 gives $-0.134342+0.044616i$ against
+  $-0.134346+0.044658i$. So the growth rates in the table hold to about $5\times10^{-5}$.
+\end{itemize}
+
 \subsection*{The axisymmetric ($k=0$) instability of compact $m=3$ mini stars}
 
 The 2DChombo $\pm0.1\%$ pairs of the m=3 audit found the $\bar\varphi_{\max}=0.065$ star
@@ -763,42 +824,59 @@ $m=1$ points $\omega=0.90,0.89,0.88$ lie on the unstable branch between the Newt
 ($0.9857$) and $M_{\min}$ ($0.880$). Raw data: \texttt{data/raw/solitonic\_fix/}; table rows
 \texttt{sol0}, \texttt{sol1} in \texttt{data/k0\_branches.csv}.
 
-\paragraph{Solitonic $m=1$--$6$ campaign (2026-12-19).} Families marched in $\omega$ with the solver
+\paragraph{Solitonic $m=1$--$6$ campaign (2026-12-19, revised).} Families marched in $\omega$ with the solver
 (adaptive radial map: log band 0.45, cluster 0.15; $400\times31$ for $m=1,2$, $600\times41$ for $m=3,4$,
 $600\times61$ for $m=5$, $600\times71$ for $m=6$), 65 stars from $\omega=0.7$ down to near $M_{\max}$
-($m=6$: $\omega=0.2$--$0.6$). Every star: $k=0$ and $k=2$ spectra with the settings above
-($N_s=200$, $N_\theta=24$ for $m=1$ and $32$ for $m\ge2$, $R=\max(60,4R_{99})$, $b=2.5$, order 6,
-$\beta=0.05$, $\gamma=0.5$), shifts taken from the Cowling sub-spectrum. Table
-\texttt{data/solitonic\_campaign\_modes.csv}, figure \texttt{figures/solitonic\_campaign.pdf},
-raw spectra \texttt{data/raw/solitonic\_campaign/}.
+($m=6$: $\omega=0.2$--$0.6$). A first pass with angular finite differences was superseded for two reasons.
 \begin{itemize}
-\item \emph{$k=0$ fundamental}, found with gauge violation $\le10^{-2}$ and within 15\% of the Cowling value:
-  $m=1$: $\omega=0.7$--$0.2$ ($\chi=0.2585\to0.0546$); $m=2$: $0.7$--$0.25$ ($0.1460\to0.0519$);
-  $m=3$: $0.7$--$0.4$ ($0.0970\to0.0619$); $m=4$: $0.7$--$0.5$ ($0.0720\to0.0569$); $m=5$: only
-  $\omega=0.6$ ($0.0518$); $m=6$: none. $\chi$ falls monotonically towards the compact end, but the
-  gauge violation of the mode rises from $10^{-5}$ to $10^{-2}$ along each family and for the more compact
-  stars the mode is lost in the crowd of near-real gauge/constraint modes described above. So the
-  $\chi^2\to0$ check at $M_{\max}$ is still open for every solitonic $m$, and the higher-$m$ families
-  need more resolution than $(200,32)$.
-\item \emph{$k=0$ growing modes} (second pass, Cowling shifts on the imaginary axis and at
-  $0.04+0.01i$, $0.08+0.01i$): $m=1,2$ compact stars give only modes with gauge violation $\ge10^{-2}$
-  (spurious); results for $m=3$--$6$ in \texttt{data/raw/solitonic\_campaign/pass2\_growing/}.
-\item \emph{$k=2$}: most stars with $\omega\lesssim0.4$, for every $m$, carry growing modes with small
-  gauge violation ($<5\times10^{-3}$), strongest $\mathrm{Im}\,\chi$ between $0.002$ and $0.031$ (largest
-  $m=1$, $\omega=0.2$: $0.0266+0.0308i$). None for $m=1$ at $\omega\ge0.25$, $m=2$ at $0.35$--$0.6$,
-  $m=3$ at $0.5$--$0.6$, $m=4$ at $\omega\ge0.5$. Changing $\beta$ from $0.05$ to $0.1$ moves 13 of 18
-  checked modes by less than $2.5\times10^{-3}$ and 5 by up to $5\times10^{-3}$ ($m=4$, $\omega=0.2$;
-  $m=5$, $0.7$; $m=6$, $0.6$, $0.25$; $m=6$, $0.4$ borderline), against $4\times10^{-5}$ for the mini and
-  quartic bar modes. These values are therefore preliminary (10--30\% in $\mathrm{Im}\,\chi$): the strongest mode
-  per star jumps between branches, the branches have not been traced, and resolution convergence has
-  not been checked.
+\item It applied the phase-mode fix to $k=2$. The fix is only valid for $k=0$ (see the spectral-basis
+  section), and it distorts the bar sector. Every $k=2$ ``growing mode'' of that pass is withdrawn.
+\item Purely imaginary $k=0$ eigenvalues of compact $m\ge3$ stars ($\chi\approx0.07i$--$0.11i$, gauge-source
+  invariant) came from the scalar sub-block itself. They depend on $N_\theta$ and on the stencil order: at $m=3$,
+  $\omega=0.25$ the mode is there at $N_\theta=24,32$ and gone at $40,48$. With the axis-regular spectral basis
+  the $m=5$, $\omega=0.7$ one disappears by $N_\theta=16$. These are angular-discretisation artefacts.
+\end{itemize}
+The revised run uses \texttt{SpectralGrid} with $N_s=200$ and $N_\theta=12$ ($m=1,2$) or $16$ ($m\ge3$),
+$R=\max(60,4R_{99})$, $b=2.5$ and 6th-order radial differences. It takes $\beta=0.05$ and $\gamma=0.5$, and
+\texttt{phase\_fix} only for $k=0$. Shifts come from the Cowling sub-spectrum, plus $0.01i$ for $k=2$. Each
+$k=2$ candidate (gauge violation $<5\times10^{-3}$, scalar fraction $>0.01$) was repeated with $\beta=0.1$
+and with $N_\theta+4$. It counts as confirmed when both reproduce it within $\max(10^{-3},0.15|\chi|)$.
+The table is \texttt{data/solitonic\_campaign\_modes.csv} (it replaces the first-pass table), with figure
+\texttt{figures/solitonic\_campaign.pdf} and raw spectra in \texttt{data/raw/solitonic\_campaign/v2\_spectral/}.
+\begin{itemize}
+\item \emph{$k=0$ fundamental}, real to $|\mathrm{Im}\,\chi|<10^{-3}$:
+  \begin{itemize}
+  \item $m=1$: $\omega=0.7$--$0.25$, $\chi=0.2585\to0.0786$;
+  \item $m=2$: $\omega=0.7$--$0.4$, $0.1461\to0.0976$;
+  \item $m=3$: $\omega=0.6$, $0.5$, $0.0935$ and $0.0811$;
+  \item $m=4$: $\omega=0.7$, $0.5$, $0.0733$ and $0.0612$;
+  \item $m=5$: $\omega=0.7$, $0.0553$ (gauge-source invariant to $10^{-4}$).
+  \end{itemize}
+  Where both bases find the mode they agree to 0.1--2\%. Finite differences also gave $m=1$ down to
+  $\omega=0.2$ ($0.0546$), $m=2$ to $0.25$ ($0.0519$) and $m=3$ at $0.7$ and $0.4$ ($0.0970$, $0.0619$). For the more
+  compact stars (and all of $m=6$) the mode is still lost among gauge and constraint modes, so
+  $\chi^2\to0$ at $M_{\max}$ remains unchecked for every solitonic $m$.
+\item \emph{$k=2$, confirmed growing modes.} There are none for $m=4$--$6$ at any $\omega$, and none for the
+  less compact stars of $m=1$--$3$.
+  \begin{itemize}
+  \item $m=1$, near $M_{\max}$: a weak branch with $\chi\approx(0.0052$--$0.0080)+(0.0042$--$0.0067)i$ for
+    $\omega=0.2\to0.135$, and a weaker companion at $\mathrm{Im}\,\chi\lesssim0.0026$.
+  \item $m=1$, isolated: one clean mode at $\omega=0.5$, $\chi=-0.11257+0.00563i$ (gauge violation $10^{-5}$,
+    unchanged under both checks). At $\omega=0.4$ and $0.35$ the nearby mode is damped ($-0.1333-0.0027i$,
+    $-0.1200-0.0030i$), and none was found at $0.6$, $0.7$. So the window of instability around $\omega\approx0.5$
+    is narrow and needs intermediate stars.
+  \item $m=2$: $\mathrm{Im}\,\chi\le0.006$ for $\omega\le0.3$, e.g.\ $-0.0337+0.0058i$ at $0.16$.
+  \item $m=3$: $\omega=0.35$--$0.15$, up to $-0.0214+0.0156i$ at $\omega=0.16$.
+  \end{itemize}
+  Growth rates are therefore at most $\sim0.016\mu$, against $0.02$--$0.04$ for the mini and quartic bar modes.
+  Many further candidates in the compact $m=2,3$ stars were not reproduced (open squares in the figure).
 \end{itemize}
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\textwidth]{figures/solitonic_campaign.pdf}
-\caption{Solitonic $\sigma_0=0.05$ families, $m=1$--$6$. Left: stable $k=0$ fundamental where a clean
-mode was found. Right: strongest growing $k=2$ mode per star (branches not traced); red rings mark modes
-that move by more than $2.5\times10^{-3}$ when the gauge source changes from $\beta=0.05$ to $0.1$.}
+\caption{Solitonic $\sigma_0=0.05$ families, $m=1$--$6$, spectral angular basis. Left: $k=0$ fundamental where
+a clean mode was found. Right: growing $k=2$ modes; filled squares are reproduced with gauge source $0.1$ and
+with $N_\theta+4$, open ones are not.}
 \label{fig:solcampaign}\end{figure}
 
 \noindent Observations so far:
@@ -992,5 +1070,61 @@ Table: \texttt{data/proca/proca\_growth\_summary.csv}.}
 The scalar families are the opposite: there $m=1$ is bar-unstable. Among the Proca families $m=1$ is stable, while
 $m=2$ (and at least part of $m=4$) is bar-unstable. Open: converge the compact ends (higher $N_s$, $N_\theta$), trace the
 $m=2$ $k=0$ imaginary mode, and settle the odd-$m$ tentative modes.
+
+
+\subsection*{Proca: angular resolution, all sectors $k=1$--$4$, and traced branches (19 December, evening)}\label{sec:proca_ksectors}
+
+\paragraph{What resolution matters.} At the $m=4$, $\omega=0.60$ star the two growing $k=2$ modes were recomputed on
+backgrounds $300\times41$ and $400\times61$ and with $N_s=100,160,240$: both changes move $\chi$ by about
+$10^{-6}$. The angular number $N_\theta$ of the spectral basis is what matters. $N_\theta=8$ is too coarse for
+$m\ge3$ (and costs $\sim10^{-3}$ for compact $m=2$ stars), which is why the earlier $(120,8)$ vs $(160,12)$
+comparison left most $m\ge3$ modes ``tentative''. With $N_\theta=12$ vs $16$ the $m=4$ modes agree to $3\times10^{-5}$.
+For $m=6$, $N_\theta=16$ vs $20$ is needed. The check grid used below is therefore $(N_s,N_\theta)=(80$--$100,12)$ vs
+$(80$--$100,16)$ ($80\times16$ vs $80\times20$ for the $m=5$ bar check and for $m=6$). Background refinement does not help.
+
+\paragraph{Protocol.} (i) Blind search at the least compact star of each family ($\omega=0.90,0.80,0.76,0.75,0.74,0.73$
+for $m=1$--$6$) for $k=1,2,3,4$: eigenvalues nearest eleven targets $0.08\ge\mathrm{Re}\,\chi\ge-0.24$ ($+0.02i$),
+at $N_\theta=8$ ($m\le2$) or 12. (ii) Every growing candidate re-solved at $N_\theta+4$, with damping $0.3$ and
+with $\beta=0.1$ (\texttt{tools/proca\_campaign/ksectors/verify3.py}). (iii) Each confirmed mode traced down the family by
+continuation (linear prediction in $\omega$, low/high-$N_\theta$ pair at every star; \texttt{track.py}). A point is
+plotted as converged when the two grids agree to $10^{-3}$. Data: \texttt{data/proca/proca\_ksector\_branches.csv}
+(raw: \texttt{data/proca/raw/ksectors/}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/proca_ksector_growth.pdf}
+\caption{Growth rates of the traced growing modes of the Proca families, one panel per $m$, coloured by sector $k$.
+Filled: converged ($N_\theta$ change below $10^{-3}$); open circles: not converged; open triangles: tentative (single
+$m=6$ star, setting-independent but $N_\theta=16\to20$ moves $\chi$ by $(0.7$--$1.9)\times10^{-3}$).}
+\label{fig:proca_ksectors}
+\end{figure}
+
+\paragraph{Results.}
+\begin{itemize}
+\item \emph{$m=1$ is stable in every sector $k=1$--$4$} (no candidate survived; only weak $\mathrm{Im}\,\chi<10^{-3}$
+  eigenvalues with large gauge violation in $k=4$).
+\item \emph{$m=2$}: $k=2$ (bar) and $k=1$ are unstable; $k=3,4$ none. Re-traced at $N_\theta=12/16$, the bar mode is
+  $\mathrm{Im}\,\chi=0.0252$ ($\omega=0.80$), $0.0351$ ($0.65$), $0.0332$ ($0.55$); the earlier $(160,12)$ values above
+  agree to $5\times10^{-4}$ down to $\omega=0.60$ and are superseded below. At $\omega=0.50$ two growing modes are
+  $N_\theta$-converged but move by $4\times10^{-3}$ under damping $0.3$: still unresolved. The $k=1$ mode grows from
+  $0.0188$ ($0.80$) to $0.0321$ ($0.60$) and is $0.0257$ at $0.50$.
+\item \emph{$m=3$ has no bar mode}: all four $k=2$ candidates at $\omega=0.76$ fail, and the earlier tentative
+  $0.0574+0.0016i$ ($\omega=0.70$) disappears at $N_\theta=16$. Instead $k=1$ and $k=3$ are unstable, with almost the same
+  growth rate ($0.022\to0.027\to0.022$ between $\omega=0.76$, $0.60$ and $0.45$) but different pattern speeds
+  ($\mathrm{Re}\,\chi=-0.067$ and $-0.116$ at $0.76$). Both converge to $10^{-6}$ down to $\omega=0.45$. $k=4$: none.
+\item \emph{$m=4$}: $k=2$ has two branches (peaks $0.0222$ and $0.0155$ near $\omega=0.60$; the second decays to
+  $0.0010$ at $0.45$); $k=3$ ($0.0223\to0.0246$, converged to $0.60$) and $k=4$ ($0.0199\to0.0241\to0.0203$, converged
+  to $0.50$) are unstable. A $k=1$ candidate ($-0.054+0.0195i$) moves $1.5\times10^{-3}$ with $N_\theta$: unresolved.
+\item \emph{$m=5$}: all of $k=1$--$4$ grow at the diffuse end ($\mathrm{Im}\,\chi=0.0167,0.0166,0.0225,0.0242$ at
+  $\omega=0.74$), converged down to $\omega=0.60$--$0.65$. The $k=2$ value at $0.65$ passes at $N_\theta=16/20$. The earlier
+  tentative $0.0639+0.0009i$ ($\omega=0.60$) is an angular artefact.
+\item \emph{$m=6$} ($\omega=0.73$ only): $k=1$ confirmed ($-0.0384+0.0152i$); $k=2,3,4$ setting-independent but only
+  $N_\theta$-converged to $\sim10^{-3}$ (Im $0.018, 0.023, 0.025$).
+\item Small $k=1$ eigenvalues $\chi\approx0.007+0.007i$ seen for $m=3$--$6$ move with the damping parameter: constraint modes.
+\end{itemize}
+The picture now resembles the mini scalar families (Sec.~\ref{sec:ksectors}): $m=5$ is unstable in every sector $k=1$--$4$, $m=4$ in
+$k=2,3,4$ and $m=6$ at least in $k=1$, with growth rates of $0.015$--$0.035$ that change slowly along the family and $\mathrm{Re}\,\chi$
+roughly linear in $k$. The exceptions are $m=1$ (stable throughout) and $m=3$ (no $k=2$ or $k=4$ instability).
+Compact stars ($\omega\lesssim0.55$ for $m\ge4$) need $N_\theta\ge20$.
 
 \end{document}
