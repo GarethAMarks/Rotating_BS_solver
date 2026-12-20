@@ -235,6 +235,19 @@ traces flat-space Q-ball families.
     - The search: $\nabla H$ in index space, winding around each cell from the second $\theta$ row to the
       equator; a cell whose equatorial edge holds an equatorial ring is skipped. A ring within one
       $\Delta\theta$ of the equator can be missed; the (r, θ) type of each equatorial ring flags a pitchfork.
+    - **Results** (2026-12-20; data in the project files, `offeq_light_rings/`). Worst `lr_eq_margin` along
+      each family, with (a) and (b) holding at every node: Dirac ground state 0.04, Proca $m=1$ 0.07, mini
+      $m=1,2,3$ 0.11, 0.28, 0.37 (the last two to the extremal end), solitonic $m=1$ 0.21 (third
+      branch). So all their rings are equatorial. Kerr in these coordinates stays at or below 0.071 up to
+      $a=0.9999$. Two-lobe stars differ by family:
+      - dipolar mini $m=1$: the first rings are off the plane, at $\omega=0.694$ (stable at
+        $\theta\approx58^\circ$, saddle at $85^\circ$). The saddles reach the equator by
+        $\omega=0.686$, as in Huang, Liu & Zhang, arXiv:2410.20867;
+      - static dipolar Q-stars: the first rings are off the plane at $\theta\approx78^\circ$
+        ($\omega=0.1555$);
+      - dipolar Proca $m=1$: equatorial first, margin 0.52 even though (a) fails;
+      - dipolar Dirac $m=\frac12$: equatorial only;
+      - dipolar Dirac $m=\frac32$: no rings.
     - Test: `tools/test_offeq_lightrings.cpp` (Majumdar–Papapetrou di-hole: off-plane rings match a
       brute-force root search; single extremal RN hole: margin 0).
   - **Tests** (`runs/maptest/lrtest.cpp`):
