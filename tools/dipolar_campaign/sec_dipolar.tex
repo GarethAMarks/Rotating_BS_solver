@@ -98,6 +98,16 @@ $0.02912+0.00980i$ (.90) to $0.09476+0.02407i$ (.77); other sector at .90: $k=1$
 dipoles (scalar $m=0$, Dirac $m=\tfrac12$) have no growing $k=1$ or $k=2$ mode at $\omega=0.90$; their $k=1$ sector
 only shows the split zero modes (translation, and for $m=0$ the rotation of the dipole axis) at $|\chi|<10^{-3}$.
 
+\emph{Robustness of the Dirac dipoles (20 December).} The Lorenz cure has no Dirac analogue (no vector
+constraint), but the other recent fixes do apply. Sixteen Dirac dipole modes were recomputed with sixth-order
+radial stencils on $(120,12)$, with $b=3$ and $b=4$, and with $\beta=0.05$ plus damping 0.5. The lobe-exchange
+modes ($m=\tfrac12$ and $\tfrac32$ at $\omega=0.90$, $0.76$), the $m=\tfrac32$ $k=1$ and $k=2$ modes (both
+\texttt{eq\_sector}s at $0.90$, and at $0.76$/$0.77$) agree with the stored values to $\le10^{-5}$ in every
+setting. The fundamental near $M_{\max}$ moves by $\le2\times10^{-4}$ ($m=\tfrac12$: $0.01099$, $0.01093$ at
+$\omega=0.81$ against $0.01104$; $m=\tfrac32$: $0.00533$ at $0.77$, $7\times10^{-5}$ at $0.765$), so the zeros of
+$\chi^2$ at $M_{\max}$ stand. With the gauge source the near-zero fundamentals at $0.80$ and $0.77$ mix with
+gauge modes, as for other stars, so these were not used there. Raw: \texttt{data/dipolar/raw/dirac\_robustness\_1220/}.
+
 \emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
 spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
 
@@ -170,4 +180,3 @@ lines mark each family's mass maximum. (b) Growth rates of the growing modes: lo
 odd; solid), $k=1$ (dashed) and $k=2$ (dash-dotted).}
 \label{fig:dipolar}
 \end{figure}
-
