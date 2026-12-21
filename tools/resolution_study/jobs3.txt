@@ -1,0 +1,50 @@
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 40 8 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 60 8 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 80 8 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 120 8 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 160 8 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 120 4 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 120 6 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 120 12 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 120 16 80 3 
+m1w80k0 /home/user/work/res/sbg/mini1/bs2d.dat 0 0.0197 200 12 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 40 8 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 60 8 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 80 8 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 120 8 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 160 8 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 120 4 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 120 6 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 120 12 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 120 16 80 3 
+m1w90k0 /home/user/work/res/sbg/mini1w90/bs2d.dat 0 0.02033 200 12 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 40 8 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 60 8 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 80 8 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 120 8 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 160 8 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 120 4 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 120 6 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 120 12 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 120 16 80 3 
+m1w90k2 /home/user/work/res/sbg/mini1w90/bs2d.dat 2 -0.0391+0.0156j 200 12 80 3 
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 40 12 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 60 12 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 80 12 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 120 12 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 160 12 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 120 4 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 120 6 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 120 8 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 120 16 80 3 DAMP=0.2
+m3w66k0u /home/user/work/res/sbg/mini3/bs2d.dat 0 0.0805+0.0040j 200 16 80 3 DAMP=0.2
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 40 8 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 60 8 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 80 8 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 120 8 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 160 8 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 120 4 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 120 6 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 120 12 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 120 16 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5
+s1w30k0 /home/user/work/res/sbg/sol1/bs2d.dat 0 0.1031 200 12 60 2.5 ORD=6 GSRC=0.05 DAMP=0.5

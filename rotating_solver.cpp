@@ -2822,6 +2822,11 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
             write_profile("bs2d.dat", x_);
             write_profile("bs2d_prev.dat", x_prev);  // with bs2d.dat: a two-profile restart (init_file_prev)
         }
+        if (std::getenv("BS_PROFILE_EACH")) {  // keep every accepted model: profiles/bs2d_<accepted>.dat (mkdir profiles first)
+            char nm[64];
+            std::snprintf(nm, sizeof nm, "profiles/bs2d_%05d.dat", accepted);
+            write_profile(nm, x_);
+        }
         if (p_.radial_grid == "adaptive") {
             const RadialMap want = wanted_map(x_cur);
             if (map_drifted(want)) {

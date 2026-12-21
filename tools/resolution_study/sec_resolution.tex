@@ -1,0 +1,105 @@
+\section{Resolution requirements: a rule of thumb}\label{sec:resolution}
+
+\emph{Added 19 December.} To turn the scattered convergence checks of the earlier sections into
+a rule, the same mode was recomputed on twelve stars over a ladder of grids: Dirac
+$m=\tfrac12$ ($\omega=0.90$, $0.80$), $\tfrac32$ ($0.90$ bar mode, $0.65$), $\tfrac92$ ($0.65$),
+$\tfrac{11}{2}$ ($0.75$ bar mode); Proca $m=1$ ($0.90$, $0.70$); mini $m=1$ ($0.90$ $k=0$ and bar
+mode, $0.80$) and the growing $k=0$ mode of mini $m=3$ at $\omega=0.66$. All use the spectral
+angular basis, radial order 4, one shift-invert target at the known $\chi$. The radial ladder is
+$N_s=40,60,80,120,160$ at fixed $N_\theta$, the angular ladder $N_\theta=4,\dots,16$ at $N_s=120$, and
+the reference is the Richardson extrapolation of $N_s=160$ and $200$ (with $N_\theta+4$). Outer radius
+and stretch were varied on three stars, and the background grid on two. Data:
+\texttt{resolution/resolution\_ladder.json}; figure script \texttt{resolution/resolution\_fig.py}.
+
+\paragraph{The radial grid.} With $r=R\sinh(bs)/\sinh b$ the spacing is
+\begin{equation}
+ h(r)=\frac{b}{N_s}\sqrt{r_0^2+r^2},\qquad r_0=\frac{R}{\sinh b},
+\end{equation}
+uniform ($h_0=b r_0/N_s$) inside $r_0$ and logarithmic ($h/r=b/N_s$) outside. For $R=80$, $b=3$:
+$r_0=8$, $h_0\approx 24/N_s$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/resolution_rule.pdf}
+\caption{Relative error of $\chi$ against the radial points $N_s$ (left, $N_\theta=8$, or 12 for $m\ge 3$)
+and against $N_\theta-2m$ (right, $N_s=120$). Blue: diffuse stars; red: compact ($C>0.1$) or
+light-ring stars. $^\ast$: within $0.01$--$0.03$ in $\omega$ of the family's $M_{\max}$. Errors below
+$3\times10^{-6}$ are drawn at that floor.}
+\label{fig:resolution}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{enumerate}
+\item \textbf{Radial convergence is clean fourth order} (fig.~\ref{fig:resolution}), so two radial
+ resolutions give an extrapolation: $\chi_\infty\simeq\chi_{160}+0.463(\chi_{160}-\chi_{120})$. Checked
+ against $N_s=200$ it is good to $\le10^{-4}$ (Proca $0.70$: $7\times10^{-5}$; mini $m=1$, $0.80$:
+ $5\times10^{-5}$; Dirac $\tfrac12$, $0.80$: $10^{-4}$). The two compact tori (Dirac $\tfrac32$ at
+ $0.65$, mini $m=3$) converge more slowly than fourth order below $10^{-3}$, apparently because of a floor of
+ a few $10^{-4}$ from interpolating the background.
+\item \textbf{Diffuse stars are cheap.} For $C\lesssim0.08$, no light ring and far from $M_{\max}$,
+ $N_s=80$ gives $\le2\times10^{-4}$ and $N_s=120$ gives $\le3\times10^{-5}$ ($h_0\lesssim0.2$, i.e.\ at least
+ 8--10 points across the smallest matter length $\ell$, the smaller of the half-maximum width of the
+ matter density and its 90\%$\to$10\% fall-off; $\ell\approx(0.2$--$0.4)R_{99}$).
+\item \textbf{Compact stars, and stars near $M_{\max}$, need 2--3 times more points.} At $N_s=160$ their
+ error is $4\times10^{-4}$--$6\times10^{-3}$, and reaching $10^{-3}$ unextrapolated takes $N_s\approx250$.
+ Neither $R_{99}$ nor $C$ alone predicts the difficulty: the worst cases are stars whose matter peaks at or
+ near the centre and that sit near $M_{\max}$ (Dirac $\tfrac12$ at $0.80$, mini $m=1$ at $0.80$) and the
+ light-ring Proca star at $0.70$; the compact $m\ge3$ tori are 5--10 times better at the same $C$. Near
+ $M_{\max}$ part of this is structural: a fixed error in $\chi^2$ gives a relative error in $\chi$ that grows like
+ $1/\chi^2$.
+\item \textbf{Growing non-axisymmetric modes converge much faster than the $k=0$ fundamental}
+ ($k=2$: $5\times10^{-5}$ already at $N_s=40$ for Dirac $\tfrac32$ and mini $m=1$ at $0.90$): their frequency is not
+ a near-cancellation.
+\item \textbf{Angular convergence is spectral} and sets in once $N_\theta\ge2m+4$ (error
+ $\le2\times10^{-4}$); $N_\theta=2m+1$ to $2m+2$ gives $10^{-3}$--$5\times10^{-3}$, and $N_\theta<2m$ gives 10\% or more. $k=2$ does
+ not change this. The finite-difference angular grid needed $N_\theta=24$--32 for the same job at $m=2,3$.
+\item \textbf{Outer radius.} The matter part of a bound mode decays like $e^{-\kappa r}$ with
+ $\kappa=\sqrt{\mu^2-(\omega+|\mathrm{Re}\,\chi|)^2}$. Dirac $\tfrac32$ bar mode ($R_{99}=16$, $1/\kappa=2.9$):
+ $R=20,30,40,60$ give $8\times10^{-3},10^{-3},2\times10^{-4},3\times10^{-5}$; Dirac $\tfrac12$ at $0.90$: $3\times10^{-4}$ at $R=20$
+ and $<5\times10^{-5}$ beyond. So $R\gtrsim r_{10}+10/\kappa$, about $4$--$5R_{99}$. A larger $R$ at fixed $N_s$ costs
+ core resolution ($R=120$ doubled the error of the compact Dirac star). If $\omega+|\mathrm{Re}\,\chi|\ge\mu$ the
+ mode is not bound and a residual $R$-dependence is the symptom.
+\item \textbf{Stretch} $b=3$--5 is equivalent for $R=60$--80; $b=2$ makes $h_0$ too coarse and lost 6\% on the
+ compact Dirac star. Choose $b$ so that $r_0$ is comparable to the outer edge of the matter.
+\item \textbf{Background resolution is rarely the bottleneck.} Re-solving two stars on $150\times21$, $200\times31$,
+ $300\times41$ and $400\times61$ solver grids moved $\chi$ by $4\times10^{-4}$ (compact Dirac $\tfrac32$) and $6\times10^{-5}$
+ (Dirac $\tfrac12$ near $M_{\max}$) between $150\times21$ and $400\times61$, and by $\le5\times10^{-5}$ from
+ $200\times31$ on. Exceptions found in other sections: compact Proca stars ($\omega\le0.70$) need
+ $400\times61$, or spurious complex eigenvalues appear (sec.~\ref{sec:proca}), and thin-wall solitonic stars need
+ order-6 interpolation and a small Klein--Gordon residual.
+\item \textbf{Diagnostic.} The gauge violation of a resolved physical mode falls with resolution
+ ($10^{-4}$--$10^{-7}$); a candidate with $\mathrm{gv}\gtrsim10^{-3}$ at $N_s\ge120$ is under-resolved or not physical.
+\end{enumerate}
+
+\paragraph{Rule of thumb} (target $10^{-3}$ in $\chi$; $\mu=1$ units, radii as in the solver output):
+\begin{itemize}
+\item \emph{Background:} $N_r\ge200$, $N_\theta\ge31$; $300$--$400\times41$--61 for compact Proca, thin-wall
+ solitonic or light-ring stars. Keep the solver residual well below the target.
+\item \emph{Outer radius and stretch:} $R=\max(60,\,r_{10}+10/\kappa)\approx4$--$5R_{99}$; $b=3$ ($b=2.5$ at $R=60$).
+\item \emph{Angular functions:} $N_\theta=2m+4$, rounded up to an even number; $+2$ for stars with a light ring.
+\item \emph{Radial points (at $R=80$, $b=3$):} diffuse stars ($C<0.1$, no light ring, more than $0.05$ in $\omega$ from
+ $M_{\max}$) $N_s=80$--120; everything else $N_s=120$ and $160$ with the Richardson extrapolation above, which
+ is good to $10^{-4}$. For a different $R$ or $b$, scale $N_s$ so that $h$ at the matter peak is unchanged.
+\item \emph{Gauge and constraint modes} are not a resolution problem: compact Proca and solitonic stars need
+ \texttt{gsrc} and \texttt{damp} (secs.~\ref{sec:proca}, \ref{sec:spectral}), and the $\beta$-invariance test.
+\item \emph{Cost} (one target, 4 eigenvalues; Dirac or Proca, 18 unknowns): $120\times8$ 1.5\,GB, 30\,s;
+ $160\times12$ 5\,GB, 80\,s; $200\times12$ 6.4\,GB; $200\times16$ about 8\,GB, 2\,min. Scalar stars about half. On a 15\,GB machine
+ run one job of $200\times12$ or larger at a time.
+\end{itemize}
+
+\paragraph{Consequences for values quoted above.} Values computed at $100$--$120$ radial points for compact
+stars carry errors of up to a few per cent: Dirac $\tfrac12$ at $0.80$ is $0.01733$ (extrapolated), not
+$0.01795$ ($100\times8$); Dirac $\tfrac92$ at $0.65$ is $0.02055$, not $0.02046$; Proca $m=1$ at $0.70$ is
+$0.05624$, not $0.05635$. The shift of the Dirac $\tfrac12$ zero crossing of $\chi^2$ is about $4\times10^{-4}$
+in $\omega$, so the agreement with $M_{\max}$ stands. Bar-mode growth rates are unaffected at the
+quoted digits.
+
+\paragraph{Solitonic stars.} The solitonic $m=1$, $\omega=0.30$ mode is real: the solitonic campaign
+reproduces $\chi\approx0.1028$--$0.1031$ on finite-difference $(160,32)$ and $(200,32)$ and spectral $(200,12)$ grids
+($0.10307-0.00076i$), invariant under the gauge source ($\beta=0.05,0.1,-0.05$), with $\beta=0.05$, damping 0.5,
+6th-order differences, $R=60$, $b=2.5$; without the gauge source it is hidden among gauge and constraint modes.
+It was left out of this study's ladder because \texttt{tools/eig\_spec.py} with nominally the same settings, on
+independently solved backgrounds of the same star ($250\times41$ and $400\times41$; $M=1.74952$ on both), returned
+only gauge and constraint modes near it (gv $\ge2\times10^{-3}$, $\mathrm{Im}\,\chi\approx-0.03$). Since the background
+resolution made no difference, the cause is a difference between the two drivers, still to be found; it is not
+evidence against the mode. Until then, use the campaign's driver and settings for compact solitonic stars.

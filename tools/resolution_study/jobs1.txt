@@ -1,0 +1,80 @@
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 40 8 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 60 8 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 80 8 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 120 8 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 160 8 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 120 4 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 120 6 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 120 12 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 120 16 80 3 
+d1w90k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.90/bs2d.dat 0 0.03295 200 12 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 40 8 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 60 8 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 80 8 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 120 8 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 160 8 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 120 4 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 120 6 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 120 12 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 120 16 80 3 
+d1w80k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d1_w0.80/bs2d.dat 0 0.018 200 12 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 40 8 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 60 8 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 80 8 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 120 8 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 160 8 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 120 4 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 120 6 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 120 12 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 120 16 80 3 
+d3w90k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.90/bs2d.dat 2 0.0368+0.0153j 200 12 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 40 8 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 60 8 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 80 8 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 120 8 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 160 8 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 120 4 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 120 6 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 120 12 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 120 16 80 3 
+d3w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d3_w0.65/bs2d.dat 0 0.0191 200 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 40 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 60 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 80 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 120 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 160 12 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 120 4 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 120 6 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 120 8 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 120 16 80 3 
+d9w65k0 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d9_w0.65/bs2d.dat 0 0.0205 200 16 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 40 12 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 60 12 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 80 12 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 120 12 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 160 12 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 120 4 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 120 6 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 120 8 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 120 16 80 3 
+d11w75k2 /mnt/project-files/quasi_radial_modes/data/dirac/backgrounds/d11_w0.75/bs2d.dat 2 0.0570+0.0175j 200 16 80 3 
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 40 8 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 60 8 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 80 8 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 120 8 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 160 8 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 120 4 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 120 6 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 120 12 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 120 16 80 3 GSRC=0.05 DAMP=0.5
+p1w90k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1_w0.90/bs2d.dat 0 0.03528 200 12 80 3 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 40 8 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 60 8 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 80 8 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 120 8 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 160 8 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 120 4 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 120 6 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 120 12 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 120 16 60 2.5 GSRC=0.05 DAMP=0.5
+p1hw70k0 /mnt/project-files/quasi_radial_modes/data/proca/backgrounds/p1hr_w0.70/bs2d.dat 0 0.05635 200 12 60 2.5 GSRC=0.05 DAMP=0.5
