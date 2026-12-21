@@ -1853,6 +1853,61 @@ $M_{\max}$ against $\varphi_{\max}$ with error bars; the dotted line is $M_{\max
 \end{figure}
 
 
+\subsection*{First $k=0$ overtone along the mini $m=1$ family (21 December)}\label{sec:m1overtone}
+The same backgrounds give the first overtone $\chi_1$ of the $k=0$ sector. It is identified by the structure of
+its eigenfunction: with $a=(\delta\Phi+\delta\Phi^*)/2$ and $b=-i(\delta\Phi-\delta\Phi^*)/2$ the amplitude and
+phase parts of the scalar perturbation, the fundamental has one radial node in $a$ on the equator and none in $b$,
+while $\chi_1$ is the lowest real mode with two radial nodes in both $a$ and $b$ and no angular node in the
+density perturbation $\delta\rho\propto\varphi_0(\delta\Phi+\delta\Phi^*)$ at the radius of its peak. (Below
+$\chi_1$ there is a quadrupole-like mode with one angular node; at $\omega=0.98$ the spectrum reads
+$0.005064$ (fundamental), $0.010083$ (one angular node), $0.012076$ ($\chi_1$).) The mode was followed star by
+star by continuation (prediction by linear extrapolation, acceptance within 15\%), at two radial resolutions,
+with $\chi^2$ Richardson-extrapolated as for the fundamental. Settings: those of the fundamental (diffuse:
+$N_s=120/160$, $N_\theta=10$, $b=4$, $R=150$--$1000$, no gauge source; compact: $N_s=160/200$, $N_\theta=12$,
+$R=100$, $b=4$, gauge source $0.05$, damping $0.5$), and on the spiral $R=40$, $b=6$, $N_s=160/200$.
+The quoted error is $\max(|\chi^2_{\rm hi}-\chi^2_{\rm lo}|/2,\,|{\rm Im}\,\chi^2|,\,10^{-5}\chi^2)$; with the gauge
+source $\chi_1$ carries a spurious ${\rm Im}\,\chi\sim-10^{-4}$ near $M_{\max}$, which dominates there.
+Table: \texttt{data/m1\_highres/k0\_m1\_overtone.csv} (110 stars), figure~\ref{fig:m1overtone}.
+
+\paragraph{Results.} $\chi_1$ is real on every star solved, from $\omega=0.9977$ ($\chi_1=0.001348$) through
+$M_{\max}$ ($\chi_1=0.1328$ at $\omega=0.7734$, $\chi_1^2$ smooth through the turning point, as it must be since
+only one mode changes stability there), past $\omega_{\min}$ (maximum $\chi_1=0.1959$ at $\omega=0.647$) and along
+the spiral to $\omega=0.797$ ($\chi_1=0.1059$, $M=0.672$), where it is falling fast. In the Newtonian limit
+$\chi_1^2/\chi_0^2\to5.3$ ($\chi_1/\chi_0\approx2.3$); $\chi_1^2/\chi_0^2$ grows with compactness (6.3 at $\omega=0.956$,
+13 at $0.851$) and diverges at $M_{\max}$ where $\chi_0\to0$. Checks: the $b=6$, $R=40$ spiral settings and the
+compact settings agree with the $b=5$, $R=60$ ones to $\le3\times10^{-6}$ (relative, in $\chi$) up to $\omega=0.699$ on
+the spiral; beyond that $b=5$ drifts ($6\times10^{-5}$ at $0.732$, $4\times10^{-4}$ at $0.744$ with growing gauge
+violation) and only the $b=6$ values are kept. The compact and diffuse settings agree to $10^{-7}$ at $\omega=0.851$;
+at $\omega=0.826$ the diffuse settings are $4\times10^{-5}$ low, as for the fundamental near $M_{\max}$.
+
+\paragraph{Avoided crossing at $\omega\approx0.81$.} Between $\omega=0.846$ and $0.779$ two real modes run
+parallel, $0.0047$--$0.0077$ apart, with the smallest gap ($0.00465$) at $\omega=0.8155$--$0.8104$. Above it
+the lower one has an angular node (a quadrupole-like overtone) and the upper one is $\chi_1$; below it the two
+exchange character. Since both are axisymmetric and equatorially symmetric, rotation couples them and they cannot
+cross. The table follows the character (the node-free, centrally peaked mode), so $\chi_1$ steps down by
+$0.0013$ at $\omega=0.810$; the other branch is in \texttt{k0\_m1\_overtone\_partner.csv} and is drawn as a thin line.
+For comparison with evolutions the relevant frequency is the one a quasi-radial perturbation excites, i.e.\ the
+tabulated one, but near $\omega\approx0.81$ both members of the pair will be excited.
+
+\paragraph{Toward the mass minimum.} The turning-point theorem predicts $\chi_1^2=0$ at the mass minimum
+($M_{\min}=0.5792$, $\omega=0.916$ on the spiral). Past $\omega=0.80$ on the spiral the spectrum fills with real
+modes whose node counts and positions change with $N_s$ (the core is now only $r\sim0.1$ wide), so the
+classification fails. Indicative values that still have two radial nodes: $\chi_1=0.0974$ ($\omega=0.812$),
+$0.0883$ ($0.826$), $0.0788$ ($0.841$), with resolution differences up to $2\times10^{-4}$; these are left out of the
+table. Over $\omega=0.783$--$0.841$, $\chi_1^2$ is close to linear in $M$, and a linear extrapolation reaches zero
+at $M\approx0.576$, consistent with $M_{\min}=0.579$, but that is an extrapolation, not a check. A clean check
+needs a radial map that resolves the core (two-cluster map or $N_s\gtrsim300$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figures/m1_k0_overtone.pdf}
+\caption{Mini $m=1$, $k=0$: fundamental $\chi_0$ (blue, 116 stars) and first overtone $\chi_1$ (red, 110 stars),
+plotted as ${\rm sgn}(\chi^2)|\chi|$ (negative values are growth rates). (a) Against $\omega$; (b) against
+$\varphi_{\max}$, which increases monotonically along the family, so the spiral is unwound. Grey: the other
+member of the avoided crossing near $\omega=0.81$. Dotted lines: $M_{\max}$ and $M_{\min}$.}
+\label{fig:m1overtone}
+\end{figure}
+
+
 \subsection*{Spot-check of stored frequencies (21 December)}\label{sec:spotcheck}
 Twenty-two stored values were recomputed on the corrected grid (spectral, ORD 6, $\beta=0.05$, damping 0.5, $N_s=160$,
 $N_\theta=12$, core-clustered map with two values of $b$ where possible; table in
