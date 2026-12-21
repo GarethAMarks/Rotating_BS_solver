@@ -1,0 +1,23 @@
+sequence_mode = rotating
+matter = dirac
+m_azimuthal = 3
+dirac_parity = 1
+dirac_seed_cos = 1
+rot_seed_amp = 0.02
+rot_seed_width = 8
+Nr = 240
+Ntheta = 31
+radial_grid = adaptive
+radial_scale = 6
+linear_preconditioner = lu
+max_newton_iters = 40
+light_rings = 1
+ergoregion = 1
+first_law_tol = 0.01
+continuation_mode = omega
+omega_target = 0.765
+delta_omega = 0.005
+rot_omega_stop = 0.76
+rot_max_steps = 400
+
+init_file = /home/user/work/dip/bg_di3/w0.765.dat
