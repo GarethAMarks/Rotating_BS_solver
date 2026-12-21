@@ -10,11 +10,11 @@ Near the avoided crossing at omega ~ .81 the partner branch (the other real mode
 import glob, re, sys, csv, os
 import numpy as np
 OUT = '/home/user/work/m1ot/out'
-SEGS = ['S1c', 'S1b', 'S7', 'S4', 'S5', 'S8', 'X5', 'S6', 'S6b', 'S1', 'S2', 'S3']
+SEGS = ['S1c', 'S1b', 'S7', 'S10', 'S4', 'S5', 'S8', 'X5', 'S6', 'S6b', 'S1', 'S2', 'S3']
 SETTINGS = {'S1': 'Nth10 R150-400 b4 no gsrc', 'S1b': 'Nth10 R1000 b4 no gsrc', 'S1c': 'Nth10 R1000 b4 no gsrc',
             'S2': 'Nth10 R150-400 b4 no gsrc', 'S3': 'Nth10 R150 b4 no gsrc',
             'S4': 'Nth12 R100 b4 gsrc .05 damp .5', 'S5': 'Nth12 R100 b4 gsrc .05 damp .5',
-            'S6': 'Nth12 R60 b5 gsrc .05 damp .5', 'S6b': 'Nth12 R60 b5 gsrc .05 damp .5', 'S8': 'Nth12 R40 b6 gsrc .05 damp .5', 'X5': 'Nth12 R40 b6 gsrc .05 damp .5', 'S7': 'Nth12 R100 b4 gsrc .05 damp .5'}
+            'S6': 'Nth12 R60 b5 gsrc .05 damp .5', 'S6b': 'Nth12 R60 b5 gsrc .05 damp .5', 'S8': 'Nth12 R40 b6 gsrc .05 damp .5', 'S10': 'Nth12 R100 b4 gsrc .05 damp .5', 'X5': 'Nth12 R40 b6 gsrc .05 damp .5', 'S7': 'Nth12 R100 b4 gsrc .05 damp .5'}
 pat = re.compile(r'chi ([+-][0-9.]+) ([+-][0-9.]+)i gv ([0-9.e+-]+) na (\d+) nb (\d+) ang (\d+) rpeak ([0-9.]+)')
 
 
@@ -35,7 +35,7 @@ def valid(r):
 
 stars = {}
 for fn in glob.glob(OUT + '/*_ot*.txt'):
-    m = re.search(r'(up|down)_(\d+)_Ns(\d+)_ot(\w+)\.txt', fn)
+    m = re.search(r'(up|down|dense)_(\d+)_Ns(\d+)_ot(\w+)\.txt', fn)
     stars.setdefault((m[1], int(m[2])), {}).setdefault(m[4], {})[int(m[3])] = fn
 
 res = []; overl = []
@@ -90,7 +90,7 @@ def write_final(fund_csv, out_csv, partner_csv):
     F = {(r['leg'], int(r['profile'])): r for r in csv.DictReader(open(fund_csv))}
     keys = ['leg', 'profile', 'omega', 'phi_max', 'M', 'Q', 'J', 'C', 'light_rings', 'ergoregion']
     cols = keys + ['chi2', 'chi2_err', 'chi_re', 'chi_im', 'chi2_Nlo', 'chi2_Nhi', 'Ns_lo', 'Ns_hi', 'gv', 'na', 'nb', 'rpeak', 'settings']
-    order = sorted(res, key=lambda r: (r['leg'] == 'down', -r['profile'] if r['leg'] == 'up' else r['profile']))
+    order = sorted(res, key=lambda r: ({'up': 0, 'down': 1, 'dense': 2}[r['leg']], -r['profile'] if r['leg'] == 'up' else r['profile']))
     with open(out_csv, 'w', newline='') as f:
         wr = csv.writer(f); wr.writerow(cols)
         for r in order:

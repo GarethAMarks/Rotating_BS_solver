@@ -1867,7 +1867,7 @@ $N_s=120/160$, $N_\theta=10$, $b=4$, $R=150$--$1000$, no gauge source; compact: 
 $R=100$, $b=4$, gauge source $0.05$, damping $0.5$), and on the spiral $R=40$, $b=6$, $N_s=160/200$.
 The quoted error is $\max(|\chi^2_{\rm hi}-\chi^2_{\rm lo}|/2,\,|{\rm Im}\,\chi^2|,\,10^{-5}\chi^2)$; with the gauge
 source $\chi_1$ carries a spurious ${\rm Im}\,\chi\sim-10^{-4}$ near $M_{\max}$, which dominates there.
-Table: \texttt{data/m1\_highres/k0\_m1\_overtone.csv} (110 stars), figure~\ref{fig:m1overtone}.
+Table: \texttt{data/m1\_highres/k0\_m1\_overtone.csv} (134 stars with the dense sample below), figure~\ref{fig:m1overtone}.
 
 \paragraph{Results.} $\chi_1$ is real on every star solved, from $\omega=0.9977$ ($\chi_1=0.001348$) through
 $M_{\max}$ ($\chi_1=0.1328$ at $\omega=0.7734$, $\chi_1^2$ smooth through the turning point, as it must be since
@@ -1889,6 +1889,19 @@ $0.0013$ at $\omega=0.810$; the other branch is in \texttt{k0\_m1\_overtone\_par
 For comparison with evolutions the relevant frequency is the one a quasi-radial perturbation excites, i.e.\ the
 tabulated one, but near $\omega\approx0.81$ both members of the pair will be excited.
 
+\paragraph{Denser sampling around $M_{\max}$.} To resolve the zero crossing of $\chi_0^2$, 24 more backgrounds
+were computed by an $\omega$ march from the $\omega=0.78937$ star down to $0.7545$ in steps of $0.0015$ (same grid and
+adaptive map as the family; a cubic spline of the family through $\varphi_{\max}$ reproduces their $M$ and $\omega$ to
+$1.5\times10^{-6}$ and $6\times10^{-6}$). Both modes were solved there with the compact settings. At the three stars
+closest to the zero ($|\chi_0|<0.006$) the gauge-source constraint modes ($|\chi|\sim10^{-3}$, complex) crowd the
+fundamental and at $\omega=0.77287$ hide it; there the run without gauge source or damping ($N_s=160/200$,
+$N_\theta=12$, $R=100$, $b=4$) gives a clean real mode ($\chi_0=0.002372$, gauge violation $2\times10^{-7}$), and it is
+used for those three stars. The two settings differ by $1.4\times10^{-6}$ in $\chi_0^2$ at $\omega=0.7744$, which is
+included in the error. With these stars, polynomial fits of degree 3--4 over windows from $\omega=0.747$--$0.795$ to
+$0.765$--$0.780$ (13--33 stars, residuals $\le6\times10^{-7}$) put $\chi_0^2=0$ at $\omega_c=0.772566\pm0.000004$, and a
+spline of $\chi_0^2(\varphi_{\max})$ puts it at $\varphi_{\max}=0.041381$, against $M_{\max}$ at $\omega=0.772568$--$0.772572$,
+$\varphi_{\max}=0.041378$. The overtone is smooth through the same interval ($\chi_1=0.1241$--$0.1438$).
+
 \paragraph{Toward the mass minimum.} The turning-point theorem predicts $\chi_1^2=0$ at the mass minimum
 ($M_{\min}=0.5792$, $\omega=0.916$ on the spiral). Past $\omega=0.80$ on the spiral the spectrum fills with real
 modes whose node counts and positions change with $N_s$ (the core is now only $r\sim0.1$ wide), so the
@@ -1900,10 +1913,10 @@ needs a radial map that resolves the core (two-cluster map or $N_s\gtrsim300$).
 
 \begin{figure}[h]\centering
 \includegraphics[width=\textwidth]{figures/m1_k0_overtone.pdf}
-\caption{Mini $m=1$, $k=0$: fundamental $\chi_0$ (blue, 116 stars) and first overtone $\chi_1$ (red, 110 stars),
-plotted as ${\rm sgn}(\chi^2)|\chi|$ (negative values are growth rates). (a) Against $\omega$; (b) against
-$\varphi_{\max}$, which increases monotonically along the family, so the spiral is unwound. Grey: the other
-member of the avoided crossing near $\omega=0.81$. Dotted lines: $M_{\max}$ and $M_{\min}$.}
+\caption{Mini $m=1$, $k=0$: fundamental $\chi_0^2$ (blue, 140 stars) and first overtone $\chi_1^2$ (red, 134
+stars), including the 24 extra stars around $M_{\max}$. (a) Against $\omega$; (b) against $\varphi_{\max}$, which
+increases monotonically along the family, so the spiral is unwound. Grey: the other member of the avoided crossing
+near $\omega=0.81$. Dotted lines: $M_{\max}$ and $M_{\min}$. (c) The zero crossing of $\chi_0^2$ with error bars.}
 \label{fig:m1overtone}
 \end{figure}
 

@@ -2516,6 +2516,11 @@ bool RotatingSolver::run_impl() {
         }
         append_family(fam, x_, false);
         report("omega step");
+        if (std::getenv("BS_PROFILE_EACH")) {  // keep every omega-march model: profiles/bs2d_w<step>.dat (mkdir profiles first)
+            char nm[64];
+            std::snprintf(nm, sizeof nm, "profiles/bs2d_w%05d.dat", step);
+            write_profile(nm, x_);
+        }
         const double Q = charge(x_);
         if (p_.charge_target > 0.0 && matter_ == Matter::Scalar &&  // fixed-Q rows: scalar only
             (Q - p_.charge_target) * (Q_prev - p_.charge_target) <= 0.0) {
