@@ -1,4 +1,4 @@
-"""3x3 grid of energy-density isosurfaces (nested shells, quarter cut away), coloured by the
+"""3x4 grid of energy-density isosurfaces (nested shells, quarter cut away), coloured by the
 relative phase as in the 3D isosurface viewer: blue -> orange with Re e^{i m varphi}, times the
 sign of the field for dipolar (odd-parity) stars; Dirac stars are not phase-coloured (an
 m = 1/2 phase is not single-valued): the ground state is drawn in the base colour and the
@@ -41,7 +41,7 @@ RIGHT = np.array([-np.sin(AZIM), np.cos(AZIM), 0.0])
 UP = np.cross(CAM, RIGHT)
 LIGHT = 0.75 * CAM + 0.45 * UP - 0.35 * RIGHT
 LIGHT /= np.linalg.norm(LIGHT)
-NSTEP = {'solitonic_m1': 2000}   # ray samples; the thin solitonic wall needs more
+NSTEP = {'solitonic_m1': 2000, 'solitonic_m4': 2000}   # ray samples; the thin solitonic wall needs more
 HALF = (LIGHT + CAM) / np.linalg.norm(LIGHT + CAM)
 
 
@@ -123,15 +123,18 @@ PANELS = [
     ('mini_m1', r'Mini, $m=1$'),
     ('quartic_m3', r'Quartic $\hat\lambda=100$, $m=3$'),
     ('solitonic_m1', r'Solitonic $\sigma_0=0.05$, $m=1$'),
+    ('solitonic_m4', r'Solitonic $\sigma_0=0.05$, $m=4$'),
     ('proca_m1', r'Proca, $m=1$'),
+    ('proca_m3', r'Proca, $m=3$'),
     ('dirac_m1h', r'Dirac, $m=1/2$'),
+    ('dirac_m11h', r'Dirac, $m=11/2$'),
     ('dipolar_mini_m0', r'Dipolar scalar, $m=0$'),
     ('dipolar_mini_m1', r'Dipolar scalar, $m=1$'),
     ('dipolar_proca_m2', r'Dipolar Proca, $m=2$'),
     ('dipolar_dirac_m3h', r'Dipolar Dirac, $m=3/2$'),
 ]
 
-fig, axes = plt.subplots(3, 3, figsize=(7.0, 7.9))
+fig, axes = plt.subplots(3, 4, figsize=(9.2, 7.6))
 for ax, (key, label) in zip(axes.ravel(), PANELS):
     ax.set_axis_off()
     if key in G.files:
@@ -139,9 +142,9 @@ for ax, (key, label) in zip(axes.ravel(), PANELS):
         om = G[key + '_meta'][1]
         txt = ('%.2f' % om) if abs(om - round(om, 2)) < 5e-4 else ('%.3f' % om)
         label += '\n' + r'$\omega/\mu=%s$' % txt
-    ax.set_title(label, fontsize=12, pad=2)
+    ax.set_title(label, fontsize=13, pad=2)
 fig.subplots_adjust(left=0.0, right=1.0, bottom=0.0, top=0.95, wspace=0.0, hspace=0.18)
-out = os.path.join(HERE, 'isosurfaces_3x3.pdf')
+out = os.path.join(HERE, 'isosurfaces_3x4.pdf')
 fig.savefig(out, dpi=300)
-fig.savefig('/tmp/isosurfaces_3x3.png', dpi=110)
+fig.savefig('/tmp/isosurfaces_3x4.png', dpi=110)
 print('wrote', out)
