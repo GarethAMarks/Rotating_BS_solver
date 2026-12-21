@@ -1,0 +1,52 @@
+# Re-trace of fundamental (k=0) modes flagged by the 21 Dec spot-check (thread "Audit and fill gaps in oscillation mode data").
+# eig_spec.py spectral, ORD=6, Ns=160, UNDAMPED (gsrc=0, damp=0: with gsrc .05/damp .5 a constraint mode near |chi|~.01-.02 biased compact m>=2 mini and Dirac values by up to 6%).
+# Mini: R=60 b=4, Nth=2m+6 (Nth+4 changes chi <1e-6); backgrounds rebuilt at 200x31 (m=2) / 300x41 (m>=3), in backgrounds/. Dirac 1/2: R=40 b=4; Dirac 3/2: R=30 b=3.5; dipolar Dirac: R=40 b=4; Nth=12.
+# stored = value in the old table (mini: k0_branches.csv; Dirac: dirac/dirac_modes.csv; dipolar: dipolar/dipolar_modes.csv). Imaginary chi = growing (chi^2<0). Raw: raw/u_*.txt.
+family,m,omega,chi_new,stored,rel_diff
+mini,2,0.72,0.021287,0.021258,0.1%
+mini,2,0.70,0.019697,0.019645,0.3%
+mini,2,0.67,0.015968,0.015827,0.9%
+mini,2,0.66,0.014232,0.014024,1.5%
+mini,2,0.65,0.012119,0.011794,2.8%
+mini,2,0.645,0.010861,0.010440,4.0%
+mini,2,0.64,0.009404,0.008837,6.4%
+mini,2,0.63,0.005289,0.003754,41%
+mini,2,0.6275,0.003554,0 (stored zero),
+mini,2,0.625,0.000265,0 (stored unstable),chi^2 zero at w=.6250; M_max (parabola through 200x31 masses) w=.6255
+mini,2,0.62,0.005813i,unstable,
+mini,3,0.75,0.021033,0.021020,0.1%
+mini,3,0.70,0.021730,,
+mini,3,0.65,0.021299,0.021202,0.5%
+mini,3,0.60,0.019704,~0.01937 (interp .59/.61),1.7%
+mini,3,0.55,0.016762,0.015705,6.7%
+mini,4,0.75,0.018271,0.018249,0.1%
+mini,4,0.70,0.019483,0.019438,0.2%
+mini,4,0.65,0.019867,~0.01975 (interp),0.6%
+mini,4,0.60,0.019330,0.019105,1.2%
+mini,4,0.55,0.017685,0.017075,3.6%
+mini,5,0.75,0.015903,0.015866,0.2%
+mini,5,0.70,0.017166,0.017102,0.4%
+mini,5,0.65,0.017739,~0.0176 (interp),0.8%
+mini,5,0.60,0.017524,0.017284,1.4%
+mini,5,0.55,0.016372,0.015834,3.4%
+mini,6,0.75,0.014003,0.013938,0.5%
+mini,6,0.70,0.015208,0.015106,0.7%
+mini,6,0.65,0.015812,~0.01563 (interp),1.2%
+mini,6,0.60,0.015711,0.015426,1.8%
+mini,6,0.55,0.014733,0.014216,3.6%
+dirac,1/2,0.84,0.036993,0.037034,0.1% (damped run; undamped not needed)
+dirac,1/2,0.81,0.026786,0.027031,0.9%
+dirac,1/2,0.80,0.017330,0.017951,3.5%
+dirac,1/2,0.795,0.006685,0.008556,22%
+dirac,1/2,0.79,0.015653i,0.014434i,8%; chi^2 zero at w=.7942 (= M_max)
+dirac,3/2,0.70,0.028525,0.028565,0.1%
+dirac,3/2,0.65,0.019150,0.019142,0.04%
+dirac,3/2,0.63,0.011920,0.011008,8%
+dirac,3/2,0.615,0.005938i,0.010291i,42%; chi^2 zero at w=.6180 (old table .621)
+dirac,3/2,0.61,0.009748i,0.014009i,30%
+dirac,3/2,0.60,0.014632i,0.020267i,28%
+dipolar_dirac,1/2,0.81,0.010461,0.011038,5%
+dipolar_dirac,1/2,0.80,0.008442i,0.009122i,7%
+dipolar_dirac,3/2,0.80,0.011150,0.011154,0.04%
+dipolar_dirac,3/2,0.78,0.008798,0.008779,0.2%
+dipolar_dirac,1/2,0.90 lobe-exchange (eq -1),0.036194+0.013344i,0.028805+0.014118i,NOT reproduced with eig_spec EQ=-1 (Re 25% off): open

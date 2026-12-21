@@ -1863,4 +1863,32 @@ the finite-difference $(160,32)$ value $0.019545$, about $1\%$ low. The compact 
 finite-difference $k=0$ tables (fundamental modes, $k=0$ branches) are probably low by a similar amount.
 \end{itemize}
 
+
+\subsection*{Re-trace of the flagged fundamentals (21 December)}\label{sec:retrace}
+Table: \texttt{data/retrace\_1221/retrace\_modes.csv}. \textbf{Correction to Sec.~\ref{sec:spotcheck}:} the
+spot-check ran with gauge source $\beta=0.05$ and damping 0.5. For compact mini $m\ge2$ and Dirac stars that
+puts a constraint-violating mode at $|\chi|\approx0.01$--$0.02$, next to the fundamental, and pulls it by up to
+$6\%$ (mini $m=2$, $\omega=0.65$: $0.01269$ at damping 0.5, $0.01195$ at 0.3, $0.01212$ undamped). Undamped
+spectral runs ($\beta=0$, damping 0, as in the original tables) are clean (gauge violation $10^{-6}$--$10^{-5}$),
+and do not change at $N_\theta+4$ or with $b$. All values below are undamped, ORD 6, $N_s=160$. So the
+spot-check's Dirac $\tfrac32$ disagreements at $\omega=0.70$ and $0.65$ were this bias; the table is right there.
+\begin{itemize}
+\item \textbf{Mini $m=2$:} new $0.021287$, $0.019697$, $0.015968$, $0.014232$, $0.012119$, $0.010861$, $0.009404$,
+$0.005289$, $0.003554$, $0.000265$, $0.005813i$ at $\omega=0.72$, $0.70$, $0.67$, $0.66$, $0.65$, $0.645$, $0.64$,
+$0.63$, $0.6275$, $0.625$, $0.62$. The old finite-difference values are low by $0.1\%$ at $0.72$, rising to $6\%$ at
+$0.64$ and $40\%$ at $0.63$. $\chi^2$ now vanishes at $\omega=0.6250$, against $M_{\max}$ at $0.6255$ (old table: $\approx0.628$).
+\item \textbf{Mini $m=3$--$6$} ($\omega=0.75\ldots0.55$): agree with the old table to $\le0.5\%$ at $0.75$--$0.70$; the
+old values are low by $0.5$--$1.8\%$ at $0.65$--$0.60$ and $3.4$--$6.7\%$ at $0.55$ ($m=3$: $0.016762$ vs $0.015705$).
+\item \textbf{Dirac $\tfrac12$:} $0.026786$ ($0.81$), $0.017330$ ($0.80$), $0.006685$ ($0.795$), $0.015653i$ ($0.79$); old
+table off by $1$--$22\%$ within $0.015$ of $M_{\max}$; zero at $\omega=0.7942$ ($=M_{\max}$).
+\item \textbf{Dirac $\tfrac32$:} fine to $\omega=0.65$ ($0.019150$ vs $0.019142$); $0.011920$ ($0.63$), $0.005938i$ ($0.615$),
+$0.009748i$ ($0.61$), $0.014632i$ ($0.60$): old table off by $8$--$42\%$; zero moves from $\approx0.621$ to $0.618$.
+\item \textbf{Dipolar Dirac:} $\tfrac32$ fundamental agrees ($0.011150$ vs $0.011154$ at $0.80$; $0.008798$ vs $0.008779$ at
+$0.78$). $\tfrac12$ is $5$--$7\%$ off near $M_{\max}$ ($0.010461$ vs $0.011038$ at $0.81$; $0.008442i$ vs $0.009122i$ at
+$0.80$). The $\tfrac12$ lobe-exchange mode was \emph{not} reproduced with \texttt{eig\_spec.py} \texttt{EQ=-1} at $0.90$
+($0.0362+0.0133i$ vs stored $0.0288+0.0141i$); left open (the dipolar thread's driver may set the sector differently).
+\end{itemize}
+Lesson: for compact stars the gauge source and damping can shift a near-zero fundamental; run the mini and Dirac
+fundamentals undamped, and check any damped value against an undamped one.
+
 \end{document}

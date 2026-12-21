@@ -1,0 +1,23 @@
+# Spot-check of stored mode frequencies with the 20 Dec corrections (thread "Audit and fill gaps in oscillation mode data", 2026-12-21 UTC).
+# New grid: eig_spec.py spectral, ORD=6, gsrc .05, damp .5, Ns 160, Nth 12 (16 for bar of Proca m=2), core-clustered sinh map (R, b below; two b values where given). Proca: Lorenz cure. Raw: raw/<name>.txt.
+# Mini backgrounds rebuilt at 200x31 (masses agree with stored to 1e-5); Proca/Dirac backgrounds from data/proca|dirac/backgrounds.
+table,family,m,k,omega,stored,new,R,b,rel_diff,verdict
+fundamental_modes,mini,1,0,0.80,0.019820,0.019837,60,3.5/4.5,9e-4,ok
+fundamental_modes,mini,1,0,0.75,0.023159i,0.023178i,60,3.5,8e-4,ok
+fundamental_modes/k0_branches,mini,2,0,0.70,0.019545,0.019724,60,3.5/4.5 (Nth 12=16),9e-3,FD (160,32) ~1% low: redo compact m>=2 k=0 with spectral grid
+k2_branches,mini,1,2,0.80,-0.110382+0.033121i,-0.110382+0.033117i,60,3.5/4.5,1e-4,ok
+k2_branches,mini,2,2,0.70,-0.126612+0.031349i,-0.126616+0.031332i,60,3.5,5e-4,ok
+kscan_mini,mini,1,1,0.85,-0.071572+0.020339i,-0.071572+0.020338i,60,3.5,1e-5,ok
+proca_modes,proca,1,0,0.80,0.05514,0.055133,60,4,1e-4,ok
+proca_modes,proca,1,0,0.70,0.05624,0.056240,30,3.5/4,0,ok (Richardson value)
+proca_modes,proca,2,0,0.70,0.040082,0.040071,30,3.5,3e-4,ok
+proca_modes,proca,2,2,0.60,-0.218039+0.033588i,-0.218028+0.033571i,30,3.5 (120x16),1e-4,ok
+dirac_modes,dirac,1/2,0,0.90,0.032944,0.032944,60,4,0,ok
+dirac_modes,dirac,1/2,0,0.84,0.037034,0.036993,40,4,1e-3,ok
+dirac_modes,dirac,1/2,0,0.80,0.017951,0.017377,40,3.5/4,3e-2,REDO compact end (table Ns100 Nth8 R80 b3 ord4)
+dirac_modes,dirac,1/2,0,0.795,0.008556,0.006655,40,4,2e-1,REDO
+dirac_modes,dirac,3/2,0,0.70,0.028565,0.028377,30,3.5,7e-3,REDO compact end
+dirac_modes,dirac,3/2,0,0.65,0.019142,0.019072,30,3.5,4e-3,REDO compact end
+dirac_modes,dirac,3/2,0,0.60,0.020267i,0.016816i,30,3.5/4,1.7e-1,REDO
+dirac_modes,dirac,3/2,2,0.70,0.185370+0.044783i,0.185369+0.044761i,30,3.5,1e-4,ok
+dirac_modes,dirac,9/2,2,0.55,0.123168+0.023354i,0.123158+0.023284i,30,3.5,6e-4,ok
