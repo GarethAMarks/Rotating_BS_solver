@@ -1914,4 +1914,37 @@ $\omega=0.8040$, which is $M_{\max}=0.8040$. Backgrounds: \texttt{data/retrace\_
 Lesson: for compact stars the gauge source and damping can shift a near-zero fundamental; run the mini and Dirac
 fundamentals undamped, and check any damped value against an undamped one.
 
+
+\subsection{Filling sparse families (21 December)}\label{sec:fill}
+Gareth asked for more frequency data in the sparsely sampled families. All new values are in the family tables
+(\texttt{proca/proca\_modes.csv}, \texttt{dirac/dirac\_modes.csv}, tagged ``12-21 fill''); raw output in
+\texttt{data/fill\_1221/raw/}.
+
+\emph{Proca $k=0$, $m=2$--6} (no $k=0$ values were stored for $m\ge3$). Spectral grid $120\times12$ ($m\le4$) or
+$120\times16$ ($m=5,6$), $R=60$, $b=3$, ORD 6, $\beta=0.05$, damping 0.5, Lorenz cure. $m=2$ at $\omega=0.70$ reproduces
+the stored $0.040082$ to $6\times10^{-6}$. Checked at one or two stars per family against $N_\theta+4$ (or $N_\theta=20$
+with $N_s=80$) and against $\beta=0.1$, damping 0.3. The lowest damping-invariant real mode:
+\begin{center}\small
+\begin{tabular}{l|l}
+$m$ & $\chi$ at $\omega$\\\hline
+2 & .75: $0.038726$; .72: $0.039799$; .65: $0.039315$; .60: $0.036401$; .55: $0.03131$ (.50, .45 unresolved)\\
+3 & .72: $0.029829$; .70: $0.030282$; .65: $0.030399$; .60: $0.029010$; .55: $0.026033$; .50: $0.02143$\\
+4 & .72: $0.044162$; .70: $0.044518$; .65: $0.043687$; .60: $0.040462$; .55: $0.035001$; .50: $0.02758$; .45: $0.0186$\\
+5 & .72: $0.034126$; .70: $0.034268$; .65: $0.033322$; .60: $0.030619$; .55: $0.026348$; .50: $0.020782$; .45: $0.0143$\\
+6 & .72: $0.027474$; .70: $0.027500$; .65: $0.026530$; .60: $0.024200$ ($\omega\le0.55$ unresolved, gv $>10^{-2}$)
+\end{tabular}\end{center}
+The frequencies fall towards zero at the compact end, as expected near $M_{\max}$. Two caveats. For $m=3$ a second clean real
+branch sits at $\chi\approx0.061$ ($0.0495$ at $0.55$), and for $m=4$ a lower mode at $\chi\approx0.024$ is
+resolution-invariant but moves by $4\times10^{-4}$ with damping, so the branch ordering across $m=3,4$ is not settled.
+Complex ``growing'' $k=0$ candidates in $m=3$ ($0.0573+0.0169i$ at $0.55$) and $m=4$ ($0.0437+0.0101i$ at $0.55$) are
+$N_\theta$-invariant but move by $\sim5\times10^{-3}$ with damping; they are not confirmed as physical.
+
+\emph{Dirac $k=0$} (undamped, ORD 6, $R=40$, $b=4$; $b=5$ at $\omega\le0.55$). $m=\tfrac{11}2$ needs $N_\theta=16$
+($N_\theta=12$ is up to $2\%$ off; $16\to20$ changes $\chi$ by $2\times10^{-6}$): $0.016067$ (.75), $0.017333$ (.70),
+$0.017865$ (.65), $0.017579$ (.60), $0.016374$ (.55), $0.014106$ (.50). Compact end of $m=\tfrac52$--$\tfrac92$:
+$\tfrac52$ $0.021165$ (.55), $0.015014$ (.50); $\tfrac72$ $0.020738$, $0.016884$; $\tfrac92$ $0.018438$, $0.015392$. The
+damped audit values (Sec.~\ref{sec:audit}) at these stars were off by up to $1.8\%$ ($\tfrac72$ at .50, $\tfrac92$ at .55).
+
+Not filled: solitonic $m\ge2$ (no backgrounds kept), Proca $m=2$ at $\omega\le0.50$ and $m=6$ at $\omega\le0.55$.
+
 \end{document}
