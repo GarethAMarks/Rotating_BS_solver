@@ -31,28 +31,30 @@ for k, m in enumerate(range(1, 7)):
     xL = np.concatenate([-1/sol['c'], [0.0]]); yL = np.concatenate([sol['C'], mini['C']]); fL = np.concatenate([sol['flag'], mini['flag']])
     xR = np.concatenate([[0.0], qua['c']]); yR = np.concatenate([mini['C'], qua['C']]); fR = np.concatenate([mini['flag'], qua['flag']])
     for ax, x, y, f in [(axL, xL, yL, fL), (axR, xR, yR, fR)]:
+        keep = f != 2                       # drop lower bounds (families that never reached their end)
+        x, y, f = x[keep], y[keep], f[keep]
         o = np.argsort(x); x, y, f = x[o], y[o], f[o]
         ax.plot(x, y, color=cols[k], ls=lss[k], lw=1.8, label=rf'$m = {m}$' if ax is axL else None, zorder=2)
-        for mk, ff, face in [('o', 0, cols[k]), ('o', 1, 'white'), ('^', 2, 'white')]:
-            s = f == ff
-            ax.scatter(x[s], y[s], marker=mk, s=36, facecolor=face, edgecolor=cols[k], linewidth=1.3, zorder=3)
+        ax.scatter(x, y, marker='o', s=36, color=cols[k], zorder=3)
 
 axL.set_xlim(-21, 0); axL.set_xticks([-20, -15, -10, -5, 0])
 axL.set_xlabel(r'$-1/\sigma_0$'); axL.set_ylabel(r'$C_\mathrm{max}$')
 axR.set_xscale('symlog', linthresh=1, linscale=0.6)
 axR.set_xlim(0, 160); axR.set_xticks([0, 1, 10, 100]); axR.set_xticklabels([r'$0$', r'$1$', r'$10$', r'$10^2$'])
 axR.set_xlabel(r'$\hat\lambda$')
-axL.set_title('Solitonic', fontsize=fs); axR.set_title('Quartic', fontsize=fs)
+box = dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='0.5')
+axL.text(0.5, 0.5, 'Solitonic', ha='center', va='center', transform=axL.transAxes, bbox=box)
+axR.text(0.5, 0.63, 'Quartic', ha='center', va='center', transform=axR.transAxes, bbox=box)
+# sigma0 itself on the top axis of the solitonic half
+top = axL.secondary_xaxis('top', functions=(lambda x: x, lambda x: x))
+sig_t = [0.05, 0.08, 0.12, 0.2, 0.4]
+top.set_xticks([-1/s for s in sig_t]); top.set_xticklabels([rf'${s:g}$' for s in sig_t])
+top.set_xlabel(r'$\sigma_0$')
 for ax in (axL, axR):
     ax.grid(color='gainsboro', alpha=0.7); ax.set_axisbelow(True)
 axR.tick_params(axis='y', left=True, labelleft=False)
 axL.axvline(0, color='0.3', lw=1.0, zorder=1)
-axL.text(0, 1.015, 'mini', ha='center', va='bottom', fontsize=12, color='0.3', transform=axL.get_xaxis_transform())
-# marker key (grey) + m legend
-h = [axR.scatter([], [], marker='o', s=36, facecolor='0.4', edgecolor='0.4'),
-     axR.scatter([], [], marker='o', s=36, facecolor='white', edgecolor='0.4', linewidth=1.3),
-     axR.scatter([], [], marker='^', s=36, facecolor='white', edgecolor='0.4', linewidth=1.3)]
-axR.legend(h, [r'at $M_\mathrm{max}$', r'extremal end', r'lower bound'], frameon=False, loc='lower right', fontsize=12, handletextpad=0.2)
+axR.text(0.02, 0.24, 'mini', ha='left', va='bottom', fontsize=12, color='0.3', transform=axR.transAxes)
 axL.legend(frameon=False, ncol=2, loc='lower left', fontsize=12)
 fig.savefig(HERE / 'cmax_vs_coupling.pdf', bbox_inches='tight')
 fig.savefig('/tmp/cmax_check.png', dpi=110, bbox_inches='tight')
