@@ -7,7 +7,7 @@ $\kappa=8\pi$, no self-interaction, built from the parameter files of the dipola
 \begin{itemize}
 \item scalar $m=0$ (static dipole, \texttt{scalar\_parity}$=-1$) and $m=1$ (spinning dipole);
 \item Proca $m=0$ two-lobe star (\texttt{proca\_parity}$=+1$ with \texttt{proca\_seed\_dipole}$=1$: the
-  vector is $\simeq\psi\cos\theta\,e_z$, so $A_t$ is odd under $z\to-z$) and the spinning Proca dipole $m=1$
+  spatial vector is $\simeq\psi\cos\theta\,e_z$, odd under $z\to-z$, while $A_t$ is even and largest on the equator) and the spinning Proca dipole $m=1$
   (\texttt{proca\_parity}$=-1$);
 \item Dirac $m=\tfrac12$ and $m=\tfrac32$ dipoles (\texttt{dirac\_parity}$=+1$, \texttt{dirac\_seed\_cos}$=1$).
 \end{itemize}
@@ -98,6 +98,16 @@ $0.02912+0.00980i$ (.90) to $0.09476+0.02407i$ (.77); other sector at .90: $k=1$
 dipoles (scalar $m=0$, Dirac $m=\tfrac12$) have no growing $k=1$ or $k=2$ mode at $\omega=0.90$; their $k=1$ sector
 only shows the split zero modes (translation, and for $m=0$ the rotation of the dipole axis) at $|\chi|<10^{-3}$.
 
+\emph{Robustness of the Dirac dipoles (20 December).} The Lorenz cure has no Dirac analogue (no vector
+constraint), but the other recent fixes do apply. Sixteen Dirac dipole modes were recomputed with sixth-order
+radial stencils on $(120,12)$, with $b=3$ and $b=4$, and with $\beta=0.05$ plus damping 0.5. The lobe-exchange
+modes ($m=\tfrac12$ and $\tfrac32$ at $\omega=0.90$, $0.76$), the $m=\tfrac32$ $k=1$ and $k=2$ modes (both
+\texttt{eq\_sector}s at $0.90$, and at $0.76$/$0.77$) agree with the stored values to $\le10^{-5}$ in every
+setting. The fundamental near $M_{\max}$ moves by $\le2\times10^{-4}$ ($m=\tfrac12$: $0.01099$, $0.01093$ at
+$\omega=0.81$ against $0.01104$; $m=\tfrac32$: $0.00533$ at $0.77$, $7\times10^{-5}$ at $0.765$), so the zeros of
+$\chi^2$ at $M_{\max}$ stand. With the gauge source the near-zero fundamentals at $0.80$ and $0.77$ mix with
+gauge modes, as for other stars, so these were not used there. Raw: \texttt{data/dipolar/raw/dirac\_robustness\_1220/}.
+
 \emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
 spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
 
@@ -150,8 +160,17 @@ $m=1$, $k=1$ (\texttt{eq\_sector}$=-1$) & .90: $-0.00185+0.00160i$; .84: $-0.006
 The Proca lobe-exchange rates are close to those of the scalar $m=0$ and Dirac $\tfrac12$ dipoles, and unlike
 the scalar case the spinning Proca dipole is about as unstable as the static one. At $\omega=0.70$ the gauge
 violation of the $m=1$ modes reaches $10^{-4}$ and the $k=1$ trace jumps in $\mathrm{Re}\,\chi$, so the most
-compact values are less certain. The $m=0$ two-lobe star has $A_t$ odd but $A_z$ even under $z\to-z$, so
-$|A|^2$ need not vanish on the equator; the instability is there all the same.
+compact values are less certain. 
+\emph{(c) Relation to the non-spherical ground state.} The $m=0$ two-lobe star is not the prolate static
+Proca star that Herdeiro et al.\ (arXiv:2311.14800) found to be the ground state. That star
+(\texttt{proca\_parity}$=-1$, $m=0$; our \texttt{prd} background, $M_{\max}=0.7919$, matching the paper) is
+$A\simeq\psi_0\,e_z$ with a nodeless $\psi_0$: $A_t\propto\partial_z\psi_0$ is odd, so its time component is
+dipolar, but $A_z$ is even and the energy density is a single prolate lobe. The two-lobe star has a node in
+the spatial vector and a larger mass ($M_{\max}=1.153$); it is an excited state, the Proca analogue of the scalar
+dipole, and its lobe-exchange instability is the route down to the ground state. Check: the prolate star at
+$\omega=0.90$, with the same cure and grids, has no growing mode in $k=0$ and $k=1$ (both
+\texttt{eq\_sector}s). Its only candidates, a pair $\pm0.0027+0.0008i$ ($\pm0.0023+0.0005i$ at damping 0.2) and a
+mode $0.0082i$ with gauge violation $3\times10^{-2}$, move with the constraint damping.
 
 \begin{figure}[h]
 \centering
@@ -161,4 +180,3 @@ lines mark each family's mass maximum. (b) Growth rates of the growing modes: lo
 odd; solid), $k=1$ (dashed) and $k=2$ (dash-dotted).}
 \label{fig:dipolar}
 \end{figure}
-
