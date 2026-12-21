@@ -6,6 +6,7 @@ One colour per matter model. Reads only data/dipolar/ (see README.md).
 import os
 from matplotlib import rc
 import numpy as np
+from scipy.interpolate import splprep, splev
 import matplotlib.pyplot as plt
 
 rc('text', usetex=True)
@@ -54,6 +55,19 @@ def family(stem):
     return w, M
 
 
+def smooth(w, M, n=600):
+    """Visual aid only: interpolating parametric cubic spline through the computed models,
+    parametrised by chord length in (omega, M) (each axis scaled by its range)."""
+    keep = np.r_[True, (np.diff(w) != 0) | (np.diff(M) != 0)]
+    w, M = w[keep], M[keep]
+    x, y = (w - w.min()) / np.ptp(w), (M - M.min()) / np.ptp(M)
+    u = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+    tck, _ = splprep([w, M], u=u / u[-1], s=0, k=3)
+    return splev(np.linspace(0, 1, n), tck)
+
+
+SMOOTH = {'dirac_m1'}  # families drawn through a spline (Gareth, 2026-12-21)
+
 cmap = plt.get_cmap('viridis')
 colors = {'scalar': cmap(0.0), 'proca': cmap(0.42), 'dirac': cmap(0.78)}
 names = {'scalar': 'Scalar', 'proca': 'Proca', 'dirac': 'Dirac'}
@@ -67,6 +81,8 @@ fams = [('scalar', 'scalar_m0', '-', r'$m=0$'),
 fig, ax = plt.subplots(figsize=(6.5, 5.3))
 for matter, stem, ls, mlab in fams:
     w, M = family(stem)
+    if stem in SMOOTH:
+        w, M = smooth(w, M)
     c = colors[matter]
     ax.plot(w, M, ls=ls, color=c, lw=1.8, label=names[matter] + ', ' + mlab)
 
