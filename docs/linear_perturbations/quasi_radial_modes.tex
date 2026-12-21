@@ -1385,6 +1385,16 @@ $0.02912+0.00980i$ (.90) to $0.09476+0.02407i$ (.77); other sector at .90: $k=1$
 dipoles (scalar $m=0$, Dirac $m=\tfrac12$) have no growing $k=1$ or $k=2$ mode at $\omega=0.90$; their $k=1$ sector
 only shows the split zero modes (translation, and for $m=0$ the rotation of the dipole axis) at $|\chi|<10^{-3}$.
 
+\emph{Robustness of the Dirac dipoles (20 December).} The Lorenz cure has no Dirac analogue (no vector
+constraint), but the other recent fixes do apply. Sixteen Dirac dipole modes were recomputed with sixth-order
+radial stencils on $(120,12)$, with $b=3$ and $b=4$, and with $\beta=0.05$ plus damping 0.5. The lobe-exchange
+modes ($m=\tfrac12$ and $\tfrac32$ at $\omega=0.90$, $0.76$), the $m=\tfrac32$ $k=1$ and $k=2$ modes (both
+\texttt{eq\_sector}s at $0.90$, and at $0.76$/$0.77$) agree with the stored values to $\le10^{-5}$ in every
+setting. The fundamental near $M_{\max}$ moves by $\le2\times10^{-4}$ ($m=\tfrac12$: $0.01099$, $0.01093$ at
+$\omega=0.81$ against $0.01104$; $m=\tfrac32$: $0.00533$ at $0.77$, $7\times10^{-5}$ at $0.765$), so the zeros of
+$\chi^2$ at $M_{\max}$ stand. With the gauge source the near-zero fundamentals at $0.80$ and $0.77$ mix with
+gauge modes, as for other stars, so these were not used there. Raw: \texttt{data/dipolar/raw/dirac\_robustness\_1220/}.
+
 \emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
 spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
 
@@ -1728,5 +1738,117 @@ $M_{\max}$); it is a constraint mode (damping 0.3 moves it to $0.0328i$, while t
 \paragraph{Grid rule for compact stars.} For stars whose field peaks at the centre (Proca $m=1$) the
 mode grid needs a central radial spacing of $\lesssim0.04$: take $R$ as small as the decay allows (about $30$ for
 compact Proca) and $b=3.5$--$4.5$, and check with one more value of $b$.
+
+\section{High-resolution $k=0$ study of the mini $m=1$ family (20 December)}\label{sec:m1highres}
+
+\paragraph{What was done.} The whole mini $m=1$ family ($\kappa=8\pi$) was re-traced at $300\times41$ by
+pseudo-arclength in both directions from $\omega=0.95$ (solver option \texttt{BS\_PROFILE\_EACH} keeps every
+accepted model), giving 199 backgrounds: 35 towards the Newtonian end ($\omega\le0.9977$) and 164 through
+$M_{\max}$, $\omega_{\min}=0.64554$ and onto the spiral up to $\omega=0.880$. For every star the
+$k=0$ fundamental was computed with the spectral grid (ORD 6, \texttt{phase\_fix}) at two radial resolutions
+and $\chi^2$ extrapolated as $\chi^2_\infty=\chi^2_{\rm hi}+(\chi^2_{\rm hi}-\chi^2_{\rm lo})/((N_{\rm hi}/N_{\rm lo})^6-1)$.
+Three settings were used, with overlaps between them:
+\begin{itemize}
+\item diffuse stars ($\omega\ge0.83$ and the Newtonian leg): $N_s=120/160$, $N_\theta=10$, $b=4$, no gauge source,
+  $R=150$ ($\omega\le0.95$), $250$, $400$, $600$, and $R=1000$ for the two lightest stars ($\omega>0.996$);
+\item compact stars (from $\omega=0.83$ down through $M_{\max}$ and $\omega_{\min}$): $N_s=160/200$, $N_\theta=12$,
+  $b=4$, $R=100$, gauge source $\beta=0.05$ with damping $0.5$.
+\end{itemize}
+A mode is accepted when its gauge violation is $<10^{-4}$ (relative, $r<40$) and it appears at both
+resolutions within $2\times10^{-3}$; continuum ($|{\rm Re}\,\chi|>1-\omega$) and radiative modes are dropped.
+The quoted error is the largest of half the resolution step, the spread to the other settings where both
+were run, and $|{\rm Im}\,\chi^2|$. Data: \texttt{data/m1\_highres/k0\_m1\_highres.csv} (one row per star, with
+$\varphi_{\max}$, $M$, $Q$, $J$, $C$, light rings, ergoregion, $\chi^2$ at both resolutions); raw eigenvalue lists in
+\texttt{data/m1\_highres/modes/}; code \texttt{tools/m1\_highres/}.
+
+\paragraph{A pitfall found on the way.} A first compact-star pass used $R=60$, $b=3$ with the gauge source.
+Together (not separately) these shift $\chi$ by $+7\times10^{-4}$ relative at $\omega=0.80$ and give the
+mode a spurious ${\rm Im}\,\chi\approx-10^{-5}$; the shift falls to $3.5\times10^{-5}$ at $R=100$ and vanishes at
+$R=150$. At $\omega=0.657$ all of $R=60$, $100$, $150$ extrapolate to $\chi=0.082097i$ within $2\times10^{-6}$,
+so the bias matters only for the larger stars. That pass was discarded; with the gauge source, use
+$R\ge100$ for $m=1$ stars of this size, or check against a run without it.
+
+\paragraph{Checks.}
+\begin{itemize}
+\item Radial resolution: median relative error of $\chi^2$ $2\times10^{-5}$, 90\% of stars below $3\times10^{-4}$;
+  the largest relative errors are at the star closest to $M_{\max}$ (below).
+\item Overlap of the two settings (22 stars, $\omega=0.826$--$0.710$): $\chi^2$ agrees to $\le3\times10^{-5}$ relative
+  (most below $10^{-5}$) except within $\Delta\omega\lesssim0.012$ of $M_{\max}$, where the first setting converges
+  slowly (up to $1.2\times10^{-3}$ relative, $1.3\times10^{-7}$ absolute, at $\omega=0.779$).
+\item Outer boundary: doubling $R$ at four diffuse stars ($\omega=0.974$--$0.995$, $R$ up to 1200) changes $\chi$
+  by $\le3\times10^{-6}$ relative.
+\item Background resolution: re-solving three stars ($\omega=0.851$, $0.768$, $0.657$) at $400\times61$ changes
+  $\chi$ by $\le4\times10^{-6}$ relative, so $300\times41$ backgrounds suffice for this family.
+\item Angular resolution: $N_\theta=12$ and $16$ agree to $10^{-8}$ at $\omega=0.657$.
+\end{itemize}
+
+\paragraph{Results.} 110 stars have a clean fundamental, continuously from $\omega=0.9977$ through $M_{\max}$ and
+$\omega_{\min}$ to $\omega=0.654$ on the spiral, including stars with light rings ($\omega\le0.747$) and with an
+ergoregion ($\omega\le0.657$). $\chi^2$ rises from $3.4\times10^{-7}$ at the Newtonian end to a maximum
+$5.95\times10^{-4}$ at $\omega=0.846$, falls through zero, and the unstable branch's growth rate keeps
+rising past $\omega_{\min}$ (Fig.~\ref{fig:m1highres}). Selected values:
+
+\begin{center}\small
+\begin{tabular}{cccccl}
+$\omega$ & $\varphi_{\max}$ & $M$ & $\chi^2$ & error & $\chi$\\\hline
+0.99774 & 0.00034 & 0.19833 & $3.4196\times10^{-7}$ & $<10^{-12}$ & 0.0005848\\
+0.97975 & 0.00305 & 0.57641 & $2.56429\times10^{-5}$ & $2\times10^{-10}$ & 0.0050639\\
+0.95625 & 0.00669 & 0.81499 & $1.083925\times10^{-4}$ & $1\times10^{-9}$ & 0.0104112\\
+0.89954 & 0.01607 & 1.12027 & $4.15985\times10^{-4}$ & $2\times10^{-8}$ & 0.0203957\\
+0.85117 & 0.02485 & 1.24801 & $5.91489\times10^{-4}$ & $8\times10^{-9}$ & 0.0243205\\
+0.79979 & 0.03526 & 1.30791 & $3.90827\times10^{-4}$ & $1\times10^{-8}$ & 0.0197693\\
+0.77866 & 0.03996 & 1.31509 & $1.09426\times10^{-4}$ & $2\times10^{-7}$ & 0.0104607\\
+0.77343 & 0.04118 & 1.31546 & $1.58\times10^{-5}$ & $3\times10^{-6}$ & 0.00398\\
+0.76813 & 0.04243 & 1.31527 & $-8.8712\times10^{-5}$ & $1\times10^{-8}$ & $0.009419i$\\
+0.74682 & 0.04771 & 1.30887 & $-6.31592\times10^{-4}$ & $2\times10^{-8}$ & $0.025131i$\\
+0.69576 & 0.06276 & 1.25403 & $-2.98855\times10^{-3}$ & $3\times10^{-8}$ & $0.054668i$\\
+0.65662 & 0.08029 & 1.14759 & $-6.73987\times10^{-3}$ & $3\times10^{-7}$ & $0.082097i$\\
+0.64554 & 0.09431 & 1.04048 & $-9.8279\times10^{-3}$ & $4\times10^{-6}$ & $0.099136i$ ($\omega_{\min}$)\\
+0.65407 & 0.10475 & 0.94854 & $-1.17604\times10^{-2}$ & $2\times10^{-5}$ & $0.10845i$ (spiral)\\
+\end{tabular}
+\end{center}
+
+\paragraph{Turning point.} A cubic fit of $\chi^2(\omega)$ through the stars at $\omega=0.795$--$0.747$ puts
+$\chi^2=0$ at $\omega_c=0.772573$ (fits of degree 2--4 over different windows agree within $1\times10^{-5}$;
+residuals $\le5\times10^{-7}$), $\varphi_{\max}=0.041376$. A cubic spline of $M(\varphi_{\max})$ through the same
+backgrounds puts $M_{\max}=1.31547$ at $\varphi_{\max}=0.041378$, $\omega=0.772568$ (Komar), $0.772572$ (asymptotic
+mass), and $Q_{\max}$ at the same $\varphi_{\max}$. So $\chi^2$ changes sign at the mass maximum to within
+$5\times10^{-6}$ in $\omega$ ($2\times10^{-6}$ in $\varphi_{\max}$), as the turning-point theorem requires.
+The star nearest $M_{\max}$ ($\omega=0.77343$, $\Delta\omega=8.6\times10^{-4}$) is the least accurate one:
+there the fundamental is nearly degenerate with the U(1) zero mode, and the two resolutions give $\chi$ with a
+spurious ${\rm Im}\,\chi=-3.6\times10^{-4}$, i.e.\ $|{\rm Im}\,\chi^2|=2.8\times10^{-6}$, which is the error quoted.
+
+\paragraph{Still open.} Beyond $\omega=0.654$ on the spiral no mode passed the cuts so far: at $\omega=0.776$
+(spiral, $C\approx0.37$) every eigenvalue near the targets has gauge violation $\approx1.7\times10^{-2}$.
+So the second zero of the next mode at the mass minimum ($M\approx0.58$, $\omega\approx0.90$) is not yet checked.
+A run pushing the compact settings further up the spiral is in progress.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{../figures/m1_k0_highres.pdf}
+\caption{Mini $m=1$, $k=0$ fundamental. (a) $M(\omega)$ along the family; blue: $\chi^2>0$, red: $\chi^2<0$, grey:
+no clean mode (the spiral beyond $\omega=0.654$). (b) $\chi^2(\omega)$ for all 110 stars. (c) $\chi^2$ near
+$M_{\max}$ against $\varphi_{\max}$ with error bars; the dotted line is $M_{\max}$ from the background sequence.}
+\label{fig:m1highres}
+\end{figure}
+
+
+\subsection*{Spot-check of stored frequencies (21 December)}\label{sec:spotcheck}
+Twenty-two stored values were recomputed on the corrected grid (spectral, ORD 6, $\beta=0.05$, damping 0.5, $N_s=160$,
+$N_\theta=12$, core-clustered map with two values of $b$ where possible; table in
+\texttt{data/spotcheck\_1220/spotcheck.csv}). Agreement to $\le10^{-3}$ (relative): mini $m=1$ $k=0$ ($\omega=0.80$,
+$0.75$), all bar and $k=1$ modes sampled (mini $m=1,2$; Proca $m=2$ at $0.60$; Dirac $\tfrac32$ at $0.70$, $\tfrac92$ at
+$0.55$), Proca $m=1$ ($0.80$, $0.70$) and $m=2$ $k=0$ ($0.70$), Dirac $\tfrac12$ at $0.90$ and $0.84$.
+Disagreements:
+\begin{itemize}
+\item \textbf{Dirac $m=\tfrac12$ and $\tfrac32$, $k=0$, compact end} (table grid $N_s=100$, $N_\theta=8$, $R=80$,
+$b=3$, order 4): $\tfrac12$: $0.01738$ vs $0.01795$ ($\omega=0.80$), $0.00666$ vs $0.00856$ ($0.795$);
+$\tfrac32$: $0.02838$ vs $0.02857$ ($0.70$), $0.01907$ vs $0.01914$ ($0.65$), $0.0168i$ vs $0.0203i$ ($0.60$).
+The error grows towards $M_{\max}$ (the field is largest at the centre, as for Proca $m=1$). These branches should be
+re-traced with $R=30$--$40$, $b=3.5$--$4$, ORD 6. The dipolar Dirac table used the same grid and is likely affected
+the same way (not sampled: its backgrounds were not kept).
+\item \textbf{Mini $m=2$, $k=0$, $\omega=0.70$:} $0.019724$ (same at $N_\theta=12$ and $16$, and for $b=3.5$ and $4.5$) vs
+the finite-difference $(160,32)$ value $0.019545$, about $1\%$ low. The compact $m\ge2$ entries of the
+finite-difference $k=0$ tables (fundamental modes, $k=0$ branches) are probably low by a similar amount.
+\end{itemize}
 
 \end{document}
