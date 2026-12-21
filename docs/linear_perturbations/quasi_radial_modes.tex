@@ -1395,6 +1395,15 @@ $\omega=0.81$ against $0.01104$; $m=\tfrac32$: $0.00533$ at $0.77$, $7\times10^{
 $\chi^2$ at $M_{\max}$ stand. With the gauge source the near-zero fundamentals at $0.80$ and $0.77$ mix with
 gauge modes, as for other stars, so these were not used there. Raw: \texttt{data/dipolar/raw/dirac\_robustness\_1220/}.
 
+\emph{Pitfall: adaptive radial grid near $M_{\max}$} (added 21 December). For the Dirac $\tfrac12$ dipole the
+background solver's adaptive radial map shifts the star at every regrid ($\Delta M\sim0.5$--$1\%$ between $\omega=0.87$
+and $0.82$), and two converged stars at the same $\omega$ and resolution can differ. Near $M_{\max}$, where $\chi\to0$,
+this moves the fundamental by a few per cent. Backgrounds on a fixed compactified map (\texttt{radial\_grid =
+compactified}, \texttt{radial\_scale = 8}) converge; on them $\chi=0.010650$ at $\omega=0.81$ (was $0.011038$) and
+$0.009498i$ at $0.80$ (was $0.009122i$), with $\chi^2=0$ at $\omega=0.8040=M_{\max}$. Values at $\omega\ge0.84$ move by
+$\le0.1\%$, $0.82$ by $0.9\%$. \texttt{dipolar\_modes.csv} carries the revised values; details in
+Sec.~\ref{sec:retrace}. Use a fixed map for any background close to $M_{\max}$.
+
 \emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
 spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
 
