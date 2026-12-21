@@ -29,7 +29,8 @@ else:
     elif pot!='mini': sys.exit('eig_spec: unknown potential '+pot)
     print('potential',pot,kw,flush=True)
     P=Problem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')),**kw)
-P.build(reduced=True, phase_fix=(kaz==0 and E('PF','1')=='1'), damp=float(E('DAMP','0')), gsrc=float(E('GSRC','0')))
+# phase mode exists only for k=0 in the background-parity sector (EQ=1); PF in EQ=-1 corrupts the spectrum
+P.build(reduced=True, phase_fix=(kaz==0 and int(E('EQ','1'))==1 and E('PF','1')=='1'), damp=float(E('DAMP','0')), gsrc=float(E('GSRC','0')))
 A0,A1,A2=P.matrices(); print('build %.1fs n=%d nnz=%d'%(time.time()-t, A0.shape[0], A0.nnz), flush=True)
 out=[]
 for s0 in targets:

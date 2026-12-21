@@ -1395,6 +1395,15 @@ $\omega=0.81$ against $0.01104$; $m=\tfrac32$: $0.00533$ at $0.77$, $7\times10^{
 $\chi^2$ at $M_{\max}$ stand. With the gauge source the near-zero fundamentals at $0.80$ and $0.77$ mix with
 gauge modes, as for other stars, so these were not used there. Raw: \texttt{data/dipolar/raw/dirac\_robustness\_1220/}.
 
+\emph{Pitfall: adaptive radial grid near $M_{\max}$} (added 21 December). For the Dirac $\tfrac12$ dipole the
+background solver's adaptive radial map shifts the star at every regrid ($\Delta M\sim0.5$--$1\%$ between $\omega=0.87$
+and $0.82$), and two converged stars at the same $\omega$ and resolution can differ. Near $M_{\max}$, where $\chi\to0$,
+this moves the fundamental by a few per cent. Backgrounds on a fixed compactified map (\texttt{radial\_grid =
+compactified}, \texttt{radial\_scale = 8}) converge; on them $\chi=0.010650$ at $\omega=0.81$ (was $0.011038$) and
+$0.009498i$ at $0.80$ (was $0.009122i$), with $\chi^2=0$ at $\omega=0.8040=M_{\max}$. Values at $\omega\ge0.84$ move by
+$\le0.1\%$, $0.82$ by $0.9\%$. \texttt{dipolar\_modes.csv} carries the revised values; details in
+Sec.~\ref{sec:retrace}. Use a fixed map for any background close to $M_{\max}$.
+
 \emph{3. Proca} (revised 20 December). \textbf{Both Proca dipoles are unstable to lobe exchange}, and the
 spinning one also has a $k=1$ instability. Two numerical problems had hidden this; both are now understood.
 
@@ -1884,11 +1893,58 @@ table off by $1$--$22\%$ within $0.015$ of $M_{\max}$; zero at $\omega=0.7942$ (
 \item \textbf{Dirac $\tfrac32$:} fine to $\omega=0.65$ ($0.019150$ vs $0.019142$); $0.011920$ ($0.63$), $0.005938i$ ($0.615$),
 $0.009748i$ ($0.61$), $0.014632i$ ($0.60$): old table off by $8$--$42\%$; zero moves from $\approx0.621$ to $0.618$.
 \item \textbf{Dipolar Dirac:} $\tfrac32$ fundamental agrees ($0.011150$ vs $0.011154$ at $0.80$; $0.008798$ vs $0.008779$ at
-$0.78$). $\tfrac12$ is $5$--$7\%$ off near $M_{\max}$ ($0.010461$ vs $0.011038$ at $0.81$; $0.008442i$ vs $0.009122i$ at
-$0.80$). The $\tfrac12$ lobe-exchange mode was \emph{not} reproduced with \texttt{eig\_spec.py} \texttt{EQ=-1} at $0.90$
-($0.0362+0.0133i$ vs stored $0.0288+0.0141i$); left open (the dipolar thread's driver may set the sector differently).
+$0.78$). The $\tfrac12$ lobe-exchange mode at $0.90$ is reproduced, $0.028807+0.014120i$ (stored $0.028805+0.014118i$): the
+earlier mismatch ($0.0362+0.0133i$) came from \texttt{eig\_spec.py} applying the phase fix in the odd sector
+\texttt{EQ=-1}, where there is no phase mode; it is now applied only for $k=0$, \texttt{EQ=1}.
+\item \textbf{Dipolar Dirac $\tfrac12$ near $M_{\max}$ (revised 21 December).} The $\tfrac12$ fundamental near $M_{\max}$ depends
+on the background at the few-per-cent level, and not through $N_r$, $N_\theta$: the solver's \emph{adaptive} radial map
+changes the star at each regrid. Along an adaptive $300\times41$ trace from $\omega=0.90$, $M$ jumps by $5\times10^{-3}$--$10^{-2}$
+at every regrid between $0.87$ and $0.82$, and two converged ($|R|\sim10^{-11}$) $300\times41$ stars at $\omega=0.81$ started
+from different files differ by $\Delta M=1.2\times10^{-3}$ ($400\times61$: $\Delta M=6\times10^{-3}$). The two earlier values at
+$0.81$, $0.010461$ (our $240\times31$ star) and $0.010943$ (the dipolar trace's $160\times21$ star), are both affected.
+With a fixed compactified map (\texttt{radial\_grid = compactified}, \texttt{radial\_scale = 8}) the background converges
+($M=1.15286$, $1.15292$, $1.15293$ at $240\times31$, $300\times41$, $400\times61$, independent of the starting file) and so does
+$\chi$ ($0.010651$ at $300\times41$, $0.010650$ at $400\times61$, and at mode-grid $N_s=200$). Fixed-map $300\times41$ values
+(mode grid $160\times12$, $R=40$, $b=4$, ORD 6, undamped): $0.018554$ ($0.90$), $0.020511$ ($0.84$), $0.016106$ ($0.82$),
+$0.010650$ ($0.81$), $0.008184$ ($0.8074$), $0.004223$ ($0.8049$), $0.005932i$ ($0.8024$), $0.009618i$ ($0.7999$),
+$0.012411i$ ($0.7974$), $0.014858i$ ($0.7949$). The stored table is good to $0.1\%$ at $\omega\ge0.84$, $0.9\%$ at $0.82$, and
+$3.6\%$ ($0.81$) and $4\%$ ($0.80$: $0.0091i$ vs $0.0095i$) next to $M_{\max}$. On the same backgrounds $\chi^2=0$ at
+$\omega=0.8040$, which is $M_{\max}=0.8040$. Backgrounds: \texttt{data/retrace\_1221/backgrounds/dipolar\_dirac\_fixedmap/}.
 \end{itemize}
 Lesson: for compact stars the gauge source and damping can shift a near-zero fundamental; run the mini and Dirac
 fundamentals undamped, and check any damped value against an undamped one.
+
+
+\subsection{Filling sparse families (21 December)}\label{sec:fill}
+Gareth asked for more frequency data in the sparsely sampled families. All new values are in the family tables
+(\texttt{proca/proca\_modes.csv}, \texttt{dirac/dirac\_modes.csv}, tagged ``12-21 fill''); raw output in
+\texttt{data/fill\_1221/raw/}.
+
+\emph{Proca $k=0$, $m=2$--6} (no $k=0$ values were stored for $m\ge3$). Spectral grid $120\times12$ ($m\le4$) or
+$120\times16$ ($m=5,6$), $R=60$, $b=3$, ORD 6, $\beta=0.05$, damping 0.5, Lorenz cure. $m=2$ at $\omega=0.70$ reproduces
+the stored $0.040082$ to $6\times10^{-6}$. Checked at one or two stars per family against $N_\theta+4$ (or $N_\theta=20$
+with $N_s=80$) and against $\beta=0.1$, damping 0.3. The lowest damping-invariant real mode:
+\begin{center}\small
+\begin{tabular}{l|l}
+$m$ & $\chi$ at $\omega$\\\hline
+2 & .75: $0.038726$; .72: $0.039799$; .65: $0.039315$; .60: $0.036401$; .55: $0.03131$ (.50, .45 unresolved)\\
+3 & .72: $0.029829$; .70: $0.030282$; .65: $0.030399$; .60: $0.029010$; .55: $0.026033$; .50: $0.02143$\\
+4 & .72: $0.044162$; .70: $0.044518$; .65: $0.043687$; .60: $0.040462$; .55: $0.035001$; .50: $0.02758$; .45: $0.0186$\\
+5 & .72: $0.034126$; .70: $0.034268$; .65: $0.033322$; .60: $0.030619$; .55: $0.026348$; .50: $0.020782$; .45: $0.0143$\\
+6 & .72: $0.027474$; .70: $0.027500$; .65: $0.026530$; .60: $0.024200$ ($\omega\le0.55$ unresolved, gv $>10^{-2}$)
+\end{tabular}\end{center}
+The frequencies fall towards zero at the compact end, as expected near $M_{\max}$. Two caveats. For $m=3$ a second clean real
+branch sits at $\chi\approx0.061$ ($0.0495$ at $0.55$), and for $m=4$ a lower mode at $\chi\approx0.024$ is
+resolution-invariant but moves by $4\times10^{-4}$ with damping, so the branch ordering across $m=3,4$ is not settled.
+Complex ``growing'' $k=0$ candidates in $m=3$ ($0.0573+0.0169i$ at $0.55$) and $m=4$ ($0.0437+0.0101i$ at $0.55$) are
+$N_\theta$-invariant but move by $\sim5\times10^{-3}$ with damping; they are not confirmed as physical.
+
+\emph{Dirac $k=0$} (undamped, ORD 6, $R=40$, $b=4$; $b=5$ at $\omega\le0.55$). $m=\tfrac{11}2$ needs $N_\theta=16$
+($N_\theta=12$ is up to $2\%$ off; $16\to20$ changes $\chi$ by $2\times10^{-6}$): $0.016067$ (.75), $0.017333$ (.70),
+$0.017865$ (.65), $0.017579$ (.60), $0.016374$ (.55), $0.014106$ (.50). Compact end of $m=\tfrac52$--$\tfrac92$:
+$\tfrac52$ $0.021165$ (.55), $0.015014$ (.50); $\tfrac72$ $0.020738$, $0.016884$; $\tfrac92$ $0.018438$, $0.015392$. The
+damped audit values (Sec.~\ref{sec:audit}) at these stars were off by up to $1.8\%$ ($\tfrac72$ at .50, $\tfrac92$ at .55).
+
+Not filled: solitonic $m\ge2$ (no backgrounds kept), Proca $m=2$ at $\omega\le0.50$ and $m=6$ at $\omega\le0.55$.
 
 \end{document}
