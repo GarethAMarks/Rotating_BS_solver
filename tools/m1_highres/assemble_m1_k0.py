@@ -4,7 +4,7 @@ usage: python assemble_m1_k0.py MODES_DIR FAM_UP FAM_DOWN OUT_CSV [OUT_FIG]
 
 MODES_DIR holds the eigenvalue lists written by m1_modes.py (<leg>_<idx>_Ns<N><tag>.txt), FAM_UP/FAM_DOWN the
 solver's families2d.dat of the two arclength legs. For every star the fundamental k=0 mode is taken from one of
-three passes ('n' near-Newtonian R=1000 > 'd' compact gauge-source R=100 > 'main' R=150-600), as the smallest
+four passes ('n' near-Newtonian R=1000 > 'g' spiral b=5 R=60 > 'd' compact gauge-source R=100 > 'main' R=150-600), as the smallest
 |chi| mode with gauge violation < 1e-4 (1e-3 if none) that matches between the two radial resolutions.
 chi^2 is Richardson-extrapolated for 6th-order stencils. The error combines half the resolution step, the spread
 to the other passes and |Im chi^2|.
@@ -12,10 +12,11 @@ to the other passes and |Im chi^2|.
 import sys, os, re, glob
 import numpy as np, pandas as pd
 
-PASSES = {'main': ('', 120, 160), 'd': ('_d', 160, 200), 'n': ('_n', 120, 160)}
+PASSES = {'main': ('', 120, 160), 'd': ('_d', 160, 200), 'n': ('_n', 120, 160), 'g': ('_g', 160, 200)}
 SETTINGS = {'main': 'Ns120/160 Nth10 ord6 R150-600 b4 no gauge source',
             'd': 'Ns160/200 Nth12 ord6 R100 b4 gsrc.05 damp.5',
-            'n': 'Ns120/160 Nth10 ord6 R1000 b4 no gauge source'}
+            'n': 'Ns120/160 Nth10 ord6 R1000 b4 no gauge source',
+            'g': 'Ns160/200 Nth12 ord6 R60 b5 gsrc.05 damp.5'}
 
 
 def parse(fn):
@@ -98,7 +99,7 @@ def build(md, fam):
             w = parse(files[0])[0]['omega']
             F = fam[fam.leg == leg]; fr = F.loc[(F.omega - w).abs().idxmin()]
             r = star(md, leg, i)
-            src = 'n' if 'n' in r else 'd' if 'd' in r else 'main' if 'main' in r else None
+            src = 'n' if 'n' in r else 'g' if 'g' in r else 'd' if 'd' in r else 'main' if 'main' in r else None
             row = dict(leg=leg, profile=i, omega=w, phi_max=fr.phi_max, M=fr.mass_komar, Q=fr.charge, J=fr.angmom,
                        C=fr.C_K, light_rings=int(fr.light_rings), ergoregion=int(fr.ergo_gtt_max > 0))
             if src is None:
