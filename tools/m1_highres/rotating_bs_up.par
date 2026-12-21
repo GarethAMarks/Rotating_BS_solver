@@ -1,0 +1,99 @@
+
+quiet = 0                       
+sequence_mode = rotating
+continuation_mode = arclength   
+output_prefix = out/bs          
+
+potential = mini
+matter = scalar                 
+dirac_parity = -1               
+dirac_origin_zero = 0           
+dirac_dissipation = 0.0         
+mu = 1.0
+kappa = 0.0                     
+
+sigma = 0.042426407 
+kkls_kappa = 0.1                
+f_axion = 0.005                 
+lambda_rep = 0.0                
+
+omega_target = 0.95             
+charge_target = 0.0             
+
+Nr = 300
+rbar_min = 0.0
+rbar_max = 1.0
+fd_order = 5                    
+
+max_newton_iters = 30
+abs_tol_residual = 1e-10
+abs_tol_update = 1e-12
+linear_tol = 1e-8
+line_search_min = 1e-8
+max_line_search_steps = 40
+armijo_c = 1e-3
+predictor_smooth_iters = 3
+gmres_restart = 30
+gmres_max_iters = 200
+jacobian_fd_eps = 1e-7
+linear_solver = banded         
+rel_tol_residual = 1e-12       
+stall_rel_tol = 1e-9           
+trivial_phi_tol = 1e-8         
+
+delta_kappa = 1.0              
+delta_lapse = 0.005            
+lapse_target = 0.0             
+delta_charge = 0.01
+kappa_target = 25.132741228718345   
+write_bsdata_per_step = 1            
+
+arclength_ds_max = 0.3
+arclength_min_cos = 0.8        
+arclength_omega_min = 0.0      
+core_resolution_tol = 0.1      
+wall_resolution_tol = 0.2      
+first_law_tol = 0.01
+first_law_retries = 2          
+
+use_qball_bootstrap = 1
+qball_rmax = 80.0
+qball_dr = 0.01
+qball_phi0_min = 1e-4
+qball_phi0_max = 2.0
+qball_scan_points = 80
+r_match_fac = 0.9
+
+Ntheta = 41
+m_azimuthal = 1
+scalar_parity = 1
+rot_seed_amp = 0.02
+rot_seed_width = 5
+single_model_phi_max = 0.0     
+rot_omega_stop = 0.3           
+rot_max_steps = 200            
+light_rings = 1
+ergoregion = 1
+output_cartesian_values = 0    
+full_cartesian_grid = 0        
+cartesian_nphi = 16            
+radial_grid = adaptive
+radial_scale = 1.0             
+radial_cluster_fraction = 0.4  
+radial_scale_ratio = 0.5       
+regrid_tol = 0.1               
+jacobian_reuse = 1             
+newton_linear = gmres_lu       
+gmres_lu_max_iters = 25        
+linear_preconditioner = ilut   
+ilut_fill = 20                 
+ilut_droptol = 1e-5            
+ilut_float = 0                 
+ilut_lu_fallback = 1           
+gmres_lu_tol = 1e-6            
+chord_rate = 0.25              
+lu_pivot_threshold = 0.1       
+arclength_predictor = quadratic  
+delta_omega = -0.005
+arclength_omega_max = 0.997
+arclength_max_steps = 400
