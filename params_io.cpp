@@ -109,6 +109,7 @@ BSParams read_params(const std::string& file_path) {
         fill_parameter(line, std::string("rot_max_steps = "), p.rot_max_steps, true);
         fill_parameter(line, std::string("radial_grid = "), p.radial_grid, true);
         fill_parameter(line, std::string("light_rings = "), p.light_rings, true);
+        fill_parameter(line, std::string("light_rings_offeq = "), p.light_rings_offeq, true);
         fill_parameter(line, std::string("ergoregion = "), p.ergoregion, true);
         fill_parameter(line, std::string("ergoregion_stop_after = "), p.ergoregion_stop_after, true);
         fill_parameter(line, std::string("output_cartesian_values = "), p.output_cartesian_values, true);
