@@ -1,6 +1,7 @@
 """Mass-frequency curves of dipolar (odd-parity) stars: scalar, Proca, Dirac.
 
-Solid: m = 0 (Dirac: m = 1/2); dashed: m = 1 (Dirac: m = 3/2).
+Solid: m = 0 (Dirac: m = 1/2); dashed: m = 1 (Dirac: m = 3/2);
+dotted: prolate (single-lobe) m = 0 Proca ground state for comparison.
 One colour per matter model. Reads only data/dipolar/ (see README.md).
 """
 import os
@@ -75,10 +76,11 @@ fams = [('scalar', 'scalar_m0', '-', r'$m=0$'),
         ('scalar', 'scalar_m1', '--', r'$m=1$'),
         ('proca', 'proca_m0', '-', r'$m=0$'),
         ('proca', 'proca_m1', '--', r'$m=1$'),
+        ('proca', 'proca_prolate', ':', r'$m=0$ prolate'),
         ('dirac', 'dirac_m1', '-', r'$m=1/2$'),
         ('dirac', 'dirac_m3', '--', r'$m=3/2$')]
 
-fig, ax = plt.subplots(figsize=(6.5, 5.3))
+fig, ax = plt.subplots(figsize=(6.5, 5.6))
 for matter, stem, ls, mlab in fams:
     w, M = family(stem)
     if stem in SMOOTH:
@@ -91,9 +93,14 @@ ax.set_ylabel(r'$M\mu$')
 ax.set_xlim(0.64, 1.005)
 ax.grid(color='gainsboro', alpha=0.7)
 ax.set_ylim(0, 2.1)
-fig.legend(*ax.get_legend_handles_labels(), frameon=False, ncol=3, loc='lower center',
+h, l = ax.get_legend_handles_labels()
+blank = plt.Line2D([], [], ls='none')
+order = [0, 1, None, 2, 3, 4, 5, 6, None]  # one legend column per matter model
+h = [blank if i is None else h[i] for i in order]
+l = ['' if i is None else l[i] for i in order]
+fig.legend(h, l, frameon=False, ncol=3, loc='lower center',
            fontsize=12, handlelength=2.6, columnspacing=1.4)
-fig.tight_layout(rect=(0, 0.11, 1, 1))
+fig.tight_layout(rect=(0, 0.15, 1, 1))
 out = os.path.join(HERE, 'mass_frequency_dipolar.pdf')
 fig.savefig(out)
 fig.savefig('/tmp/mass_frequency_dipolar.png', dpi=150)
