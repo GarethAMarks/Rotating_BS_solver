@@ -1,7 +1,7 @@
 """Eigenvalues of rotating scalar/Proca/Dirac star perturbations near given targets.
 
 usage: eig_spec.py bs2d.dat Ns Nth target1,target2,...   env: SPEC (1: axis-regular spectral angular
-basis, default; 0: finite differences), KAZ (k), PF (phase fix, k=0 only), GSRC, DAMP, RMAX, BSTR, NEV, EQ, OUT."""
+basis, default; 0: finite differences), KAZ (k), PF (phase fix, k=0 only), GSRC, DAMP, RMAX, BSTR, NEV, MAXIT (ARPACK iteration cap), EQ, OUT; Proca: LC (lorenz_c), LD (lorenz_damp)."""
 import sys, os, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rot_modes import Grid, SpectralGrid, Problem, qep_eigs, gauge_violation
@@ -19,7 +19,7 @@ proca='matter=proca' in hdr
 if 'matter=dirac' in hdr:
     P=DiracProblem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
 elif proca:
-    P=ProcaProblem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
+    P=ProcaProblem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')),lorenz_c=float(E('LC','0')),lorenz_damp=float(E('LD','0')))
 else:
     P=Problem(bg,G,kaz=kaz,eq_sector=int(E('EQ','1')))
 P.build(reduced=True, phase_fix=E('PF','1')=='1', damp=float(E('DAMP','0')), gsrc=float(E('GSRC','0')))
@@ -27,7 +27,7 @@ A0,A1,A2=P.matrices(); print('build %.1fs n=%d nnz=%d'%(time.time()-t, A0.shape[
 out=[]
 for s0 in targets:
     t=time.time()
-    sig,vec=qep_eigs(A0,A1,A2,s0,k=int(E('NEV','8')))
+    sig,vec=qep_eigs(A0,A1,A2,s0,k=int(E('NEV','8')),maxiter=int(E('MAXIT')) if E('MAXIT') else None)
     print('target',s0,'%.1fs'%(time.time()-t), flush=True)
     for s,v in zip(sig,vec.T):
         U=P.to_physical(v)

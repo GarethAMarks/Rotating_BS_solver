@@ -406,15 +406,16 @@ def add(*js):
 
 
 # unknown parities
-def unknown_parities(m, kaz=0):
-    """Parities of the unknowns: h_ab (azimuthal number kaz), dPhi (m + kaz) and dPhi^* (kaz - m)."""
+def unknown_parities(m, kaz=0, scalar_parity=1):
+    """Parities of the unknowns: h_ab (azimuthal number kaz), dPhi (m + kaz) and dPhi^* (kaz - m).
+    dPhi has the equatorial parity of the background scalar (sector with h_ab even under z -> -z)."""
     pa = np.zeros(NU, int)
     pe = np.zeros(NU, int)
     for k, (a, b) in enumerate(HCOMP):
         pa[k], pe[k] = idx_parity((a, b))
         pa[k] *= (-1) ** kaz
     pa[UA] = pa[UB] = (-1) ** (m + kaz)
-    pe[UA] = pe[UB] = 1
+    pe[UA] = pe[UB] = 1 if scalar_parity is None else scalar_parity
     return pa, pe
 
 
@@ -422,13 +423,17 @@ class Problem:
     nu = NU                             # number of unknowns (subclasses with other matter override)
 
     def __init__(self, bs2d_path, grid, kappa=8 * np.pi, potential='mini', mu=1.0, lam=0.0, sigma_sol=0.05,
-                 eq_sector=1, kaz=0):
+                 eq_sector=1, kaz=0, scalar_parity=None):
+        """scalar_parity: equatorial parity of the background scalar (+1 even, -1 dipolar/odd); None reads
+        it off the background (phi on the equator vanishes for odd stars).  eq_sector = +1 keeps the
+        metric perturbation even under z -> -z (dPhi then has the parity of Phi0), -1 flips every unknown."""
         self.G = grid
+        self.scalar_parity = scalar_parity
         self.kaz = kaz
         self.kappa = kappa
         self.pot = (potential, mu * mu, lam, sigma_sol * sigma_sol)
         self.read_background(bs2d_path)
-        self.upa, self.upe = unknown_parities(self.m, kaz)
+        self.upa, self.upe = unknown_parities(self.m, kaz, self.scalar_parity)
         if eq_sector == -1:
             # equatorially odd perturbations: flip the eq parity of every unknown
             self.upe = -self.upe
@@ -473,12 +478,17 @@ class Problem:
         r = a[:, 2].reshape(ni, nj)[:, 0]
         th = a[:, 3].reshape(ni, nj)[0, :]
         fld = {n: a[:, 4 + k].reshape(ni, nj) for k, n in enumerate(['f', 'l', 'g', 'W', 'phi'])}
+        if self.scalar_parity is None and 'phi' in fld:
+            ph = np.abs(fld['phi'])
+            self.scalar_parity = -1 if ph[:, -1].max() < 1e-8 * max(ph.max(), 1e-300) else 1
         # parity extensions: theta -> -theta (axis), pi - theta (equator); r -> -r
         m = self.m
         # parity about the axis (th -> -th) and under r -> -r at fixed th (the point (-x, -z)):
         # f, l, g, W are even about the axis; W = r * (frame dragging) is odd in r; phi ~ (-1)^m both.
         par_th0 = {'f': 1, 'l': 1, 'g': 1, 'W': 1, 'phi': (-1) ** m}
         par_r = {'f': 1, 'l': 1, 'g': 1, 'W': -1, 'phi': (-1) ** m}
+        sp = getattr(self, 'scalar_parity', 1) or 1
+        par_eq = {'f': 1, 'l': 1, 'g': 1, 'W': 1, 'phi': sp}
         self.bg_raw = (r, th, fld)
         self.splines = {}
         if r[0] < 1e-12:
@@ -488,12 +498,15 @@ class Problem:
         rx = np.concatenate([-r[:0:-1], r]) if r[0] == 0 else np.concatenate([-r[::-1], r])
         for n, F in fld.items():
             pa, prr = par_th0[n], par_r[n]
-            Fth = np.concatenate([pa * F[:, :0:-1], F, F[:, -2::-1]], axis=1)  # even about the equator
-            # F(-r, th) = prr * F(r, pi - th): reverse the extended theta axis
+            pq = par_eq.get(n, 1)
+            Fth = np.concatenate([pa * F[:, :0:-1], F, pq * F[:, -2::-1]], axis=1)
+            # the point (-r, th) is (-x, -z): F(-r, th) = prr * F(r, pi - th) = prr * pq * F(r, th)
+            # (until 2026-12-19 the theta axis was reversed here, i.e. F(r, pi/2 - th) was used; that
+            # only affected the spline within the first solver cell of the origin)
             if r[0] == 0:
-                Fr = np.concatenate([prr * Fth[:0:-1, ::-1], Fth], axis=0)
+                Fr = np.concatenate([prr * pq * Fth[:0:-1, :], Fth], axis=0)
             else:
-                Fr = np.concatenate([prr * Fth[::-1, ::-1], Fth], axis=0)
+                Fr = np.concatenate([prr * pq * Fth[::-1, :], Fth], axis=0)
             self.splines[n] = RectBivariateSpline(rx, thx, Fr, kx=5, ky=5)
         self.r_bg_max = r.max()
 
@@ -558,7 +571,7 @@ class Problem:
         rr, tt = G.r, G.th
         ph = self.bgval('phi', rr, tt)
         # scalar field: Phi0 (charge +1), dPhi0_a, and second derivatives
-        self.phi = Field(ph, (-1) ** self.m, 1, q=1)
+        self.phi = Field(ph, (-1) ** self.m, self.scalar_parity, q=1)
         self.dphi = self._grad_charged(self.phi)
         self.ddphi = self._hess_charged(self.dphi)
         self.Uv = Field(self.U(ph ** 2), 1, 1)

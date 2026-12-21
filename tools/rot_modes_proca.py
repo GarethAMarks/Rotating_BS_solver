@@ -44,12 +44,16 @@ UA0, UB0 = 10, 14          # first dA and dAbar unknown
 class ProcaProblem(Problem):
     nu = NUP
 
-    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, lorenz_c=0.0, lorenz_damp=0.0, axis_reg=False):
+    def __init__(self, bs2d_path, grid, kappa=8 * np.pi, mu=1.0, eq_sector=1, kaz=0, lorenz_c=0.0, lorenz_damp=0.0, axis_reg=False,
+                 proca_parity=None):
+        """proca_parity: the solver's proca_parity (+1: A_t even under z -> -z; -1: odd, e.g. the m = 1
+        spinning dipole and the m = 0 prolate star); None reads it off the background (V = 0 on the equator)."""
         self.mu2 = mu * mu
+        self.proca_parity = proca_parity
         self.lorenz_c = lorenz_c
         self.lorenz_damp = lorenz_damp
         Problem.__init__(self, bs2d_path, grid, kappa=kappa, potential='mini', mu=mu, eq_sector=1, kaz=kaz)
-        self.upa, self.upe = self.unknown_parities(self.m, kaz)
+        self.upa, self.upe = self.unknown_parities(self.m, kaz, self.proca_parity)
         if eq_sector == -1:
             self.upe = -self.upe
         if axis_reg:
@@ -78,7 +82,7 @@ class ProcaProblem(Problem):
 
     # unknown parities: h (azimuthal number kaz), dA_a (m + kaz), dAbar_a (kaz - m)
     @staticmethod
-    def unknown_parities(m, kaz=0):
+    def unknown_parities(m, kaz=0, proca_parity=1):
         pa = np.zeros(NUP, int)
         pe = np.zeros(NUP, int)
         for k, (a, b) in enumerate(HCOMP):
@@ -87,7 +91,7 @@ class ProcaProblem(Problem):
         for a in range(4):
             for B0 in (UA0, UB0):
                 pa[B0 + a] = AXP[a] * (-1) ** (m + kaz)
-                pe[B0 + a] = EQP[a]
+                pe[B0 + a] = EQP[a] * proca_parity
         return pa, pe
 
     # -------------------------------------------------------------- background
@@ -120,11 +124,15 @@ class ProcaProblem(Problem):
         cart['Ax'] = (sn * H1 + cs * H2) / R_
         cart['Ay'] = H3 / R_                 # times i
         cart['Az'] = (cs * H1 - sn * H2) / R_
+        if self.proca_parity is None:
+            Vabs = np.abs(raw['V'])
+            self.proca_parity = -1 if Vabs[:, -1].max() < 1e-8 * max(Vabs.max(), 1e-300) else 1
+        sp = self.proca_parity
         # parities as smooth functions of (x, z): axis (x -> -x) and equator (z -> -z)
         pm = (-1) ** m
         par = {'f': (1, 1), 'l': (1, 1), 'g': (1, 1), 'W': (1, 1),
-               'At': (pm * AXP[T], EQP[T]), 'Ax': (pm * AXP[X], EQP[X]),
-               'Ay': (pm * AXP[Y], EQP[Y]), 'Az': (pm * AXP[Z], EQP[Z])}
+               'At': (pm * AXP[T], sp * EQP[T]), 'Ax': (pm * AXP[X], sp * EQP[X]),
+               'Ay': (pm * AXP[Y], sp * EQP[Y]), 'Az': (pm * AXP[Z], sp * EQP[Z])}
         # value at polar angle k*dth for any integer k, from the quarter plane
         def ext(F, k):
             pa, pe = cur
@@ -179,7 +187,7 @@ class ProcaProblem(Problem):
         vals = {T: 1j * self.bgval('At', rr, tt), X: self.bgval('Ax', rr, tt) + 0j,
                 Y: 1j * self.bgval('Ay', rr, tt), Z: self.bgval('Az', rr, tt) + 0j}
         self.bg.update({n: self.bgval(n, rr, tt) for n in ['At', 'Ax', 'Ay', 'Az']})
-        self.A = [Field(vals[a], pm * AXP[a], EQP[a], q=1) for a in range(4)]
+        self.A = [Field(vals[a], pm * AXP[a], self.proca_parity * EQP[a], q=1) for a in range(4)]
         self.Ac = [Field(np.conj(F.v), F.pax, F.peq, -1) for F in self.A]
         self.F, self.dF = self._field_strength(self.A, 1)
         self.Fc = [[Field(np.conj(Fl.v), Fl.pax, Fl.peq, -1) for Fl in row] for row in self.F]
