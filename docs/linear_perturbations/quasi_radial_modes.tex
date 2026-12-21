@@ -1884,9 +1884,23 @@ table off by $1$--$22\%$ within $0.015$ of $M_{\max}$; zero at $\omega=0.7942$ (
 \item \textbf{Dirac $\tfrac32$:} fine to $\omega=0.65$ ($0.019150$ vs $0.019142$); $0.011920$ ($0.63$), $0.005938i$ ($0.615$),
 $0.009748i$ ($0.61$), $0.014632i$ ($0.60$): old table off by $8$--$42\%$; zero moves from $\approx0.621$ to $0.618$.
 \item \textbf{Dipolar Dirac:} $\tfrac32$ fundamental agrees ($0.011150$ vs $0.011154$ at $0.80$; $0.008798$ vs $0.008779$ at
-$0.78$). $\tfrac12$ is $5$--$7\%$ off near $M_{\max}$ ($0.010461$ vs $0.011038$ at $0.81$; $0.008442i$ vs $0.009122i$ at
-$0.80$). The $\tfrac12$ lobe-exchange mode was \emph{not} reproduced with \texttt{eig\_spec.py} \texttt{EQ=-1} at $0.90$
-($0.0362+0.0133i$ vs stored $0.0288+0.0141i$); left open (the dipolar thread's driver may set the sector differently).
+$0.78$). The $\tfrac12$ lobe-exchange mode at $0.90$ is reproduced, $0.028807+0.014120i$ (stored $0.028805+0.014118i$): the
+earlier mismatch ($0.0362+0.0133i$) came from \texttt{eig\_spec.py} applying the phase fix in the odd sector
+\texttt{EQ=-1}, where there is no phase mode; it is now applied only for $k=0$, \texttt{EQ=1}.
+\item \textbf{Dipolar Dirac $\tfrac12$ near $M_{\max}$ (revised 21 December).} The $\tfrac12$ fundamental near $M_{\max}$ depends
+on the background at the few-per-cent level, and not through $N_r$, $N_\theta$: the solver's \emph{adaptive} radial map
+changes the star at each regrid. Along an adaptive $300\times41$ trace from $\omega=0.90$, $M$ jumps by $5\times10^{-3}$--$10^{-2}$
+at every regrid between $0.87$ and $0.82$, and two converged ($|R|\sim10^{-11}$) $300\times41$ stars at $\omega=0.81$ started
+from different files differ by $\Delta M=1.2\times10^{-3}$ ($400\times61$: $\Delta M=6\times10^{-3}$). The two earlier values at
+$0.81$, $0.010461$ (our $240\times31$ star) and $0.010943$ (the dipolar trace's $160\times21$ star), are both affected.
+With a fixed compactified map (\texttt{radial\_grid = compactified}, \texttt{radial\_scale = 8}) the background converges
+($M=1.15286$, $1.15292$, $1.15293$ at $240\times31$, $300\times41$, $400\times61$, independent of the starting file) and so does
+$\chi$ ($0.010651$ at $300\times41$, $0.010650$ at $400\times61$, and at mode-grid $N_s=200$). Fixed-map $300\times41$ values
+(mode grid $160\times12$, $R=40$, $b=4$, ORD 6, undamped): $0.018554$ ($0.90$), $0.020511$ ($0.84$), $0.016106$ ($0.82$),
+$0.010650$ ($0.81$), $0.008184$ ($0.8074$), $0.004223$ ($0.8049$), $0.005932i$ ($0.8024$), $0.009618i$ ($0.7999$),
+$0.012411i$ ($0.7974$), $0.014858i$ ($0.7949$). The stored table is good to $0.1\%$ at $\omega\ge0.84$, $0.9\%$ at $0.82$, and
+$3.6\%$ ($0.81$) and $4\%$ ($0.80$: $0.0091i$ vs $0.0095i$) next to $M_{\max}$. On the same backgrounds $\chi^2=0$ at
+$\omega=0.8040$, which is $M_{\max}=0.8040$. Backgrounds: \texttt{data/retrace\_1221/backgrounds/dipolar\_dirac\_fixedmap/}.
 \end{itemize}
 Lesson: for compact stars the gauge source and damping can shift a near-zero fundamental; run the mini and Dirac
 fundamentals undamped, and check any damped value against an undamped one.
