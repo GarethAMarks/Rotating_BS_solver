@@ -1947,4 +1947,34 @@ damped audit values (Sec.~\ref{sec:audit}) at these stars were off by up to $1.8
 
 Not filled: solitonic $m\ge2$ (no backgrounds kept), Proca $m=2$ at $\omega\le0.50$ and $m=6$ at $\omega\le0.55$.
 
+
+\subsection{Solitonic $m\ge2$ fundamentals, rebuilt (21 December)}\label{sec:solitonic_v3}
+The v2 campaign kept no backgrounds and left the $k=0$ sector of solitonic $m\ge2$ stars sparse. The backgrounds were
+rebuilt by $\omega$-marches from the family seeds ($400\times41$ for $m=2$, $600\times41$ for $m=3$, $600\times61$ for $m=4,5$;
+masses agree with the campaign) and solved with \texttt{eig\_spec.py}, undamped ($\beta=0$, no damping), ORD 6, $R=60$, $b=3$.
+Two lessons. (i) Undamped runs isolate the mode cleanly: the physical mode has gv $\lesssim10^{-2}$, constraint modes
+$\gtrsim0.1$; with $\beta=0.05$ and damping the mode is hard to pick out at compact stars. (ii) The thin wall needs many angular
+functions. $N_\theta=20$ suffices for $m=2,3$ (at $m=2$, $\omega=0.30$: $0.068258\to0.067927$ from $N_\theta$ 20 to 24; $m=3$,
+$\omega=0.50$: $0.080135\to0.080439$ from 20 to 28). For $m=4,5$, $N_\theta=28$--32 is needed: $m=4$, $\omega=0.50$ moves
+$0.0575\to0.0599\to0.0591$ ($N_\theta$ 20, 24, 28), and $m=5$, $\omega=0.60$ moves from $0.0506$ ($N_\theta=20$) to $0.0552$ (28),
+with $28\to32$ changing it by $10^{-4}$. At $N_\theta=28$ the radial grid then matters at the $1$--$2\%$ level for $m=5$
+($N_s$ 100 vs 120). Values (lowest clean mode):
+\begin{center}\small
+\begin{tabular}{l|l}
+$m$ & $\chi$ at $\omega$\\\hline
+2 & .80: $0.10743$; .70: $0.14605$; .60: $0.14182$; .50: $0.12162$; .45: $0.10892$; .40: $0.09556$; .35: $0.08213$; .30: $0.06793$\\
+3 & .70: $0.09707$; .60: $0.09392$; .50: $0.08044$; .45: $0.07277$; .40: $0.06391$\\
+4 & .70: $0.07223$; .60: $0.06966$; .50: $0.0591\pm0.001$\\
+5 & .70: $0.0572\pm0.0006$; .60: $0.0552\pm0.0015$
+\end{tabular}\end{center}
+The v2 table agrees for diffuse $m=2$ ($0.146054$ at $0.70$) but is off by $0.5$--$3.4\%$ for $m=3,4$ and by $3.5\%$ for $m=5$ at
+$0.70$ (too few angular functions). Every family loses the clean mode at about its light-ring onset ($\omega_{\rm LR}=0.30$,
+$0.40$, $0.48$, $0.55$ for $m=2$--5): there the gauge violation of the best candidate rises to $10^{-2}$--$10^{-1}$, $m=3$ at
+$0.35$ shows a split pair ($0.0519$, $0.0529$), and $m=4$ at $0.40$ still moves by $2\times10^{-3}$ between $N_\theta$ 24 and 28.
+Past the light ring the indicative values are $m=2$: $0.0528$ (.25), $0.0343$ (.20); $m=3$: $0.0431$ (.30), $0.0399$ (.25);
+$m=5$: $0.0454$ (.50). The approach to $M_{\max}$ ($\chi^2\to0$) therefore remains out of reach for $m\ge2$ with this method:
+it lies beyond the light ring, where long-lived trapped modes crowd the spectrum. All values are in
+\texttt{solitonic\_campaign\_modes.csv} (kind \texttt{fundamental\_v3}); backgrounds in
+\texttt{data/solitonic\_1221\_backgrounds/}; raw output in \texttt{data/raw/solitonic\_1221/}.
+
 \end{document}
