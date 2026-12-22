@@ -7,7 +7,10 @@ columns: omega  A_max  chi2_a  chi2_b  chi2_c  ntheta_b
 Sources: k0_m1_highres.csv (fundamental), k0_m1_overtone.csv (no-node), k0_m1_quadrupole.csv (one-node) and the late-spiral
 table written by build_late.py, which supplies the down-leg values from profile 87 on wherever the main tables have none.
 Rows sorted by A_max (= phi_max, monotonic along the family).
-usage: build_dat.py late.csv out.dat
+Optional third argument: the second-arm table (build_arm2.py); its rows (past the omega turnaround at .9228, after M_min)
+are appended with chi2_hi, chi2_lo as columns 3-4 (both modes unstable; they have an avoided crossing near omega .895
+and exchange character, so there col 3 is the more unstable mode, not the fundamental by character), col 5 nan, flag 0.
+usage: build_dat.py late.csv out.dat [arm2.csv]
 """
 import sys
 import numpy as np
@@ -37,7 +40,15 @@ hdr = ('mini rotating boson star, m=1 family: k=0 (axisymmetric) oscillation fre
        '6 number of theta nodes of the mode in column 4 (0: col 4 = overtone, col 5 = one-node mode; 1: the reverse; nan if col 4 missing)\n'
        'col 3 is always the fundamental (it is the smallest wherever computed); a missing mode among cols 4-5 is put in col 5\n'
        'chi^2 < 0 means unstable (chi = i * growth rate)\n'
+       + ('rows past A_max = 0.13744 (second spiral arm, after the omega turnaround at 0.9228): both modes unstable; they have an\n'
+          'avoided crossing near omega 0.895 and exchange character, so there col 3 is simply the more unstable mode\n'
+          if len(sys.argv) > 3 else '') +
        'omega  A_max  chi2_1  chi2_2  chi2_3  ntheta_2')
+if len(sys.argv) > 3:
+    A = pd.read_csv(sys.argv[3]); A = A[A.phi_max > t.phi_max.max()].sort_values('phi_max')
+    for _, r in A.iterrows():
+        if np.isfinite(r.chi2_hi) or np.isfinite(r.chi2_lo):
+            rows.append([r.omega, r.phi_max, r.chi2_hi, r.chi2_lo, np.nan, 0 if np.isfinite(r.chi2_lo) else np.nan])
 fmt = ['%.10f', '%.10e', '%.10e', '%.10e', '%.10e', '%.0f']
 np.savetxt(sys.argv[2], np.array(rows, float), fmt=fmt, header=hdr)
 a = np.array(rows, float)

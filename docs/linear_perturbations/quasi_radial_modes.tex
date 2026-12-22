@@ -2716,7 +2716,40 @@ hops between modes from star to star, so that family still ends at $\omega=0.674
 
 \paragraph{Table for comparison with evolutions.} \texttt{data/m1\_highres/k0\_m1\_three\_modes.dat} lists, for every
 model with at least one mode, $\omega$, $\varphi_{\max}$ and the three $\chi^2$ in ascending order (the fundamental
-first; nan where a mode is missing), with a last column giving the number of $\theta$ nodes of the middle one.
+first, except on the second spiral arm, see below; nan where a mode is missing), with a last column giving the number of $\theta$ nodes of the middle one.
+
+\paragraph{Second spiral arm: the two unstable modes (22--23 December).} Past $M_{\min}$ the family turns round in
+$\omega$ (maximum $0.92278$) and $M$ rises again along the second arm. The fundamental's growth rate, which peaks at
+$\chi_0=0.1158i$ ($\omega=0.732$), keeps falling ($0.0918i$ at the $\omega$ turnaround), while the overtone's rises
+from zero at $M_{\min}$ ($0.0283i$ at the turnaround). To follow them: (i) the stored 300$\times$41 backgrounds become
+unreliable past $\omega\approx0.90$ on this arm ($\omega$ non-monotonic, jumps in $dM/d\omega$), so the arm was
+re-solved at 400$\times$61 (fixed-$\omega$ re-solves of profiles 128--152, which stay on the same branch, and a fresh
+arclength continuation started from profiles 139/140, smooth to $\omega=0.886$, stopped at $0.8757$); (ii) the core
+narrows further ($\delta r\approx0.004$), and the $R=25$, $b=6$--7 grids fail from $\omega\approx0.913$ (spurious extra
+growing modes, $N_s$ dependence); $R=20$, $b=8$ and $R=16$, $b=9$ ($N_s=200$, $N_\theta=12$) agree to $10^{-4}$ at
+$\omega=0.910$. Further checks at $\omega=0.885$: $R=16$, $b=9$, $N_s=240$ and $R=12$, $b=10$, $N_s=200$. Growing modes
+that appear on one grid only (several near $\omega=0.89$, some with dominant $\ell=3$ content) are absent on the
+others and are discarded. Table: \texttt{data/m1\_highres/k0\_m1\_arm2.csv}, figure~\ref{fig:m1arm2}.
+
+Result: the two growth rates approach each other, reach a minimum separation of $0.0077$ at $\omega\approx0.895$
+($0.0585i$ and $0.0508i$, $\varphi_{\max}=0.1421$), and separate again: an avoided crossing. Across it the radial
+structure of the two eigenfunctions is exchanged (the node count of the $\ell=1$ part of the upper mode goes from 1 to
+3), so by character the overtone becomes the more unstable mode ($0.0713i$ at $\omega=0.8814$) and the
+fundamental-like mode the less unstable one ($0.0412i$). The two never merge into a complex pair and neither
+$\chi^2$ approaches zero: at $\omega=0.881$ both are still clearly negative. A further mode turning unstable is expected
+only at the next turning point (the second $M_{\max}$ of the spiral), which this arm has not reached ($dM/d\omega\approx-1.8$
+at $\omega=0.88$). Accuracy: the lower branch agrees between grids to $\le1\%$ throughout; the upper one to $\le0.5\%$
+before the crossing, while after it the $R=20$, $b=8$ grid runs low (by $10\%$ at $\omega=0.885$), so only the finer
+grids are kept there (they agree to $0.7\%$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figures/m1_k0_arm2.pdf}
+\caption{Mini $m=1$, $k=0$: growth rates of the two unstable modes from $M_{\min}$ along the second spiral arm,
+(a) against $\varphi_{\max}$, (b) against $\omega$. Blue: the more unstable branch (the fundamental until the avoided
+crossing near $\omega=0.895$); red: the less unstable one (the first overtone until the crossing).}
+\label{fig:m1arm2}
+\end{figure}
+
 
 
 
