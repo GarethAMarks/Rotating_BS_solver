@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Merge the stored mode tables into current_modes.csv: one adopted value per star, sector and branch.
+
+usage: build_current.py DATA_DIR OUT.csv      (DATA_DIR = quasi_radial_modes/data in the project files)
+
+Nothing is recomputed. Where several stored values exist, the precedence is the one described in the notes
+(sec:adopted): undamped sixth-order spectral runs, then damped sixth-order runs, then the older tables, and
+older values that a later check showed to be wrong are left out. 'source' names the table of each row."""
+import csv, sys, os
+D, OUT = sys.argv[1], sys.argv[2]
+rows = []
+
+
+def rd(p):
+    with open(os.path.join(D, p)) as f:
+        return list(csv.DictReader(l for l in f if not l.startswith('#')))
+
+
+def put(matter, pot, m, k, eq, branch, w, re, im, src, seg='', note=''):
+    rows.append(dict(matter=matter, potential=pot, m=m, k=k, eq_sector=eq, branch=branch, omega='%.6g' % float(w),
+                     segment=seg, chi_re='%.6f' % float(re), chi_im='%.6f' % float(im), source=src, note=note))
+
+
+def cplx(s):
+    s = s.strip()
+    return (0.0, float(s[:-1])) if s.endswith('i') else (float(s), 0.0)
+
+
+FUND = 'fundamental'
+# ---------------------------------------------------------------- scalar, k = 0
+# mini m = 1: high-resolution arclength family (omega is not monotonic: segment u = past M_max)
+s3 = [[float(x) for x in l.split()] for l in open(os.path.join(D, 'm1_highres/k0_m1_three_modes.dat')) if l[0] != '#']
+for w, a, c1, c2, c3, nt in s3:
+    seg = 'u' if a > 0.041378 else ''
+    for c, b in ((c1, FUND), (c2 if nt == 0 else c3, 'overtone')):      # nt = theta nodes of the mode in column 4
+        if c == c:
+            put('scalar', 'mini', 1, 0, 1, b, w, max(c, 0) ** .5, max(-c, 0) ** .5, 'm1_highres/k0_m1_three_modes.dat',
+                seg, 'A_max=%.6f' % a)
+re_ = rd('retrace_1221/retrace_modes.csv')
+for r in re_:
+    if r['family'] == 'mini':
+        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], *cplx(r['chi_new']), 'retrace_1221/retrace_modes.csv')
+for r in rd('k0_branches.csv'):
+    if r['kind'] == FUND and r['chi_re'] and r['family'][:4] in ('mini', 'quar'):
+        m, w = int(r['m']), float(r['omega'])
+        if r['family'][:4] == 'mini' and (m == 1 or w < 0.76):
+            continue                                    # superseded by the high-resolution family / the re-trace
+        if r['family'] == 'quart3' and w < 0.53:
+            continue                                    # gauge violation 1.5e-3, chi jumps
+        put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', m, 0, 1, FUND, w,
+            abs(float(r['chi_re'])), abs(float(r['chi_im'])) if float(r['chi2']) < 0 else r['chi_im'], 'k0_branches.csv')
+    if r['kind'] == 'growing' and r['chi_re'] and float(r['chi_im']) > 1e-4:
+        put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', r['m'], 0, 1, 'oscillatory', r['omega'],
+            r['chi_re'], r['chi_im'], 'k0_branches.csv', note='damping 0.2')
+# solitonic
+for r in rd('solitonic_campaign_modes.csv'):
+    m, k, w = int(r['m']), int(r['k']), float(r['omega'])
+    n = r['confirmed'] or ''
+    if k == 0 and m == 1 and r['kind'] == FUND and abs(w - .3) > 1e-6:
+        put('scalar', 'solitonic', 1, 0, 1, FUND, w, r['chi_re'], r['chi_im'], 'solitonic_campaign_modes.csv', note='damped')
+    if r['kind'] == 'fundamental_v3':
+        bad = 'indicative' in n or 'unresolved' in n
+        put('scalar', 'solitonic', m, 0, 1, FUND + ('_indicative' if bad else ''), w, r['chi_re'], r['chi_im'],
+            'solitonic_campaign_modes.csv', note=n)
+    if r['kind'] == 'bar_v3' and 'NOT converged' not in n:
+        put('scalar', 'solitonic', m, 2, 1, 'bar' + ('_tentative' if 'tentative' in n else ''), w, r['chi_re'],
+            r['chi_im'], 'solitonic_campaign_modes.csv', note=n)
+    if r['kind'] == 'k2_compact_v3' and 'growing' in n:
+        put('scalar', 'solitonic', 1, 2, 1, 'compact_growing', w, r['chi_re'], r['chi_im'],
+            'solitonic_campaign_modes.csv', 'u' if 'unstable' in n else '', n)
+put('scalar', 'solitonic', 1, 0, 1, FUND, .2, .055397, -.000201, 'k0_branches.csv', note='damped')
+put('scalar', 'solitonic', 1, 0, 1, FUND, .3016, .10390, -.00077, 'audit_1220/audit_modes.csv', note='converged ladder')
+for r in rd('audit_1220/audit_modes.csv'):
+    if r['family'] != 'solitonic' or not r['chi_re'] or r['m'] != '1':
+        continue
+    w = float(r['omega'])
+    if r['k'] == '0' and (w < .18) and 'fundamental' in r['verdict'] + '' or 'unstable branch' in r['verdict']:
+        put('scalar', 'solitonic', 1, 0, 1, FUND, w, r['chi_re'], r['chi_im'], 'audit_1220/audit_modes.csv',
+            'u' if 'unstable branch' in r['verdict'] else '', 'damped')
+    if r['k'] == '2' and float(r['chi_im']) > 1e-3:
+        put('scalar', 'solitonic', 1, 2, 1, 'bar', w, r['chi_re'], r['chi_im'], 'audit_1220/audit_modes.csv')
+# ---------------------------------------------------------------- scalar, k != 0
+for r in rd('k2_branches.csv'):
+    put('scalar', 'mini' if r['potential'] == 'mini' else 'quartic', r['m'], 2, 1, 'bar' + r['branch'], r['omega'],
+        r['re_chi'], r['im_chi'], 'k2_branches.csv')
+for r in rd('kscan_mini.csv'):
+    put('scalar', 'mini', r['m'], r['k'], 1, 'main', r['omega'], r['re_chi'], r['im_chi'], 'kscan_mini.csv')
+# ---------------------------------------------------------------- Proca
+A = 'audit_1220/audit_modes.csv'
+E = 'notes sec:evening (R=30 b=3.5-4.5)'
+for w, c in ((.90, '0.035279'), (.85, '0.047337'), (.80, '0.055143'), (.75, '0.058406'), (.70, '0.05624')):
+    put('proca', '', 1, 0, 1, FUND, w, c, 0, 'proca/proca_modes.csv' if w != .70 else 'resolution/ (Richardson)')
+for w, c, s in ((.65, '0.048521', ''), (.62, '0.040775', ''), (.60, '0.034051', ''), (.58, '0.025697', ''), (.57, '0.020573', ''),
+                (.56, '0.014323', ''), (.555, '0.010205', ''), (.55018, '0.003660', ''), (.54334, '0.010498i', 'u'),
+                (.53692, '0.013851i', 'u')):
+    put('proca', '', 1, 0, 1, FUND, w, *cplx(c), E, s)
+seen = set()
+for r in rd('proca/proca_modes.csv'):
+    m, w, st = int(r['m']), float(r['omega']), r['status']
+    if r['k'] != '0' or m == 1 or r['chi_re'] == 'nan' or 'SPURIOUS' in st or 'NOT' in st or 'contaminated' in st:
+        continue
+    b = 'second' if 'second clean' in st else FUND
+    put('proca', '', m, 0, 1, b, w, r['chi_re'], r['chi_im'], 'proca/proca_modes.csv',
+        note='indicative' if 'indicative' in st else '')
+for r in rd('proca/proca_ksector_branches.csv'):
+    if (r['m'], r['k'], r['omega']) == ('2', '2', '0.50'):
+        continue                                        # branch switch; see the audit value below
+    ok = r['status'] == 'C'
+    put('proca', '', r['m'], r['k'], 1, r['branch'] + ('' if ok else '_unconverged'), r['omega'], r['re_chi'], r['im_chi'],
+        'proca/proca_ksector_branches.csv')
+put('proca', '', 2, 2, 1, 'bar', .50, -.3076, .0337, A, note='damping .3: -0.3044+0.0375i')
+# ---------------------------------------------------------------- Dirac
+ret = {(r['m'], '%.4f' % float(r['omega'])): r['chi_new'] for r in re_ if r['family'] == 'dirac'}
+aud = {(r['m'], '%.4f' % float(r['omega'])): r for r in rd(A)
+       if r['family'] == 'dirac' and r['k'] == '0' and r['ord'] == '6' and r['Ns'] and r['chi_re']}
+fund = {}
+for r in rd('dirac/dirac_modes.csv'):
+    key = (r['m'], '%.4f' % float(r['omega']))
+    if r['k'] == '2':
+        put('dirac', '', r['m'], 2, 1, 'bar', r['omega'], r['chi_re'], r['chi_im'], 'dirac/dirac_modes.csv')
+    else:
+        fund[key] = (float(r['chi_re']), 0.0 if abs(float(r['chi_re'])) > 1e-4 else float(r['chi_im']), 'dirac/dirac_modes.csv')
+for key in list(fund):
+    m, w = key[0], float(key[1])
+    if (m == '1/2' and w < .815) or (m == '3/2' and w < .705):
+        del fund[key]                                   # fourth order: 1-40% off near M_max; replaced below
+    elif m in ('5/2', '7/2') and w > .59 and key in aud:
+        fund[key] = (float(aud[key]['chi_re']), 0.0, A)
+fund[('9/2', '0.6500')] = (.02055, 0.0, 'resolution/ (Richardson)')
+for key, c in ret.items():
+    fund[key] = cplx(c) + ('retrace_1221/retrace_modes.csv',)
+MMAX = {'1/2': .7942, '3/2': .6180}
+for (m, w), (a, b, s) in fund.items():
+    put('dirac', '', m, 0, 1, FUND, w, a, b, s, 'u' if float(w) < MMAX.get(m, 0) else '')
+# ---------------------------------------------------------------- dipolar
+fix = {'%.4f' % float(r['omega'].split()[0]): r['chi_new'] for r in re_
+       if r['family'] == 'dipolar_dirac' and r['m'] == '1/2' and 'lobe' not in r['omega']}
+MM = dict(m0=.8349, m1=.7925, pr0=.8333, pr1=.7594, di1=.8040, di3=.7655)
+for r in rd('dipolar/dipolar_modes.csv'):
+    f, w, b = r['family'], float(r['omega']), r['branch']
+    a, c = float(r['chi_re']), float(r['chi_im'])
+    if b == FUND:
+        if f == 'di1' and ('%.4f' % w in fix or w < .815):
+            continue
+        if f == 'pr1' and w == .76 or f == 'pr0' and w == .92 or f == 'm0' and w == .9 and r['Ns'] == '120' \
+                or f == 'm1' and w == .8 and r['Ns'] == '120':
+            continue                                    # mixed with a spurious pair / off the curve / coarser duplicate
+        if w < MM[f]:
+            a = 0.0
+        elif abs(c) < 1e-3:
+            c = 0.0
+    elif b == 'k1' and f == 'pr1':
+        continue                                        # split translation mode
+    put('dipolar ' + r['matter'], '', r['m'], r['k'], r['eq_sector'], b, w, a, c, 'dipolar/dipolar_modes.csv',
+        'u' if w < MM[f] else '')
+put('dipolar proca', '', 0, 0, -1, 'lobe_exchange', .90, .028827, .013212, 'notes sec:h_dipolar (Lorenz cure)')
+for w, c in fix.items():
+    put('dipolar dirac', '', '1/2', 0, 1, FUND, w, *cplx(c), 'retrace_1221/retrace_modes.csv', 'u' if float(w) < .8040 else '')
+
+uniq, have = [], set()
+for r in rows:                                          # the dipolar table repeats two rows
+    t = tuple(str(v) for v in r.values())
+    if t not in have:
+        have.add(t)
+        uniq.append(r)
+rows = uniq
+with open(OUT, 'w', newline='') as f:
+    f.write('# Adopted oscillation frequencies, one per star, sector and branch. Built by build_current.py from the tables in '
+            'this folder; nothing recomputed.\n# Convention exp(i(k phi - chi t)) relative to the background phase; Im chi > 0 grows. '
+            'segment u: past the mass maximum. mu = 1, kappa = 8 pi.\n')
+    w = csv.DictWriter(f, fieldnames=list(rows[0]))
+    w.writeheader()
+    w.writerows(rows)
+dup = {}
+for r in rows:
+    k = tuple(r[x] for x in ('matter', 'potential', 'm', 'k', 'eq_sector', 'branch', 'omega', 'segment'))
+    k = tuple(map(str, k))
+    dup.setdefault(k, []).append(r)
+print(len(rows), 'rows; duplicates:', [(k, [x['chi_re'] + '+' + x['chi_im'] for x in v]) for k, v in dup.items() if len(v) > 1 and k[1] + k[2] != 'mini1'])
