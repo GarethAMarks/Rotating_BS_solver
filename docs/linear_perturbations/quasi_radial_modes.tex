@@ -2103,7 +2103,7 @@ $m$ & $\chi^{(k=2)}$ at $\omega$\\\hline
 3 & .70: $-0.2417+0.0582i$; .65: $-0.1839+0.0129i$; .60: $-0.1525+0.0219i$; .55: $-0.1368+0.0229i$; .50: $-0.1187+0.0257i$;\\
   & .45: $-0.0998+0.0268i$; .40: decaying\\
 4 & .70: $-0.1882+0.0577i$; .60: $-0.135+0.016i$ (tentative); .50: $-0.160+0.030i$ (tentative)\\
-5 & .70: $-0.150+0.05i$, $\Im\chi$ not converged ($0.0560$, $0.0494$ at $N_\theta$ 24, 28)\\
+5 & .70: $-0.1525+0.0504i$ ($N_\theta=32$; Sec.~\ref{sec:solitonic_mmax})\\
 6 & .70: no clean mode at $N_\theta=28$ (all candidates gv $\approx0.5$); unresolved
 \end{tabular}\end{center}
 $N_\theta=16$ for $m\le3$, 20 for $m=4$. Checks: at $\omega=0.50$ the $m=2$ and $m=3$ modes are unchanged by $\beta=0.05$ with
@@ -2117,5 +2117,37 @@ instability is a diffuse-star phenomenon: the compact, high-mass end of each fam
 compact-end modes of the v2 table. For $m\ge4$ the thin wall needs $N_\theta\ge28$ (as for $k=0$), and $N_\theta=32$ does not fit
 in memory at $N_s\ge80$; these values are growing at $\omega=0.70$ beyond doubt but only their order of magnitude is known.
 Values are in \texttt{solitonic\_campaign\_modes.csv} (kind \texttt{bar\_v3}); raw output in \texttt{data/raw/solitonic\_1222\_k2/}.
+
+\subsection{Toward $M_{\max}$: compact solitonic stars (22 December)}\label{sec:solitonic_mmax}
+\paragraph{Backgrounds.} The $m=2$--4 families were continued by arclength from the $\omega$-march stars through the mass
+maximum, keeping every star (\texttt{BS\_PROFILE\_EACH}; $400\times41$ for $m=2$, $600\times41$ for $m=3$, $600\times61$ for
+$m=4$): $m=2$ has $M_{\max}=10.15$ at $\omega=0.1289$, $\omega_{\min}=0.1270$, and the unstable branch was followed to
+$\omega=0.477$ ($J/M^2\to1$); $m=3$ has $M_{\max}=14.47$ at $\omega=0.1174$; $m=4$ reaches $M=20.29$ at $\omega=0.1047$.
+These agree with the November families. The $m=1$ family through $M_{\max}$ is that of Sec.~\ref{sec:evening}.
+\paragraph{$k=0$ past the light ring, $m\ge2$.} The fundamental could not be resolved on this machine. At $m=2$,
+$\omega=0.15$ the lowest candidate moves from $0.0177$ to $0.0205$ between $N_s=160$ and $200$ ($R=30$), and to $0.0164$ when
+the background is refined from $400\times41$ to $800\times61$ (which changes $M$ by only $10^{-5}$). Its gauge violation stays
+at $10^{-2}$ (clean modes: $10^{-6}$), and the neighbouring spectrum is dense. Neither constraint damping ($0.5$--$2$, without
+gauge source), nor $N_\theta$ up to 28, nor a radial cluster at the deep redshift well ($g_{tt}$ down to $0.11$ at $r\approx4$)
+cleans it. The undamped neighbours carry a smooth gauge violation spread over $r\approx5$--20, not a grid-scale error. A
+resolution ladder ($N_s$ to 400, $N_\theta$ to 32) for three $m=2$ stars was prepared for CSD3
+(\texttt{tools/solitonic\_1222\_k2/csd3}).
+\paragraph{$k=2$ at the compact end, $m=1$.} Unlike $m\ge2$, the centre-peaked $m=1$ stars are clean undamped past the
+light ring (gv $10^{-6}$--$5\times10^{-5}$, $N_s=120$, $N_\theta=16$, $R=30$). The lowest branch decays very slowly:
+$\chi=0.00891-0.00001i$ at $\omega=0.214$ down to $0.00381-0.00001i$ at $0.140$. A family of weakly growing modes appears from
+$\omega\approx0.16$ ($0.0523+0.0003i$) and strengthens toward $M_{\max}$ ($0.0414+0.0013i$ at $0.140$, $0.0375+0.0013i$ at
+$0.136$, $0.0329+0.0009i$ at $0.132$). At $0.132$ it is $0.03293+0.00097i$ at $N_s=160$ and $0.03240+0.00110i$ at
+$N_\theta=20$, so it is physical with $\Im\chi$ good to $\sim15\%$. These stars have no ergoregion (onset $\omega=0.134$
+on the unstable branch). On the unstable branch the spectrum near the real axis is dense with long-lived trapped modes
+($|\Im\chi|\lesssim2\times10^{-5}$), and a strong instability appears: $0.0182+0.0165i$ ($\omega=0.148$), $0.0103+0.0169i$
+($0.155$), $0.0012+0.0175i$ ($0.163$). The weak growing $m=1$ compact-end rows of the v2 table (computed with $\beta=0.05$ and
+damping) are not reproduced and should be treated as damping artefacts; with damping $1$ the same star shows a different
+set of growing modes.
+\paragraph{$m=5,6$.} For $m=5$ at $\omega=0.70$ the $k=2$ eigenvalue is radially converged ($R=60$ vs $30$, with or without a
+wall cluster: $-0.14869+0.05605i$ to $3\times10^{-5}$) but not in $N_\theta$: $\Im\chi=0.0560$, $0.0494$, $0.0504$ at
+$N_\theta=24$, 28, 32, with gv falling to $4\times10^{-3}$ at 32. We adopt $-0.1525+0.0504i$ ($N_s=60$, $N_\theta=32$,
+$R=30$). The gauge violation sits at the wall ($r\approx11$) near the equator. For $m=6$ no clean mode exists up to
+$N_\theta=44$ (gv $\approx0.5$ at 28, 36 and 44, and the $k=0$ test is also unclean), so the obstacle is not angular
+resolution alone. Larger radial grids at $N_\theta\ge36$ do not fit in memory here; $m=6$ remains open.
 
 \end{document}
