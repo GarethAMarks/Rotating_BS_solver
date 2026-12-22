@@ -2061,4 +2061,36 @@ it lies beyond the light ring, where long-lived trapped modes crowd the spectrum
 \texttt{solitonic\_campaign\_modes.csv} (kind \texttt{fundamental\_v3}); backgrounds in
 \texttt{data/solitonic\_1221\_backgrounds/}; raw output in \texttt{data/raw/solitonic\_1221/}.
 
+\subsection{Solitonic bar modes ($k=2$), $m=1$--6 (22 December)}\label{sec:solitonic_bar_v3}
+The v2 campaign searched for $k=2$ instabilities only near the compact end of each solitonic family, with $\beta=0.05$,
+damping and $N_\theta=12$--16, and found weak ($\Im\chi\lesssim0.015$), mostly unconfirmed modes. Using the rebuilt backgrounds
+of Sec.~\ref{sec:solitonic_v3} (plus a new $m=1$ family, $400\times31$, and an $m=6$ family, $600\times71$, seeded by stretching the
+$m=5$ star), we followed the $k=2$ spectrum from the diffuse side with \texttt{eig\_spec.py}, undamped, ORD 6, $R=60$, $b=3$,
+$N_s=120$, continuing each branch from star to star by linear extrapolation in $\omega$. Constraint modes form a tight cluster at
+$\Im\chi\approx-0.021$ (gv $0.1$--$0.9$) and are easily told apart. Every family has a strong bar instability on its diffuse side
+that the v2 campaign missed:
+\begin{center}\small
+\begin{tabular}{l|l}
+$m$ & $\chi^{(k=2)}$ at $\omega$\\\hline
+1 & .70: $-0.2093+0.1604i$; .60: $-0.1581+0.0896i$; .50: $-0.1126+0.0057i$; .45: decaying\\
+2 & .70: $-0.2456+0.0608i$; .60: $-0.1821+0.0604i$; .50: $-0.1412+0.0482i$; .45: $-0.1231+0.0411i$; .40: $-0.1052+0.0341i$;\\
+  & .35: $-0.0900+0.0261i$; .30: $-0.0751+0.0177i$; .25: $-0.0610+0.0098i$; .20: decaying\\
+3 & .70: $-0.2417+0.0582i$; .65: $-0.1839+0.0129i$; .60: $-0.1525+0.0219i$; .55: $-0.1368+0.0229i$; .50: $-0.1187+0.0257i$;\\
+  & .45: $-0.0998+0.0268i$; .40: decaying\\
+4 & .70: $-0.1882+0.0577i$; .60: $-0.135+0.016i$ (tentative); .50: $-0.160+0.030i$ (tentative)\\
+5 & .70: $-0.150+0.05i$, $\Im\chi$ not converged ($0.0560$, $0.0494$ at $N_\theta$ 24, 28)\\
+6 & .70: no clean mode at $N_\theta=28$ (all candidates gv $\approx0.5$); unresolved
+\end{tabular}\end{center}
+$N_\theta=16$ for $m\le3$, 20 for $m=4$. Checks: at $\omega=0.50$ the $m=2$ and $m=3$ modes are unchanged by $\beta=0.05$ with
+damping $0.5$ (to $10^{-4}$); $m=3$ moves to $-0.1194+0.0243i$ at $N_\theta=20$ ($\Im$ by $5\%$); $m=4$ at $0.70$ gives
+$-0.1883+0.0571i$ at $N_\theta=24$. The $m=1$ branch reproduces the audit band (Sec.~\ref{sec:diagnosis}) and the v2 value at
+$\omega=0.50$ ($-0.112567+0.005628i$), and the instability switches off at $\omega\approx0.49$. For $m=2$ the growth rate falls
+smoothly and the mode becomes stable between $\omega=0.25$ and $0.20$, past the light ring (values below $\omega_{\rm LR}=0.30$
+indicative). For $m=3$ the growth rate dips at $0.65$, which we read as an avoided crossing (only one clean growing mode was found
+near the branch there), and the mode becomes stable between $0.45$ and $0.40$, at the light ring. So for $m\le3$ the bar
+instability is a diffuse-star phenomenon: the compact, high-mass end of each family is bar-stable, apart from the weak
+compact-end modes of the v2 table. For $m\ge4$ the thin wall needs $N_\theta\ge28$ (as for $k=0$), and $N_\theta=32$ does not fit
+in memory at $N_s\ge80$; these values are growing at $\omega=0.70$ beyond doubt but only their order of magnitude is known.
+Values are in \texttt{solitonic\_campaign\_modes.csv} (kind \texttt{bar\_v3}); raw output in \texttt{data/raw/solitonic\_1222\_k2/}.
+
 \end{document}
