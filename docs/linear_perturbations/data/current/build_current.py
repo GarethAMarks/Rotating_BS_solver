@@ -135,16 +135,15 @@ for (m, w), (a, b, s) in fund.items():
 # ---------------------------------------------------------------- dipolar
 fix = {'%.4f' % float(r['omega'].split()[0]): r['chi_new'] for r in re_
        if r['family'] == 'dipolar_dirac' and r['m'] == '1/2' and 'lobe' not in r['omega']}
-MM = dict(m0=.8349, m1=.7925, pr0=.8333, pr1=.7594, di1=.8040, di3=.7655)
+MM = dict(m0=.8349, m1=.7925, pr0=.8331, pr1=.7589, di1=.8040, di3=.7655)
 for r in rd('dipolar/dipolar_modes.csv'):
     f, w, b = r['family'], float(r['omega']), r['branch']
     a, c = float(r['chi_re']), float(r['chi_im'])
     if b == FUND:
         if f == 'di1' and ('%.4f' % w in fix or w < .815):
             continue
-        if f == 'pr1' and w == .76 or f == 'pr0' and w == .92 or f == 'm0' and w == .9 and r['Ns'] == '120' \
-                or f == 'm1' and w == .8 and r['Ns'] == '120':
-            continue                                    # mixed with a spurious pair / off the curve / coarser duplicate
+        if f == 'm0' and w == .9 and r['Ns'] == '120' or f == 'm1' and w == .8 and r['Ns'] == '120':
+            continue                                    # coarser duplicate
         if w < MM[f]:
             a = 0.0
         elif abs(c) < 1e-3:

@@ -21,7 +21,7 @@ FAMS = [('m0', r'scalar $m=0$', '#1f77b4'), ('m1', r'scalar $m=1$', '#ff7f0e'),
         ('pr0', r'Proca $m=0$', '#2ca02c'), ('pr1', r'Proca $m=1$', '#d62728'),
         ('di1', r'Dirac $m=\frac12$', '#9467bd'), ('di3', r'Dirac $m=\frac32$', '#8c564b')]
 # omega of the mass maximum of each family (parabola through the solver's 0.005-spaced models)
-WMAX = {'m0': 0.8349, 'm1': 0.7925, 'pr0': 0.8333, 'pr1': 0.7594, 'di1': 0.8043, 'di3': 0.7655}
+WMAX = {'m0': 0.8349, 'm1': 0.7925, 'pr0': 0.8331, 'pr1': 0.7589, 'di1': 0.8040, 'di3': 0.7655}
 
 rows = list(csv.DictReader(open(sys.argv[1])))
 data = defaultdict(list)
