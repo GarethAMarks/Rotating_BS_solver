@@ -1,7 +1,7 @@
 """Track the first k=0 overtone of the mini m=1 family along a list of stars.
 
-usage: ot_track.py SEG CHI0 profile1 profile2 ...
-env per segment: NAREQ (1 = require na=nb=2), NSLIST (lo,hi), NTH, R (0 = by omega as in m1_modes.py), B, GSRC, DAMP, NEV.
+usage: ot_track.py SEG CHI0[,CHI1,...] profile1 profile2 ...
+env per segment: TOL (acceptance, default .15), ANG (required number of angular nodes, default 0), NAREQ (1 = require na=nb=2), NSLIST (lo,hi), NTH, R (0 = by omega as in m1_modes.py), B, GSRC, DAMP, NEV.
 For every star and resolution, all eigenvalues near the predicted overtone are written with structure descriptors
 to out/<leg>_<idx>_Ns<N>_ot<SEG>.txt (resumable). The overtone is the mode with no angular node (density
 perturbation at the radius of its peak), real, gauge violation < 1e-3, closest to the prediction (linear extrapolation of the last two picks).
@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, '/home/user/rotating_bs_solver/tools')
 from rot_modes import SpectralGrid, Problem, qep_eigs, gauge_violation
 E = os.environ.get
-SEG = sys.argv[1]; picks = [float(sys.argv[2])]
+SEG = sys.argv[1]; picks = [float(x) for x in sys.argv[2].split(',')]
 NS = [int(x) for x in E('NSLIST', '120,160').split(',')]
 
 
@@ -73,11 +73,11 @@ for bg in sys.argv[3:]:
             m = re.match(r'chi ([+-][\d.e+-]+) ([+-][\d.e+-]+)i gv ([\d.e+-]+) na (\d+) nb (\d+) ang (\d+)', L)
             if m:
                 c = complex(float(m.group(1)), float(m.group(2)))
-                if (float(m.group(3)) < 1e-3 and int(m.group(6)) == 0 and abs(c.imag) < 0.05 * abs(c.real)
+                if (float(m.group(3)) < 1e-3 and int(m.group(6)) == int(E('ANG', '0')) and abs(c.imag) < 0.05 * abs(c.real)
                         and (E('NAREQ', '0') == '0' or (int(m.group(4)) == 2 and int(m.group(5)) == 2))):
                     cand.append(c.real)
         if cand:
             pick_hi = min(cand, key=lambda c: abs(c - pred))
-    if pick_hi is not None and abs(pick_hi - pred) < 0.15 * pred:
+    if pick_hi is not None and abs(pick_hi - pred) < float(E('TOL', '0.15')) * pred:
         picks.append(pick_hi)
     print(leg, idx, w, 'pred %.6f pick %s' % (pred, pick_hi), flush=True)

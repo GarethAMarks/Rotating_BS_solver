@@ -1880,14 +1880,29 @@ the spiral; beyond that $b=5$ drifts ($6\times10^{-5}$ at $0.732$, $4\times10^{-
 violation) and only the $b=6$ values are kept. The compact and diffuse settings agree to $10^{-7}$ at $\omega=0.851$;
 at $\omega=0.826$ the diffuse settings are $4\times10^{-5}$ low, as for the fundamental near $M_{\max}$.
 
-\paragraph{Avoided crossing at $\omega\approx0.81$.} Between $\omega=0.846$ and $0.779$ two real modes run
-parallel, $0.0047$--$0.0077$ apart, with the smallest gap ($0.00465$) at $\omega=0.8155$--$0.8104$. Above it
-the lower one has an angular node (a quadrupole-like overtone) and the upper one is $\chi_1$; below it the two
-exchange character. Since both are axisymmetric and equatorially symmetric, rotation couples them and they cannot
-cross. The table follows the character (the node-free, centrally peaked mode), so $\chi_1$ steps down by
-$0.0013$ at $\omega=0.810$; the other branch is in \texttt{k0\_m1\_overtone\_partner.csv} and is drawn as a thin line.
-For comparison with evolutions the relevant frequency is the one a quasi-radial perturbation excites, i.e.\ the
-tabulated one, but near $\omega\approx0.81$ both members of the pair will be excited.
+\paragraph{Avoided crossing at $\omega\approx0.81$ and the one-$\theta$-node family.} Between $\omega=0.846$ and
+$0.779$ two real modes run parallel, $0.0047$--$0.0077$ apart, with the smallest gap ($0.00465$) at
+$\omega=0.8155$--$0.8104$. The partner is \emph{not} a $k=2$ mode (the sectors decouple exactly, and the bar modes
+there are complex): it is the lowest $k=0$ mode with one node in $\theta$ (an $l=2$-like, quadrupolar oscillation),
+while $\chi_1$ is $l=0$-like. In a spherical star the two have different $l$ and do not mix; rotation breaks that,
+both share all remaining symmetries (axisymmetric, equatorially even), so they are coupled and cannot cross. Above
+the crossing the lower branch is the one-node mode and the upper one is $\chi_1$; below it they exchange character
+(at $\omega=0.810$ the upper mode is transitional). The overtone table follows the character, so $\chi_1$ steps down
+by $0.0013$ at $\omega=0.810$.
+
+To show the two families separately, the lowest one-$\theta$-node mode was followed along the whole family as well
+(table \texttt{k0\_m1\_quadrupole.csv}, 83 stars, same settings and error rule as $\chi_1$; continuation with one
+angular node required, radial node counts recorded but not required). At the Newtonian end it lies below the
+overtone ($\chi/\chi_1=0.82$ at $\omega=0.9977$; one radial node in $a$ and $b$), gains a second radial node near
+$\omega=0.856$, approaches $\chi_1$, and after the crossing rises steeply ($\chi=0.236$ at $\omega=0.674$, against
+$\chi_1=0.187$). Plotted by character (figure~\ref{fig:m1overtone}) the two families cross cleanly at
+$\omega\approx0.81$. Unlike $\chi_1$ the one-node mode is weakly damped: ${\rm Im}\,\chi=-1.5\times10^{-5}$
+($\omega=0.923$), $-9.7\times10^{-5}$ ($0.851$), $-1.8\times10^{-4}$ ($0.800$), $-5\times10^{-4}$ ($0.747$). At
+$\omega=0.851$ this value is the same without gauge source ($N_s=120$, $160$) and with it ($N_s=160$, $200$) to
+$2\times10^{-6}$, so it is not a numerical artefact; it is presumably gravitational-wave damping of the quadrupolar
+mode (not checked further). Past $\omega\approx0.67$ (near $\omega_{\min}$) several one-node modes crowd within a few
+per cent and their node counts change from star to star; the tracker jumped branches there, so the table stops at
+$\omega=0.674$.
 
 \paragraph{Denser sampling around $M_{\max}$.} To resolve the zero crossing of $\chi_0^2$, 24 more backgrounds
 were computed by an $\omega$ march from the $\omega=0.78937$ star down to $0.7545$ in steps of $0.0015$ (same grid and
@@ -1915,8 +1930,9 @@ needs a radial map that resolves the core (two-cluster map or $N_s\gtrsim300$).
 \includegraphics[width=\textwidth]{figures/m1_k0_overtone.pdf}
 \caption{Mini $m=1$, $k=0$: fundamental $\chi_0^2$ (blue, 140 stars) and first overtone $\chi_1^2$ (red, 134
 stars), including the 24 extra stars around $M_{\max}$. (a) Against $\omega$; (b) against $\varphi_{\max}$, which
-increases monotonically along the family, so the spiral is unwound. Grey: the other member of the avoided crossing
-near $\omega=0.81$. Dotted lines: $M_{\max}$ and $M_{\min}$. (c) The zero crossing of $\chi_0^2$ with error bars.}
+increases monotonically along the family, so the spiral is unwound. The other member of the avoided crossing
+near $\omega=0.81$ is drawn as its own family (green: lowest one-$\theta$-node mode, 83 stars). Dotted lines:
+$M_{\max}$ and $M_{\min}$. (c) The zero crossing of $\chi_0^2$ with error bars.}
 \label{fig:m1overtone}
 \end{figure}
 

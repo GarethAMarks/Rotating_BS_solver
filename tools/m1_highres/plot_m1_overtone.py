@@ -1,10 +1,10 @@
 """Overplot the k=0 fundamental and first overtone of the mini m=1 family.
 
-usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_overtone_partner.csv out.pdf
+usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_quadrupole.csv out.pdf
 (a) chi^2 against omega; (b) chi^2 against phi_max (monotonic along the family, so the spiral unwinds);
 (c) the fundamental's zero crossing at M_max, with error bars. Stars of the dense omega march around M_max (leg 'dense') are merged
 into the down leg by phi_max.
-The thin line is the partner branch at the avoided crossing near omega .81.
+Green: the lowest one-theta-node (quadrupole-like) k=0 mode, which has an avoided crossing with the overtone near omega .81.
 """
 import sys
 import numpy as np, pandas as pd
@@ -23,7 +23,7 @@ params = {'font.size': fs, 'legend.fontsize': fsl, 'axes.labelsize': fsl, 'xtick
           'font.family': 'sans-serif', 'font.serif': ['Tahoma']}
 plt.rcParams.update(params)
 
-C0, C1, CP = '#1f5fa8', '#c0392b', '0.55'
+C0, C1, CP = '#1f5fa8', '#c0392b', '#2e8b57'
 PHI_MMAX = 0.041378      # phi_max of M_max from a spline of M(phi_max) (notes sec:m1highres)
 
 
@@ -37,16 +37,16 @@ def order(D):
     return pd.concat([up, dn])
 
 
-def main(fund, ot, part, out):
+def main(fund, ot, quad, out):
     F = order(pd.read_csv(fund)); F = F[F.chi2.notna()]
-    O = order(pd.read_csv(ot)); P = pd.read_csv(part).sort_values('profile')
+    O = order(pd.read_csv(ot)); P = order(pd.read_csv(quad))
     phi_mmax = PHI_MMAX
     fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.4), gridspec_kw=dict(wspace=0.32))
     for a, x in zip(ax[:2], ('omega', 'phi_max')):
         sc = 1e2 if x == 'phi_max' else 1
         a.plot(F[x] * sc, F.chi2 * 1e2, 'o-', ms=2.5, lw=0.8, color=C0, label=r'fundamental $\chi_0^2$')
-        a.plot(O[x] * sc, O.chi2 * 1e2, 's-', ms=2.5, lw=0.8, color=C1, label=r'first overtone $\chi_1^2$')
-        a.plot(P[x] * sc, P.chi_re ** 2 * 1e2, '-', lw=1.0, color=CP, label='avoided-crossing partner')
+        a.plot(O[x] * sc, O.chi2 * 1e2, 's-', ms=2.5, lw=0.8, color=C1, label=r'first overtone $\chi_1^2$ (no $\theta$ node)')
+        a.plot(P[x] * sc, P.chi2 * 1e2, '^-', ms=2.5, lw=0.8, color=CP, label=r'lowest one-$\theta$-node mode')
         a.axhline(0, color='k', lw=0.6)
         a.grid(color='gainsboro', alpha=0.7)
         a.set_ylabel(r'$\chi^2\ (10^{-2})$')
@@ -64,7 +64,8 @@ def main(fund, ot, part, out):
     ins.set_xlabel(r'$\varphi_{\max}\ (10^{-2})$'); ins.set_ylabel(r'$\chi_0^2\ (10^{-4})$')
     ins.grid(color='gainsboro', alpha=0.7); ins.text(phi_mmax * 1e2 + 0.04, 2.0, r'$M_{\max}$', color='0.3', fontsize=12)
     ax[0].set_xlabel(r'$\omega$'); ax[1].set_xlabel(r'$\varphi_{\max}\ (10^{-2})$')
-    ax[0].legend(loc='upper right', frameon=False, fontsize=12)
+    h, l = ax[0].get_legend_handles_labels()
+    fig.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=13)
     for a, l in zip(ax, 'abc'):
         a.text(-0.13, 1.02, r'\textbf{(%s)}' % l, transform=a.transAxes)
     fig.savefig(out, bbox_inches='tight')
