@@ -1,0 +1,3 @@
+# k0scan.sh TAG DAMP Ns Nth "targets" bg...
+T=$1; D=$2; Ns=$3; Nth=$4; TG=$5; shift 5
+for b in "$@"; do KAZ=0 PF=1 RMAX=30 NEV=10 DAMP=$D bash /home/user/sol/scripts/one.sh k0${T}_$b $b $Ns $Nth "$TG"; done
