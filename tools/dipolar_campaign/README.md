@@ -19,3 +19,9 @@ Pitfalls: Proca m=0 needs phase_fix off; far shift-invert targets without MAXIT 
   check of the Proca rows; `lc_inv.py`: compare spectra across `lorenz_c`; `lanes_cure.sh`: cured scans.
 - Traces with the cure: `trace.py` with `BG=pr1 NTH=12 PF=0 LC=1 LD=0.5 GSRC=0.05 DAMP=0.5 RMAX=80 BSTR=3`.
 - `sec_dipolar.tex`: the notes section.
+
+## Proca fundamentals re-run (22 December)
+- `proca_k0_scan.py`: all near-real k=0, eq_sector=+1 modes of one star with the Lorenz cure, eigenvectors stored;
+  `proca_k0_follow.py`: joins stars by eigenvector overlap; `proca_k0_merge.py`: writes the rows of dipolar_modes.csv.
+- At omega >= .9 the next modes lie within 6-20% of the fundamental, so following by nearest chi can switch branch.
+- Near M_max use `DAMP=0 GSRC=0 ORD=6 NS=160 PF=0`: at fourth order the split phase mode mixes with the fundamental.
