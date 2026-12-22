@@ -26,6 +26,7 @@ Linear expressions are "jets": complex coefficient arrays c[point, unknown, slot
 d_x and d_z also difference the coefficients.  With d_t -> -i sigma the system becomes
 A(sigma) = A0 + sigma A1 + sigma^2 A2, solved by shift-invert Arnoldi near a target sigma.
 """
+import os
 import numpy as np
 import scipy.sparse as sps
 import scipy.sparse.linalg as spla
@@ -102,6 +103,28 @@ class Grid:
         self.ds = ds
         self.rofs = lambda s: R * np.sinh(b * s) / np.sinh(b)
         self.drds = lambda s: R * b * np.cosh(b * s) / np.sinh(b)
+        self.d2rds = lambda s: R * b ** 2 * np.sinh(b * s) / np.sinh(b)
+        rc = float(os.environ.get('RC', '0'))
+        if rc > 0:
+            # extra resolution around r = rc (env RC, width RW in s, strength RA < 1): dr/ds = a cosh(bs)
+            # - beta [G(s-s0) + G(s+s0)], G Gaussian of width RW (map stays odd in s, so r-ghosts keep parity)
+            from scipy.special import erf
+            wv, A = float(os.environ.get('RW', '0.08')), float(os.environ.get('RA', '0.6'))
+            ss = np.linspace(0, 1, 4001)
+
+            def mk(s0):
+                beta1 = A * np.min(np.cosh(b * ss) / (np.exp(-((ss - s0) / wv) ** 2) + np.exp(-((ss + s0) / wv) ** 2)))
+                ru = lambda s: np.sinh(b * s) / b - beta1 * wv * np.sqrt(np.pi) / 2 * (erf((s - s0) / wv) + erf((s + s0) / wv))
+                return beta1, ru, R / ru(1.0)
+            lo, hi = 0.0, 1.0  # bisection for the s0 at which r(s0) = rc
+            for _ in range(60):
+                s0 = 0.5 * (lo + hi)
+                beta1, ru, a = mk(s0)
+                lo, hi = (s0, hi) if a * ru(s0) < rc else (lo, s0)
+            G = lambda x: np.exp(-(x / wv) ** 2)
+            self.rofs = lambda s: a * ru(s)
+            self.drds = lambda s: a * (np.cosh(b * s) - beta1 * (G(s - s0) + G(s + s0)))
+            self.d2rds = lambda s: a * (b * np.sinh(b * s) + beta1 * (2 * (s - s0) / wv ** 2 * G(s - s0) + 2 * (s + s0) / wv ** 2 * G(s + s0)))
         self.r1 = self.rofs(self.s)
         dth = 0.5 * np.pi / Nth
         self.th1 = (np.arange(Nth) + 0.5) * dth
@@ -185,7 +208,7 @@ class Grid:
         if key not in self._D:
             S = np.repeat(self.s, self.Nth)
             r1 = self.drds(S)
-            r2 = self.R * self.b ** 2 * np.sinh(self.b * S) / np.sinh(self.b)
+            r2 = self.d2rds(S)
             dg = sps.diags
             Ds1 = self._Dr(1, pax, peq)
             Ds2 = self._Dr(2, pax, peq)
@@ -299,7 +322,7 @@ class SpectralGrid(Grid):
         K0, K1, K2 = (sps.kron(I, sps.csr_matrix(Yk), format='csr') for Yk in Y)
         S = np.repeat(self.s, self.Nth)
         r1 = self.drds(S)
-        r2 = self.R * self.b ** 2 * np.sinh(self.b * S) / np.sinh(self.b)
+        r2 = self.d2rds(S)
         sn, cs, r = self.sin, self.cos, self.r
         if nx + nz == 0:
             M = K0
