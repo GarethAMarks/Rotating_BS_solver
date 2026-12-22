@@ -2,121 +2,285 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,hyperref,graphicx}
 \newcommand{\pd}{\partial}
-\title{Quasi-radial oscillation modes of rotating boson stars\\
-\large Running notes: method, conventions and results}
+\title{Oscillation modes of rotating boson stars\\
+\large Running notes: method, conventions and results for scalar, Proca and Dirac stars}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 20 December 2026}
+\date{Last updated: 22 December 2026}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Status.} Running document, updated as the work goes. Section~\ref{sec:results}
-holds the current numbers; entries marked ``pending'' are still being computed.
+\noindent\textbf{Status.} Running document, updated as the work goes.
+Sections~\ref{sec:sectors}--\ref{sec:spectral} set up the perturbation problem for a general matter field and
+specialise it to scalar, Proca and Dirac stars. The results follow by matter model: scalar
+(Sec.~\ref{sec:results}), Proca (Sec.~\ref{sec:proca}), Dirac (Sec.~\ref{sec:dirac}) and the odd-parity
+(dipolar) stars of all three (Sec.~\ref{sec:dipolar}). Later sections hold the resolution study, the audits and
+the most recent runs, and take precedence over earlier numbers where they differ.
 
 \noindent\textbf{Corrections of 20 December.} Later fixes changed some earlier statements: sixth-order radial
 stencils and harder core clustering for compact stars, the Lorenz cure for Proca stars, the phase fix restricted
 to $k=0$, and a bug in \texttt{eig\_spec.py} that treated every scalar background as mini. Each affected
-statement is marked in place with ``Update (20 Dec.)''; details are in Secs.~\ref{sec:audit} and \ref{sec:diagnosis}.
-Solitonic results are being regenerated.
+statement is marked in place with ``Update (20 Dec.)''; details are in Sec.~\ref{sec:audit}.
+The solitonic results for $m\ge2$ and the solitonic bar modes were recomputed on 21--22 December
+(Secs.~\ref{sec:solitonic_v3}--\ref{sec:solitonic_mmax}).
 
-\section{Which modes are the analogue of the radial modes?}
+\section{Perturbation sectors and the analogue of the radial modes}\label{sec:sectors}
 
-A spherical star $\varphi=\bar\varphi(r)e^{i\omega t}$ has radial ($\ell=0$) modes; the fundamental one has
-$\chi^2>0$ on the stable branch and $\chi^2=0$ at the mass maximum. A rotating star
-\begin{equation}
-  \varphi_0=\bar\varphi(r,\theta)\,e^{i(\omega t+m\phi)}
+\paragraph{Background.} Let $\Psi$ stand for the matter field: a complex scalar $\varphi$, a complex vector $A_a$
+(Proca) or a spinor $\psi$ (Dirac). In each case the action is invariant under the global $U(1)$ rotation
+$\Psi\to e^{i\alpha}\Psi$, and a rotating star is a stationary, axisymmetric metric with a matter field of the form
+\begin{equation}\label{eq:background}
+  \Psi_0=e^{i(\omega t+m\phi)}\,\hat\Psi(r,\theta) .
 \end{equation}
-on a stationary, axisymmetric metric is invariant under $\pd_t-\omega\mathcal Q$ and
-$\pd_\phi-m\mathcal Q$, with $\mathcal Q$ the $U(1)$ phase rotation. Linear perturbations
-therefore separate into sectors with a frequency $\chi$ and an azimuthal number $k$
-\emph{relative to the background}:
-\begin{equation}
-  \delta\varphi=e^{i(\omega t+m\phi)}\left[u\,e^{i(k\phi-\chi t)}+v^*e^{-i(k\phi-\chi^*t)}\right],
-  \qquad h_{\mu\nu}\propto e^{i(k\phi-\chi t)}.
+The metric does not depend on $t$ or $\phi$, but $\Psi_0$ does: it is invariant only under the combinations
+$\pd_t-\omega\mathcal Q$ and $\pd_\phi-m\mathcal Q$, where $\mathcal Q\Psi=i\Psi$ generates the phase rotation.
+(For a vector or a spinor $\pd_t$ and $\pd_\phi$ act as Lie derivatives, and $\hat\Psi$ denotes the components in
+a frame that is itself stationary and axisymmetric.) The winding number $m$ is an integer for scalar and Proca
+stars and a half-integer for Dirac stars.
+
+\paragraph{Separation.} The linearised equations inherit both symmetries, so perturbations separate into sectors
+labelled by a frequency $\chi$ and an integer azimuthal number $k$, both measured \emph{relative to the
+background phase}:
+\begin{equation}\label{eq:ansatz}
+\begin{aligned}
+  h_{ab}&=H_{ab}\,e^{i(k\phi-\chi t)}+\mathrm{c.c.},\\
+  \delta\Psi&=e^{i(\omega t+m\phi)}\left[u\,e^{i(k\phi-\chi t)}+v^*\,e^{-i(k\phi-\chi^*t)}\right],
+\end{aligned}
 \end{equation}
+where $H_{ab}$, $u$ and $v$ are functions of $(r,\theta)$, and $u$, $v$ have as many components as $\Psi$. Two
+amplitudes are needed because $h_{ab}$ is real while $\Psi$ is charged: the metric perturbation couples
+$\delta\Psi$ to its conjugate. Equivalently, $\delta\Psi$ and $\delta\Psi^*$ are treated as independent unknowns
+of $U(1)$ charge $q=+1$ and $-1$. Their total azimuthal numbers are $k+m$ and $k-m$, that of $h_{ab}$ is $k$, and
+after removal of the background phase all three depend on $t$ and $\phi$ as $e^{i(k\phi-\chi t)}$. Since $k$ is
+the difference of two azimuthal numbers of the same field, it is an integer for Dirac stars too.
+
 \begin{itemize}
-\item $k=0$ keeps the background's symmetry ansatz: the field keeps its $e^{im\phi}$ factor and
-  the metric stays axisymmetric (but not circular: $h_{t r}$, $h_{r\phi}$, \dots\ are switched on).
-  This sector contains the spherical radial modes when $m=0$. In a rotating star rotation couples
-  $\ell=0$ to $\ell=2,4,\dots$, so the modes are \emph{quasi-radial}, as for rotating fluid stars.
-  These are the analogue of the radial modes, and the 2DChombo twist cartoon evolves exactly this
-  sector.
-\item Moving along a family is a zero-frequency $k=0$ deformation, so the fundamental quasi-radial
-  mode has $\chi^2\to0$ at the mass (charge) maximum.
-\item $k\neq0$ are non-axisymmetric modes (bar, \dots) which carry the non-axisymmetric
-  instability of $m=1$ stars; they need a 3D code and are not considered here.
+\item \emph{$k=0$.} The perturbation keeps the symmetry ansatz of the background: the matter field keeps its
+  winding $e^{im\phi}$ and the metric stays axisymmetric (but not circular: $h_{tr}$, $h_{r\phi}$, \dots\ are
+  switched on). For a spherical star this sector contains the radial modes. Rotation couples
+  $\ell=0$ to $\ell=2,4,\dots$, so in a rotating star the corresponding modes are \emph{quasi-radial}, as for
+  rotating fluid stars. An axisymmetric evolution, such as the 2DChombo twist cartoon for the scalar field,
+  contains exactly this sector.
+\item \emph{$k\neq0$.} These are the non-axisymmetric modes: one-armed ($k=1$), bar ($k=2$) and higher. The
+  sectors $k$ and $-k$ are mirror images, $\chi_{-k}=-\chi_k^*$, so $k\ge0$ suffices.
+\item \emph{Equatorial parity.} The background metric is even under $z\to-z$, and the matter field is either even
+  or odd (up to the intrinsic signs of its components). Each $k$ therefore splits into two decoupled sectors:
+  \texttt{eq\_sector}$=+1$, where $h_{ab}$ is even and $\delta\Psi$ has the parity of the background, and
+  \texttt{eq\_sector}$=-1$, where both are reversed. The quasi-radial modes lie in the first. Results are for
+  the first unless stated; the second matters for dipolar stars (Sec.~\ref{sec:dipolar}).
 \end{itemize}
 
-\section{Conventions}
+\paragraph{Zero modes and turning points.} Two $k=0$ solutions exist for every star and every matter model. The
+phase rotation $\delta\Psi=i\epsilon\Psi_0$, $h_{ab}=0$ has $\chi=0$. The derivative along the family,
+$\pd_\lambda\Psi_0=e^{i(\omega t+m\phi)}(\pd_\lambda\hat\Psi+it\,\omega_{,\lambda}\hat\Psi)$, grows linearly in
+$t$ where $\omega_{,\lambda}\ne0$ and is the Jordan partner of the phase mode. It changes the Noether charge, except where
+$\pd_\lambda Q=0$. There $J=mQ$ and the first law $\delta M=\omega\,\delta Q$ (up to the sign convention for $J$
+and $\omega$) make $M$, $J$ and $Q$ stationary together, and a further pair of modes $\pm\chi$ reaches zero. This
+is the turning-point criterion: the fundamental quasi-radial mode has $\chi^2>0$ on the stable branch and
+$\chi^2=0$ at the mass maximum. The argument uses only the $U(1)$ symmetry and the family of equilibria, so it
+holds for all three matter models, and it is the main physical check on the $k=0$ results.
 
-\paragraph{Notation.} $\varphi$ is the (complex) scalar field, $\bar\varphi(r,\theta)$ the
-background profile (the solver's \texttt{phi}), $\phi$ the azimuthal angle. Mode frequencies are
-$\chi$; sector and overtone labels go on $\chi$ as needed, e.g.\ $\chi^{(k)}_n$ for the $n$-th mode
-of azimuthal sector $k$ (fundamental $n=0$); $\chi$ without labels means the fundamental $k=0$
-mode. The conformal factor of the evolutions is written $\chi_{\rm cf}$.
+\section{Conventions}\label{sec:conventions}
 
-Solver normalisation: $\mathcal L=-|\pd\varphi|^2-U(|\varphi|^2)$, $G_{ab}=\kappa T_{ab}$ with
-$\kappa=8\pi$, mini potential $U=\mu^2|\varphi|^2$ with $\mu=1$. The field equations are used in the
-trace-reversed form
-\begin{equation}
-  R_{ab}=\kappa S_{ab},\qquad
-  S_{ab}=\pd_a\varphi^*\pd_b\varphi+\pd_b\varphi^*\pd_a\varphi+g_{ab}\,U(|\varphi|^2),
+\paragraph{Notation.} $\varphi$ is the complex scalar field, $\phi$ the azimuthal angle, and $\Psi$ the
+matter field when the statement holds for any model. For the scalar, $\hat\Psi=\bar\varphi(r,\theta)$ is the
+solver's \texttt{phi}. Mode frequencies are $\chi$; sector and overtone labels go on $\chi$ as needed, e.g.\
+$\chi^{(k)}_n$ for the $n$-th mode of azimuthal sector $k$ (fundamental $n=0$); $\chi$ without labels means the
+fundamental $k=0$ mode unless a sector is stated. The conformal factor of the evolutions is written
+$\chi_{\rm cf}$. Indices $a,b,\dots$ are spacetime indices, the signature is $(-,+,+,+)$, and $\mu=1$ is the mass
+of the matter field.
+
+\paragraph{Field equations.} $G_{ab}=\kappa T_{ab}$ with $\kappa=8\pi$, used in the trace-reversed form
+\begin{equation}\label{eq:background_eqs}
+  R_{ab}=\kappa S_{ab},\qquad S_{ab}=T_{ab}-\tfrac12g_{ab}T,\qquad \mathcal E[g,\Psi]=0,
 \end{equation}
-with $\Box\varphi=U'(|\varphi|^2)\varphi$. The background is the solver output (\texttt{bs2d.dat}):
+where $\mathcal E=0$ is the matter field equation. The background is the solver output (\texttt{bs2d.dat}):
 \begin{equation}
   ds^2=-f\,dt^2+\frac{l}{f}\left[g\,(dr^2+r^2d\theta^2)+r^2\sin^2\theta\,\Big(d\phi-\frac{W}{r}dt\Big)^2\right].
 \end{equation}
-Time dependence of perturbations is $e^{-i\chi t}$, so $\pd_t\to-i\chi$; a stable mode has
-real $\chi$, an unstable one $\mathrm{Im}\,\chi>0$. Mode frequencies are quoted in the
-inertial frame of the metric for the gauge-invariant quantities (e.g.\ $|\varphi|$, lapse), i.e.\
-$\chi$ is the frequency at which $\max|\bar\varphi|$ oscillates in an evolution.
 
-\section{Linearised equations (Hilbert gauge)}
+\paragraph{Signs.} Perturbations vary as $e^{-i\chi t}$, so a stable mode has $\mathrm{Im}\,\chi\le0$
+and an unstable one $\mathrm{Im}\,\chi>0$. In a gauge- and phase-invariant quantity, such as $|\varphi|$ or
+the lapse, $\chi$ is the frequency seen in the inertial frame of the metric, i.e.\ the frequency at which
+$\max|\bar\varphi|$ oscillates in an evolution. The background phase is $e^{i(\omega t+m\phi)}$ with $\omega>0$ for
+scalar and Proca stars, so a pattern that rotates in the sense of the star has $\mathrm{Re}\,\chi/k<0$. The solver's
+Dirac phase is $e^{i(m\phi-\omega t)}$. In the general equations this is $\omega\to-\omega$, and the same pattern has
+$\mathrm{Re}\,\chi/k>0$. Quoted values of $\omega$ are positive in all cases.
+
+\section{Linearised equations}\label{sec:lineq}
+
+\subsection{Metric sector (Hilbert gauge)}
 
 We solve the linearised Einstein equations in Hilbert (Lorenz) gauge. Only the formulation is
 borrowed from Kr\"uger \& Kokkotas (arXiv:1910.08370, 2008.04127), who applied it to rapidly
 rotating \emph{fluid} (neutron) stars; the matter sector, background and all checks here are those
-of boson stars, and none of their results are used. With $h_{ab}=\delta g_{ab}$,
+of boson stars, and none of their results are used. With $h_{ab}=\delta g_{ab}$ and
 $V_b=\nabla^ah_{ab}-\tfrac12\nabla_bh$, the reduced equations are
-\begin{equation}
+\begin{equation}\label{eq:reduced}
   E_{ab}\equiv\delta R_{ab}-\tfrac12(\nabla_aV_b+\nabla_bV_a)-\kappa\,\delta S_{ab}=0 ,
 \end{equation}
-which are hyperbolic (principal part $-\tfrac12\Box h_{ab}$). The scalar perturbation is written as
+with principal part $-\tfrac12\Box h_{ab}$. The matter model enters only through $\delta S_{ab}$, which is linear
+in $h_{ab}$, $\delta\Psi$, $\delta\Psi^*$ and their first derivatives. The left-hand side is otherwise the same
+operator, and the same code, for all three models. A solution of the reduced system with $V_a=0$ solves the full
+linearised Einstein--matter system. We do not impose $V=0$; instead it is measured on every eigenvector,
 \begin{equation}
-  \delta\varphi=e^{i(\omega t+m\phi)}\,(a+ib),
+  \text{gauge violation}=\frac{\|V\|}{\|\nabla h\|}
 \end{equation}
-with $a,b$ real fields (for $k=0$ they carry no $\phi$ dependence), and obeys the exact
-linearisation of $\Box\varphi-U'\varphi=0$, split into real and imaginary parts. A solution of the
-reduced system with $V_a=0$ solves the full linearised Einstein--Klein--Gordon system. We do not
-impose $V=0$; instead it is measured on every eigenvector,
+(over $r<30$ or $r<40$, depending on the driver), and physical modes are those with small, convergent gauge
+violation.
+
+Two optional terms help to separate physical from unphysical eigenvalues. A gauge source $\beta$ replaces the
+condition $V_b=0$ by $V_b=\beta\,h_{bt}$ in Eq.~\eqref{eq:reduced}, and constraint damping (Gundlach et al.) adds
+$\gamma\,(n_aV_b+n_bV_a-g_{ab}n^cV_c)$ to $E_{ab}$, with $n_a=-\alpha\,\delta_a^t$. Physical frequencies depend on
+neither, whereas pure-gauge modes move with $\beta$ and constraint-violating modes with $\gamma$. The matter
+equation always keeps the true $V_b$.
+
+\subsection{Matter sector: general structure}
+
+The matter equation is linearised exactly, without using the gauge condition:
+\begin{equation}\label{eq:matter_general}
+  \delta\mathcal E=\mathcal D_0\,\delta\Psi+\mathcal N[\Psi_0;\delta\Psi,\delta\Psi^*]+\mathcal C[\Psi_0;h]=0 .
+\end{equation}
+$\mathcal D_0$ is the free wave operator of the field on the background metric, $\mathcal N$ comes from a
+self-interaction, and $\mathcal C$, linear in $h_{ab}$ and $\nabla_ch_{ab}$, is the variation of the metric (and tetrad)
+in the background equation. For a free field $\mathcal N=0$, and $\delta\Psi$ and $\delta\Psi^*$ then couple
+only through the metric. The equation for $\delta\Psi^*$ is the complex conjugate, with $h_{ab}$ real. The
+unknowns are therefore the ten $h_{ab}$ and the components of $\delta\Psi$ and $\delta\Psi^*$, with one
+equation for each. The three models differ in the number and spin of these components and in the order of
+$\mathcal D_0$:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & scalar & Proca & Dirac\\
+\midrule
+field $\Psi$ & $\varphi$ & $A_a$ & $\psi$ (4-spinor)\\
+winding $m$ & integer & integer & half-integer\\
+components of $\delta\Psi$ & 1 & 4 & 4\\
+unknowns per point, $n_u$ & 12 & 18 & 18\\
+order of the field equation in $\pd_t$ & 2 & 2 & 1\\
+self-interaction & $U(|\varphi|^2)$ & none & none\\
+subsidiary condition & none & $\nabla^aA_a=0$ (implied) & none\\
+code (\texttt{tools/}) & \texttt{rot\_modes.py} & \texttt{rot\_modes\_proca.py} & \texttt{rot\_modes\_dirac.py}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scalar field}\label{sec:matter_scalar}
+
+$\mathcal L=-|\pd\varphi|^2-U(|\varphi|^2)$, with $U=\mu^2|\varphi|^2$ (mini),
+$\mu^2|\varphi|^2+\lambda|\varphi|^4$ (repulsive quartic) or $\mu^2|\varphi|^2(1-2|\varphi|^2/\sigma_0^2)^2$
+(solitonic). Then
 \begin{equation}
-  \text{gauge violation}=\frac{\|V\|}{\|\nabla h\|}\quad(r<30),
+  S_{ab}=\pd_a\varphi^*\pd_b\varphi+\pd_b\varphi^*\pd_a\varphi+g_{ab}\,U,\qquad
+  \Box\varphi=U'\varphi ,
 \end{equation}
-and physical modes are those with small, convergent gauge violation. Constraint damping
-($\gamma$ terms of Gundlach et al.) is implemented as an option but not used for the results here.
+with $U'=dU/d|\varphi|^2$, and the perturbation obeys
+\begin{equation}\label{eq:kg_lin}
+  \Box\delta\varphi-h^{ab}\nabla_a\nabla_b\varphi_0-V^c\pd_c\varphi_0-U'\delta\varphi
+    -U''\,\delta|\varphi|^2\,\varphi_0=0,\qquad
+    \delta|\varphi|^2=\varphi_0^*\delta\varphi+\varphi_0\delta\varphi^* .
+\end{equation}
+The source is
+\begin{equation}
+  \delta S_{ab}=2\pd_{(a}\varphi_0^*\,\pd_{b)}\delta\varphi+2\pd_{(a}\varphi_0\,\pd_{b)}\delta\varphi^*
+  +h_{ab}\,U+g_{ab}\,U'\,\delta|\varphi|^2 .
+\end{equation}
 
-\section{Representation and discretisation (\texttt{tools/rot\_modes.py})}
+\subsection{Proca field}\label{sec:matter_proca}
 
-\paragraph{Cartesian components on a plane.} As in the twist cartoon, all fields are stored as
+$\mathcal L=-\tfrac14F_{ab}\bar F^{ab}-\tfrac{\mu^2}2A_a\bar A^a$ with $F_{ab}=\pd_aA_b-\pd_bA_a$, and
+\begin{equation}
+  S_{ab}=\tfrac12g^{cd}(F_{ac}\bar F_{bd}+\bar F_{ac}F_{bd})-\tfrac14g_{ab}F_{cd}\bar F^{cd}
+  +\tfrac{\mu^2}2(A_a\bar A_b+\bar A_aA_b),\qquad
+  P_b\equiv\nabla^aF_{ab}-\mu^2A_b=0 .
+\end{equation}
+With $\delta F_{ab}=\pd_a\delta A_b-\pd_b\delta A_a$ the perturbation obeys
+\begin{equation}\label{eq:proca_lin}
+  \delta P_b=\nabla^a\delta F_{ab}-h^{ac}\nabla_cF_{ab}-V^dF_{db}-F^{ce}\nabla_ch_{eb}-\mu^2\delta A_b=0 .
+\end{equation}
+For $\mu\neq0$ the divergence of the field equation gives $\mu^2\nabla^aA_a=0$, so no Lorenz condition has to be
+imposed in the continuum, and $\delta Z=\delta(\nabla^aA_a)$ is a diagnostic like $V_a$. The discrete operator
+does have solutions with $\delta Z\neq0$. The \emph{Lorenz cure} removes them from the region of interest by adding
+$c\,\nabla_b\delta Z-\gamma_{\rm L}n_b\,\delta Z$ to $\delta P_b$ (\texttt{LC}$=c=1$,
+\texttt{LD}$=\gamma_{\rm L}=0.5$), which vanishes on physical solutions; see Secs.~\ref{sec:proca}
+and \ref{sec:dipolar}.
+
+\subsection{Dirac field}\label{sec:matter_dirac}
+
+One classical spinor of mass $\mu$ obeys, in a tetrad $e_a{}^\mu$ with spinor derivative $D_\mu$,
+\begin{equation}
+  (\gamma^\mu D_\mu-\mu)\psi=0,\qquad
+  T_{ab}=-\tfrac{i}{4}\sum_{(ab)}\big[\bar\psi\gamma_aD_b\psi-(D_a\bar\psi)\gamma_b\psi\big],\qquad
+  \bar\psi=-\psi^\dagger\gamma^0 .
+\end{equation}
+(In this subsection $\mu,\nu,\lambda$ as indices are spacetime indices.) A metric perturbation also perturbs the tetrad,
+which is fixed up to a local Lorentz rotation. We take the symmetric choice
+$\delta e_a{}^\mu=-\tfrac12h^\mu{}_\nu e_a{}^\nu$, for which
+\begin{equation}\label{eq:dirac_lin}
+  \gamma^\mu D_\mu\delta\psi-\mu\,\delta\psi-\tfrac12h_{\lambda\nu}\gamma^\nu D^\lambda\psi_0
+  +\tfrac18\nabla_\lambda h_{\nu\mu}\big(\gamma^\mu\gamma^\nu\gamma^\lambda-\gamma^\mu\gamma^\lambda\gamma^\nu\big)\psi_0=0 ,
+\end{equation}
+\begin{equation}
+  \delta S_{ab}=\delta T_{ab}-\tfrac12h_{ab}T-\tfrac12g_{ab}\,\delta(g^{cd}T_{cd}) .
+\end{equation}
+No $V_a$ appears in Eq.~\eqref{eq:dirac_lin}. The tetrad and spinor components used in the code are described in
+Sec.~\ref{sec:dirac}.
+
+\section{Representation and discretisation}\label{sec:discretisation}
+
+The machinery is written once in \texttt{tools/rot\_modes.py}, and the Proca and Dirac codes replace only the
+matter terms.
+
+\paragraph{Cartesian components on a plane.} As in the twist cartoon, tensors are stored as
 Cartesian components $(t,x,y,z)$ on the meridional plane $y=0$ ($z$ the rotation axis, $x\ge0$ the
-cylindrical radius): ten $h_{ab}$, plus $a$, $b$ (12 unknowns per point). Out-of-plane derivatives
-follow from axisymmetry: at $y=0$
-\begin{equation}
+cylindrical radius). Out-of-plane derivatives follow from the symmetry: at $y=0$, for a quantity of charge $q$,
+\begin{equation}\label{eq:outofplane}
   x\,\pd_y T=\sum_{\text{index slots}}(\text{rotation of that slot: }x\to y\text{ with }-1,\ y\to x\text{ with }+1)
-  +i\,q\,m\,T ,
+  +i\,(qm+k)\,T ,
 \end{equation}
-the same rule for upper and lower indices, with $q$ the $U(1)$ charge ($q=1$ for $\varphi_0$, $0$
-for $h_{ab}$, $a$, $b$ in the co-rotating phase frame).
+the same rule for upper and lower indices, with $k=0$ for background quantities. Time derivatives of the
+background phase give $\pd_t\to iq\omega$. A scalar has no index slot. A Dirac spinor is
+expressed in a tetrad that rotates with $\phi$ like the Cartesian basis, so its components $\psi_c$ also behave as
+scalars, each with its own integer azimuthal number $\ell_c=m-s_c$, where $s_c=\pm\tfrac12$ is the spin
+projection; $qm$ in Eq.~\eqref{eq:outofplane} is then replaced by $q\ell_c$.
 
-\paragraph{Grid.} Polar grid $(r,\theta)$, $\theta\in(0,\pi/2)$ (equatorial symmetry), staggered in
+\paragraph{Grid.} Polar grid $(r,\theta)$, $\theta\in(0,\pi/2)$ (definite equatorial parity), staggered in
 both directions so no point lies on the axis or the origin. Radial map
-$r=R\,\sinh(bs)/\sinh b$, $s\in(0,1)$. Fourth-order finite differences in $s$ and $\theta$
-(Fornberg weights), $\pd_x,\pd_z$ by the chain rule. Ghost values across the axis use the parity of
-each component under rotation by $\pi$ about $z$ (sign $(-1)$ per $x$ or $y$ index); across the
-equator the parity under $z\to-z$; across $r=0$ the product of the two.
+$r=R\,\sinh(bs)/\sinh b$, $s\in(0,1)$. Radial derivatives are fourth- or sixth-order finite differences in $s$
+(Fornberg weights; sixth order for compact stars). The angular direction is either
+finite-differenced to the same order (\texttt{Grid}, used for the first scalar results) or spectral
+(\texttt{SpectralGrid}, the default since 18 December). $\pd_x,\pd_z$ follow by the chain rule. Ghost values across
+the axis use the parity of each component under rotation by $\pi$ about $z$, which is $(-1)^{qm+k}$ times $(-1)$ per
+$x$ or $y$ index (for a spinor component, $(-1)^{q\ell_c+k}$); across the equator the parity under $z\to-z$;
+across $r=0$ the product of the two.
+
+\paragraph{Axis-regular spectral angular basis.} Parities alone admit irregular pieces at the axis, which matter
+once a component must vanish faster than $x$. The solved-for variables of \texttt{SpectralGrid} are therefore Cartesian
+helicity components, each a scalar function on the meridional plane with its own azimuthal number $n$. For a
+tensor of total azimuthal number $\lambda=qm+k$ these are:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+field & components & $n$\\
+\midrule
+metric ($\lambda=k$) & $h_{tt},\ h_{tz},\ h_{zz},\ h_{xx}+h_{yy}$ & $k$\\
+ & $h_{t\pm},\ h_{z\pm}$, with $V_\pm=V_x\pm iV_y$ & $k\pm1$\\
+ & $h_{\pm\pm}=h_{xx}-h_{yy}\pm2ih_{xy}$ & $k\pm2$\\
+scalar & $\delta\varphi$; $\delta\varphi^*$ & $k+m$; $k-m$\\
+Proca & $\delta A_t,\delta A_z$; $\delta\bar A_t,\delta\bar A_z$ & $k+m$; $k-m$\\
+ & $\delta A_\pm$; $\delta\bar A_\pm$ & $k+m\pm1$; $k-m\pm1$\\
+Dirac & $\delta\psi_c$; $\delta\psi_c^*$ & $k+\ell_c$; $k-\ell_c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each is expanded as $\sum_ic_i(r)\,\bar P_{\ell_i}^{|n|}(\cos\theta)$ with $\ell_i=|n|+p+2i$, $i<N_\theta$, where
+$p=0$ or $1$ is fixed by the equatorial parity. This gives the behaviour $x^{|n|}$ on the axis by construction. The coefficient
+$c_\ell$ has parity $(-1)^\ell$ under $r\to-r$, which supplies the radial ghosts. The equations are collocated at the
+same staggered angles, and background $\theta$-derivatives are Fourier (parity-extended).
 
 \paragraph{Background.} The solver data are interpolated with quintic splines on parity-extended
-grids ($f,l,g$ even, $W$ odd in $r$; $\bar\varphi$ has parity $(-1)^m$ in $r$ and about the axis).
-The background residual $R_{ab}-\kappa S_{ab}$ on the linear grid is $\sim10^{-5}$ relative.
+grids ($f,l,g$ even, $W$ odd in $r$). The matter field is splined as smooth Cartesian components with their exact
+parities: $\bar\varphi$ itself, the four $A_a$, or the four $\psi_c$. For the scalar the background residual
+$R_{ab}-\kappa S_{ab}$ on the linear grid is $\sim10^{-5}$ relative.
 
 \paragraph{Jets and the axis.} Linear expressions are built symbolically as ``jets'': coefficient
 arrays over slots $(1,\pd_t,\pd_x,\pd_z,\pd_{tt},\dots,\pd_{zz})$ for each unknown. Since $\pd_y$
@@ -126,113 +290,106 @@ are never finite-differenced. (Differencing them gave $O(1)$ errors in component
 and in the $m=1$ scalar sector.)
 
 \paragraph{Boundaries and eigenproblem.} At the outer ring: Sommerfeld
-$\pd_rh+h/r-i\chi h=0$ for $h_{ab}$, Dirichlet for $a,b$ (the field decays exponentially).
+$\pd_rh+h/r-i\chi h=0$ for $h_{ab}$, Dirichlet for all matter unknowns. The latter assumes that they decay
+exponentially, which holds below the continuum threshold $|\mathrm{Re}\,\chi|<\mu-\omega$ (for real frequencies $\delta\Psi$ and
+$\delta\Psi^*$ oscillate at $\omega\mp\chi$ and are bound if $|\omega\mp\chi|<\mu$).
 With $\pd_t\to-i\chi$ the system is a quadratic eigenvalue problem
-\begin{equation}
+\begin{equation}\label{eq:qep}
   (A_0+\chi A_1+\chi^2A_2)\,U=0,
 \end{equation}
 solved by shift-invert Arnoldi on the companion linearisation, factoring only
-$Q(\chi_0)=A_0+\chi_0A_1+\chi_0^2A_2$ (sparse LU). Typical size: $N_s=160$, $N_\theta=24$,
-$46\,080$ unknowns, $\sim2.5$ min on one core.
+$Q(\chi_0)=A_0+\chi_0A_1+\chi_0^2A_2$ (sparse LU). The first-order Dirac rows contribute to $A_0$ and $A_1$ only.
+$A_2$ is then singular, which does not matter because it is never inverted.
 
-\paragraph{The $U(1)$ zero mode (phase fix).} The phase rotation $\delta\varphi=i\epsilon\varphi_0$
-($h=0$) is an exact zero mode with a Jordan partner (the shift of $\omega$ along the family). On
-the grid, the linearised KG applied to it gives $i(\Box\varphi_0-U'\varphi_0)$, i.e.\ the background KG
-residual of the interpolated solver data on the linear grid. This splits the double zero into a
-spurious pair $\chi\approx\pm\delta$ ($1.6\times10^{-3}\to7\times10^{-4}$ for $m=2$,
-$\omega=0.90$, from $(N_s,N_\theta)=(120,16)$ to $(160,24)$), which near the mass maximum collides
-with the fundamental mode and produces a spurious complex quartet. With \texttt{phase\_fix=True}
-we subtract $(\mathrm{res}/\varphi_0)\,\delta\varphi$ from the KG row (and the conjugate from the
-$\delta\varphi^*$ row), a shift of $U'$ by $O(\text{truncation error})$, applied where
-$|\bar\varphi|>10^{-6}\max|\bar\varphi|$. The phase mode is then an exact double zero, the spurious pair is
-gone, and the fundamental mode moves by $\lesssim0.3\%$ (e.g.\ $m=1$, $\omega=0.80$:
-$0.019765\to0.019820$, gauge violation $2.3\times10^{-5}\to9.8\times10^{-6}$). All family scans
-below use it. The metric rows need no correction: on the phase mode $\delta S_{ab}$ vanishes
-pointwise.
+\paragraph{The $U(1)$ zero mode (phase fix, $k=0$ only).} The phase rotation $\delta\Psi=i\epsilon\Psi_0$
+($h=0$) is an exact zero mode with a Jordan partner (Sec.~\ref{sec:sectors}). On the grid the linearised matter
+equation applied to it returns $i\,\mathcal E[g,\Psi_0]$, the background residual of the interpolated solver
+data. This splits the double zero into a spurious pair $\chi\approx\pm\delta$, which near the mass maximum
+collides with the fundamental mode and produces a spurious complex quartet. With \texttt{phase\_fix=True} we
+subtract $(\mathcal E_c/\Psi_{0,c})\,\delta\Psi_c$ from each matter row $c$ (and the conjugate from the
+$\delta\Psi^*$ rows), a diagonal shift of the size of the truncation error, applied where
+$|\Psi_{0,c}|>10^{-6}\max|\Psi_0|$. The phase mode is then an exact zero mode and the spurious pair is gone. The metric rows
+need no correction, because $S_{ab}$ is invariant under the phase rotation.
 
-\paragraph{General $k$ (in progress).} The unknowns are now $\delta\varphi$ (charge $+1$, azimuthal
-number $m+k$) and $\delta\varphi^*$ (charge $-1$, azimuthal number $k-m$), with rows the KG equation
-and its conjugate; the out-of-plane rule becomes $x\pd_yT=\dots+i(qm+k)T$ and axis parities gain
-$(-1)^k$. For $k=0$ this is a change of basis of the old $(a,b)$ formulation
-($\delta\varphi\leftrightarrow a+ib$, $\delta\varphi^*\leftrightarrow a-ib$) and reproduces its spectrum
-exactly ($m=1$, $\omega=0.90$: all eight eigenvalues identical to $10^{-6}$). For the spherical
-star the $k=\pm2$ spectra coincide and eigenvalues common to $k=0,1,2$ appear, as $\ell$-degeneracy
-requires.
+For the scalar ($\mathcal E=\Box\varphi-U'\varphi$) the shift is one of $U'$. There
+$\delta=1.6\times10^{-3}\to7\times10^{-4}$ for $m=2$, $\omega=0.90$, from $(N_s,N_\theta)=(120,16)$ to $(160,24)$,
+and the fix moves the fundamental by $\lesssim0.3\%$ (e.g.\ $m=1$, $\omega=0.80$: $0.019765\to0.019820$, gauge
+violation $2.3\times10^{-5}\to9.8\times10^{-6}$).
+
+The fix has two limits. It is valid only for $k=0$ in \texttt{eq\_sector}$=+1$, since the phase mode exists in no
+other sector; elsewhere it changes the operator and corrupts the spectrum (Sec.~\ref{sec:proca}). And it divides by
+$\Psi_{0,c}$, so it is weak or harmful where background components have zeros: it must be off for $m=0$ Proca
+stars, and dipolar scalar stars need more resolution near $M_{\max}$ (Sec.~\ref{sec:dipolar}).
 
 \section{The eigenvalue computation, step by step}\label{sec:algorithm}
 
-This section describes what \texttt{tools/rot\_modes.py} (with the driver \texttt{tools/scan\_k.py})
-does for one background and one sector $(k,\text{equatorial parity})$. Unknowns are stacked as
-$U=(h_{tt},h_{tx},h_{ty},h_{tz},h_{xx},h_{xy},h_{xz},h_{yy},h_{yz},h_{zz},\delta\varphi,\delta\varphi^*)$,
-each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=12N$.
+This section describes what the code does for one background and one sector $(k,\text{equatorial parity})$.
+The driver \texttt{tools/eig\_spec.py} handles all three matter models and reads the model and the scalar
+potential from the background header; the first scalar scans used \texttt{tools/scan\_k.py}. Unknowns are stacked as
+\[
+  U=(h_{tt},h_{tx},h_{ty},h_{tz},h_{xx},h_{xy},h_{xz},h_{yy},h_{yz},h_{zz},\ \delta\Psi_c,\ \delta\Psi_c^*),
+\]
+each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=n_uN$ with $n_u=12$ (scalar) or $18$ (Proca, Dirac).
 
 \begin{enumerate}
-\item \textbf{Read the background.} From the solver's \texttt{bs2d.dat} take $m$, $\omega$ and
-  $f,l,g,W,\bar\varphi$ on the solver grid $(r_i,\theta_j)$. Extend each function to
-  $\theta<0$, $\theta>\pi/2$ and $r<0$ with its parity (axis: $f,l,g,W$ even, $\bar\varphi$ as
-  $(-1)^m$; equator: all even; $r\to-r$: $W$ odd, $\bar\varphi$ as $(-1)^m$) and fit quintic
-  tensor-product splines. Beyond the solver's last radius the fields take their asymptotic values.
+\item \textbf{Read the background.} From the solver's \texttt{bs2d.dat} take $m$, $\omega$,
+  $f,l,g,W$ and the matter functions on the solver grid $(r_i,\theta_j)$, and convert the latter to the smooth
+  components of Sec.~\ref{sec:discretisation}. Extend each function to $\theta<0$, $\theta>\pi/2$ and $r<0$ with its
+  parity (metric: even about axis and equator, $W$ odd under $r\to-r$; $\bar\varphi$: $(-1)^m$ about the axis; the
+  equatorial parity of the matter field is read off the data) and fit quintic tensor-product splines. Beyond the solver's
+  last radius the fields take their asymptotic values.
 
 \item \textbf{Build the mode grid.} Staggered points $s_i=(i+\tfrac12)/N_s$,
-  $r_i=R\sinh(bs_i)/\sinh b$, $\theta_j=(j+\tfrac12)\pi/(2N_\theta)$. Construct sparse
-  fourth-order difference matrices $D_x$, $D_z$ for each parity class $(p_{\rm ax},p_{\rm eq})$:
-  Fornberg weights in $s$ and $\theta$ (one-sided at the outer edge), ghost points folded back with
-  the parity signs, then $\pd_x=\sin\theta\,\pd_r+\cos\theta\,r^{-1}\pd_\theta$,
+  $r_i=R\sinh(bs_i)/\sinh b$, $\theta_j=(j+\tfrac12)\pi/(2N_\theta)$. Construct the difference matrices $D_x$, $D_z$
+  for each parity class $(p_{\rm ax},p_{\rm eq})$: Fornberg weights in $s$ (one-sided at the outer edge), finite
+  differences or the spectral basis in $\theta$, ghost points folded back with the parity signs, then
+  $\pd_x=\sin\theta\,\pd_r+\cos\theta\,r^{-1}\pd_\theta$,
   $\pd_z=\cos\theta\,\pd_r-\sin\theta\,r^{-1}\pd_\theta$, $\pd_r=(dr/ds)^{-1}\pd_s$.
 
-\item \textbf{Background geometry on the grid.} Evaluate the Cartesian components $g_{ab}$ at
+\item \textbf{Background fields on the grid.} Evaluate the Cartesian components $g_{ab}$ at
   $y=0$ from the splines, invert pointwise ($4\times4$ at each point), and compute $\pd_cg_{ab}$:
-  $\pd_x,\pd_z$ with the difference matrices, $\pd_y$ from the axisymmetry rule (rotation of each index
-  slot divided by $x$). From these the Christoffel symbols $\Gamma^l{}_{ab}$. For the scalar,
-  $\varphi_0=\bar\varphi$ with charge $+1$, its gradient ($\pd_t\to i\omega$, $\pd_y\to im/x$) and
-  covariant Hessian, and $U,U',U''$ evaluated at $|\varphi_0|^2$ (mini, repulsive or solitonic
-  $U$, the same functions as the solver).
+  $\pd_x,\pd_z$ with the difference matrices, $\pd_y$ from Eq.~\eqref{eq:outofplane}. From these the
+  Christoffel symbols $\Gamma^c{}_{ab}$. For the matter, evaluate $\Psi_0$ (charge $+1$) and the
+  derivatives that enter $\mathcal C$ and $\delta S_{ab}$: gradient and covariant Hessian of $\varphi_0$ with
+  $U,U',U''$ at $|\varphi_0|^2$ (scalar); $F_{ab}$, $\nabla_cF_{ab}$ and $\nabla_cA_a$ (Proca); tetrad, spin connection and
+  $D_a\psi_0$ (Dirac).
 
 \item \textbf{Build the linear operator symbolically (jets).} Each unknown is a jet with coefficient
   $1$ in the slot ``value'' for that unknown. The operations $\pd_t$ (slot shift plus $iq\omega$),
-  $\pd_x,\pd_z$ (slot shift plus differencing of the coefficients), $\pd_y$ (axisymmetry rule, which
+  $\pd_x,\pd_z$ (slot shift plus differencing of the coefficients), $\pd_y$ (Eq.~\eqref{eq:outofplane}, which
   raises the Laurent power in $1/x$), multiplication by background fields and contraction with
   $g^{ab}$ and $\Gamma$ act on jets exactly. They give, in order: $\mathrm{tr}\,h$; $V_b$;
-  $\nabla_d\nabla_ch_{ab}$; $\delta R_{ab}$; the reduced Einstein rows
-  $E_{ab}=\delta R_{ab}-\tfrac12(\nabla_aV_b+\nabla_bV_a)-\kappa\,\delta S_{ab}$ (10 rows); and the
-  linearised KG equation for $\delta\varphi$ and its conjugate for $\delta\varphi^*$,
-  \[
-    \Box\delta\varphi-h^{ab}\nabla_a\nabla_b\varphi_0-V^c\pd_c\varphi_0-U'\delta\varphi
-    -U''\,\delta|\varphi|^2\,\varphi_0=0,\qquad
-    \delta|\varphi|^2=\varphi_0^*\delta\varphi+\varphi_0\delta\varphi^* .
-  \]
+  $\nabla_d\nabla_ch_{ab}$; $\delta R_{ab}$; the ten rows $E_{ab}$ of Eq.~\eqref{eq:reduced}; and the linearised
+  matter equation for $\delta\Psi_c$ and its conjugate for $\delta\Psi^*_c$, i.e.\ Eq.~\eqref{eq:kg_lin},
+  \eqref{eq:proca_lin} or \eqref{eq:dirac_lin}.
   Every row is then a sparse dictionary (only nonzero terms are stored) of coefficients $c_p[\text{point},\text{unknown},\text{slot}]$ times
   $x^{-p}$, with slots $(1,\pd_t,\pd_x,\pd_z,\pd_{tt},\pd_{tx},\pd_{tz},\pd_{xx},\pd_{xz},\pd_{zz})$.
 
-\item \textbf{Phase fix (k=0 only).} Apply the KG rows to the exact phase mode
-  $(\delta\varphi,\delta\varphi^*)=(i\varphi_0,-i\varphi_0^*)$, $h=0$; the result is the background
-  residual. Subtract $(\text{residual}/\varphi_0)\,\delta\varphi$ (and the conjugate) from the rows,
-  wherever $|\bar\varphi|>10^{-6}\max|\bar\varphi|$, so that the phase mode is an exact zero mode.
+\item \textbf{Phase fix ($k=0$, \texttt{eq\_sector}$=+1$ only).} Apply the matter rows to the exact phase mode
+  $(\delta\Psi,\delta\Psi^*)=(i\Psi_0,-i\Psi_0^*)$, $h=0$, and subtract the resulting background residual as described
+  in Sec.~\ref{sec:discretisation}.
 
 \item \textbf{Assemble the matrices.} Sum the Laurent levels at the grid's $x$ values. For every
   (row, unknown, slot) with nonzero coefficient $c$, form
   $\mathrm{diag}\big(c\,(-i)^{n_t}\big)\,D_{\rm slot}$, where $n_t$ is the number of time
-  derivatives in the slot and $D_{\rm slot}$ is the product of $D_x$, $D_z$ with the parity updated
-  after each factor. Add it to block (row, unknown) of $A_{n_t}$, $n_t=0,1,2$. This gives three sparse
-  $12N\times12N$ matrices with
-  \[
-    A(\chi)\,U\equiv(A_0+\chi A_1+\chi^2A_2)\,U=0 .
-  \]
+  derivatives in the slot and $D_{\rm slot}$ is the spatial derivative of that slot acting on the solved-for
+  variables. Add it to block (row, unknown) of $A_{n_t}$, $n_t=0,1,2$. This gives the three sparse
+  $n_uN\times n_uN$ matrices of Eq.~\eqref{eq:qep}.
 
 \item \textbf{Outer boundary.} Replace the rows of the outermost ring: for $h_{ab}$ the Sommerfeld
-  condition $\pd_rh+h/R-i\chi h=0$ (fifth-order one-sided $\pd_r$; the $-i\chi$ goes into
-  $A_1$); for $\delta\varphi,\delta\varphi^*$ the Dirichlet condition (identity row).
+  condition $\pd_rh+h/R-i\chi h=0$ (five-point one-sided $\pd_r$; the $-i\chi$ goes into
+  $A_1$); for all matter unknowns the Dirichlet condition (identity row).
 
 \item \textbf{Linearise the quadratic problem.} With $Y=(U,\chi U)$,
   \[
     \begin{pmatrix}A_0&A_1\\0&I\end{pmatrix}Y=\chi\begin{pmatrix}0&-A_2\\I&0\end{pmatrix}Y,
     \qquad\text{i.e. } KY=\chi MY ,
   \]
-  a generalised eigenproblem of size $24N$ with the same eigenvalues.
+  a generalised eigenproblem of size $2n_uN$ with the same eigenvalues.
 
 \item \textbf{Shift-invert about a target $\chi_0$.} The eigenvalues of
   $(K-\chi_0M)^{-1}M$ are $\nu=1/(\chi-\chi_0)$, so the $\chi$ closest to $\chi_0$ become the largest
-  $|\nu|$. Applying $(K-\chi_0M)^{-1}$ to $(b_1,b_2)$ only needs the $12N$ matrix
+  $|\nu|$. Applying $(K-\chi_0M)^{-1}$ to $(b_1,b_2)$ only needs the $n_uN\times n_uN$ matrix
   $Q(\chi_0)=A_0+\chi_0A_1+\chi_0^2A_2$:
   \[
     Q(\chi_0)\,y_1=b_1-(A_1+\chi_0A_2)\,b_2,\qquad y_2=b_2+\chi_0y_1 .
@@ -249,13 +406,15 @@ each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=12N$.
   \begin{itemize}
   \item the gauge violation $\|V\|/\|\nabla h\|$ for $r<30$, with $V$ built from the same jets and
     $\|\nabla h\|$ including the $\chi h$ and $kh/x$ parts;
-  \item the scalar share $\|(\delta\varphi,\delta\varphi^*)\|/\|U\|$.
+  \item the matter share $\|(\delta\Psi,\delta\Psi^*)\|/\|U\|$ (called scalar share or scalar fraction in the scalar
+    results);
+  \item for Proca stars, the Lorenz violation $\|\delta Z\|/\|\nabla\delta A\|$.
   \end{itemize}
   Physical modes have gauge violation $\lesssim10^{-4}$ (usually $10^{-7}$--$10^{-5}$). Pure-gauge and
   box (outer-boundary) modes have $10^{-2}$--$1$ and accumulate along lines
   $\mathrm{Im}\,\chi\approx-0.007$, $-0.011$, $-0.013$, $-0.023$ that hardly depend on the star.
   Eigenvalues repeated across targets are dropped. All results go to
-  \texttt{data/raw/} (one line per eigenpair: background, sector, grid, target, $\chi$, gauge violation, scalar share).
+  \texttt{data/raw/} (one line per eigenpair: background, sector, grid, target, $\chi$, gauge violation, matter share).
 
 \item \textbf{Choose the targets.} Targets come from an evolution estimate, from the neighbouring
   $\omega$ of the family (continuation), or from a coarse sweep of several $\chi_0$. For
@@ -268,10 +427,11 @@ each a vector over the $N=N_sN_\theta$ grid points, so $\dim U=12N$.
   background; and when its gauge violation decreases with resolution.
 \end{enumerate}
 
-\paragraph{Cost.} $(N_s,N_\theta)=(160,24)$: $46\,080$ unknowns, about 2.5 min on one core for
+\paragraph{Cost.} Scalar stars, $(N_s,N_\theta)=(160,24)$: $46\,080$ unknowns, about 2.5 min on one core for
 assembly, factorisation and one target (the split between them was not timed). On a busy 4-core
 machine a target at $(160,32)$ took 5--10 min. Memory grows quickly: $(160,32)$ is
 comfortable in a 15 GB container, but $(220,40)$ ran out of memory there when other jobs were running.
+With 18 unknowns (Proca, Dirac) a $200\times12$ spectral grid already needs about 6.4 GB.
 
 \section{Other tools}
 
@@ -287,7 +447,10 @@ $L=128$, finest $dx=0.5$. $\epsilon=0.005$ is not linear close to $M_{\max}$ ($m
 $\omega=0.80$: the $+$ run collapsed); $\epsilon=10^{-4}$ is used there.
 \end{itemize}
 
-\section{Validation}
+\section{Validation}\label{sec:validation}
+
+These are the checks of the common machinery and of the scalar sector. The Proca and Dirac matter terms have their
+own (Secs.~\ref{sec:proca} and \ref{sec:dirac}), as does the odd-parity sector (Sec.~\ref{sec:dipolar}).
 
 \begin{itemize}
 \item \textbf{Spherical star}, $m=0$, $\omega=0.90$ ($R=150$, $b=4$, $N_s=120$):
@@ -301,25 +464,39 @@ $\omega=0.80$: the $+$ run collapsed); $\epsilon=10^{-4}$ is used there.
   agree with evolutions, so the issue is likely in the test or the norm near the axis).
 \item \textbf{Background}: $|R_{ab}-\kappa S_{ab}|\sim10^{-5}$ relative except at the innermost
   corner point.
+\item \textbf{General $k$}: the first version of the code treated $k=0$ only, with $\delta\varphi=e^{i(\omega t+m\phi)}(a+ib)$ and
+  real $a$, $b$. For $k=0$ the present unknowns are a change of basis ($\delta\varphi\leftrightarrow a+ib$,
+  $\delta\varphi^*\leftrightarrow a-ib$) and reproduce its spectrum ($m=1$, $\omega=0.90$: all eight eigenvalues
+  identical to $10^{-6}$). For the spherical star the $k=\pm2$ spectra coincide and eigenvalues common to
+  $k=0,1,2$ appear, as $\ell$-degeneracy requires.
+\item \textbf{Spectral basis}: scalar mini $m=1$, $\omega=0.95$, $k=0$: $\chi=0.011728$ with $N_\theta=8$ (finite
+  differences $0.011727$). Scalar bar mode $m=1$, $\omega=0.90$: $\chi^{(2)}=-0.039094+0.015625i$ with
+  $N_\theta=10$ (finite differences $(160,32)$: $-0.039094+0.015626i$). Proca $m=1$, $\omega=0.90$, $k=0$:
+  $\chi=0.035279$ with $N_\theta=8$.
 \end{itemize}
 
 \section{Spectral structure: real, imaginary and complex frequencies}\label{sec:spectral}
 
 This section explains why the fundamental $k=0$ mode is (to good accuracy) purely real or purely
 imaginary, while other $k=0$ modes can become complex and grow. It is an argument, not a theorem
-proved for our discretised operator; the checks we have made are listed at the end.
+proved for our discretised operator. It uses only symmetries that the three matter models share; statements that
+rest on scalar-field results are marked as such. The checks we have made are listed at the end.
 
 \paragraph{Symmetries of the $k=0$ problem.} Write the eigenproblem as
-$Q(\chi)u=(A_0+\chi A_1+\chi^2A_2)u=0$ for modes $\propto e^{-i\chi t}$ (here $k=0$).
+$Q(\chi)U=(A_0+\chi A_1+\chi^2A_2)U=0$ for modes $\propto e^{-i\chi t}$.
 \begin{enumerate}
-\item \emph{Reality.} The metric perturbation is real and the scalar perturbation enters as the pair
-  $(\delta\Phi,\delta\Phi^*)$. Complex conjugation of a solution is again a solution, with
+\item \emph{Reality.} The metric perturbation is real and the matter perturbation enters as the pair
+  $(\delta\Psi,\delta\Psi^*)$. Complex conjugation of a solution is again a solution, with
   $e^{-i\chi t}\to e^{+i\chi^* t}$, so $\chi\to-\chi^*$ is always a symmetry of the spectrum (for
   $k\neq0$ it also sends $k\to-k$). Eigenvalues come in pairs $\{\chi,-\chi^*\}$.
-\item \emph{$(t,\phi)\to(-t,-\phi)$.} A stationary, axisymmetric, circular background is invariant
-  under the simultaneous reversal of $t$ and $\phi$ (the scalar's phase $e^{i(m\phi-\omega t)}$ is
-  also invariant). This maps a mode $e^{i(k\phi-\chi t)}$ to $e^{i(-k\phi+\chi t)}$. For $k=0$ it maps
-  $\chi\to-\chi$ within the same sector.
+\item \emph{$(t,\phi)\to(-t,-\phi)$.} The stationary, axisymmetric, circular metric is invariant
+  under the simultaneous reversal of $t$ and $\phi$. The reversal sends the matter phase
+  $e^{i(\omega t+m\phi)}$ to its conjugate, so the matter field is invariant under the reversal \emph{combined
+  with complex conjugation}: $\varphi_0\to\varphi_0^*$ for the scalar; $A_a\to\bar A_a$ for Proca, where the relative
+  factors of $i$ between $(A_t,A_\phi)$ and $(A_r,A_\theta)$ make it work; and $\psi\to B\psi^*$ for Dirac, with a
+  constant matrix $B$ that satisfies $B\gamma^{a*}B^{-1}=-\gamma^a$ for the $t$ and $\phi$ legs and $+\gamma^a$ for
+  the other two. The field equations share this symmetry. It maps a mode $e^{i(k\phi-\chi t)}$ to $e^{i(-k\phi+\chi t)}$,
+  and for $k=0$ it maps $\chi\to-\chi$ within the same sector.
 \end{enumerate}
 For a conservative problem (no energy lost to infinity) both hold, so the $k=0$ spectrum is invariant
 under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
@@ -329,14 +506,17 @@ under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
 \item An eigenvalue off both axes belongs to a quartet $\{\pm a\pm ib\}$. A simple, isolated eigenvalue
   cannot turn continuously into four, so it must stay on the real or the imaginary axis.
 \item The fundamental is the lowest mode: isolated, and below the continuum threshold
-  $|\chi|<\mu-\omega$, so it is trapped. In the conservative idealisation it can leave the real axis only through $\chi=0$, where $\chi$
-  and $-\chi$ meet, and then moves up the imaginary axis. (With radiation a single mode could also cross the real axis away from 0, route 2 below; for the fundamental we have not seen this.) This is the turning-point instability: the
-  zero mode at $\chi=0$ is the one that exists at $M_{\max}$ (where $\delta M=\delta Q=0$ along the
-  family), and Section~\ref{sec:branches} confirms $\chi^2=0$ at $M_{\max}$ in every family that has one.
-\item For a spherical star $A_1$ vanishes in a suitable (co-rotating-phase) frame and the problem is
+  $|\chi|<\mu-\omega$ of the matter field, so its matter part is trapped. In the conservative idealisation it can leave
+  the real axis only through $\chi=0$, where $\chi$ and $-\chi$ meet, and then moves up the imaginary axis. (With
+  radiation a single mode could also cross the real axis away from 0, route 2 below; for the fundamental we have not
+  seen this.) This is the turning-point instability of Sec.~\ref{sec:sectors}. The zero at $M_{\max}$ is confirmed for
+  scalar (Sec.~\ref{sec:branches}), Proca (Sec.~\ref{sec:evening}), Dirac (Sec.~\ref{sec:dirac}) and dipolar
+  (Sec.~\ref{sec:dipolar}) families.
+\item For a spherical scalar star $A_1$ vanishes in a suitable (co-rotating-phase) frame and the problem is
   self-adjoint in $\chi^2$, so $\chi^2$ is always real (Sturm--Liouville). Rotation, frame dragging and
-  the U(1) phase give a nonzero $A_1$. That removes self-adjointness in $\chi^2$, so complex modes
-  become possible, but only by one of the two routes below.
+  the $U(1)$ phase give a nonzero $A_1$. That removes self-adjointness in $\chi^2$, so complex modes
+  become possible, but only by one of the two routes below. For Proca and Dirac stars we have not shown
+  self-adjointness in the spherical limit and rely on the symmetry argument alone.
 \end{itemize}
 
 \paragraph{How a mode can become complex.}
@@ -351,27 +531,28 @@ under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
   Chandrasekhar--Friedman--Schutz instabilities. Near onset $\mathrm{Im}\,\chi$ is linear in
   $\omega_c-\omega$, and no second mode is involved.
 \end{enumerate}
-The growing $k=0$ modes of compact stars (Section~\ref{sec:branches}) cross the real axis linearly,
+The growing $k=0$ modes of compact scalar stars (Section~\ref{sec:branches}) cross the real axis linearly,
 with no partner mode merging, at $\omega_c$ after light-ring-trapped modes appear (light-ring onset 0.789 for mini $m=3$, $\omega_c=0.670$) and before any
 ergoregion. That fits route 2: a light-ring-trapped mode whose energy changes sign, driven by
 radiation. We have not computed the canonical energy of the mode across $\omega_c$; doing so would
-test this directly.
+test this directly. The lobe-exchange modes of dipolar stars (Sec.~\ref{sec:dipolar}), by contrast, come as
+quartets with decaying partners, which is the structure of route 1.
 
 \paragraph{The fundamental is only approximately real.} A real $\chi\neq0$ at $k=0$ can still
-radiate gravitational waves at quadrupole order (scalar radiation is blocked below $\mu-\omega$). The
-traced fundamentals do carry a small negative $\mathrm{Im}\,\chi$, from about $-10^{-6}$ for diffuse
+radiate gravitational waves at quadrupole order (matter radiation is blocked below $\mu-\omega$). The
+traced scalar fundamentals do carry a small negative $\mathrm{Im}\,\chi$, from about $-10^{-6}$ for diffuse
 stars to $-2\times10^{-5}$ for compact ones, increasing with compactness. This fits weak
 gravitational-wave damping. The outer boundary of the mode grid also absorbs, and we have not
 separated the two contributions.
 
-\paragraph{Checks so far.} (i) Every reported eigenvalue comes with its $-\chi^*$ partner when the
+\paragraph{Checks so far (scalar stars).} (i) Every reported eigenvalue comes with its $-\chi^*$ partner when the
 search window covers it (e.g.\ box modes $\pm0.0106-0.0208i$). (ii) Of 130 real fundamentals, 125 have
 $|\mathrm{Im}\,\chi|/\mathrm{Re}\,\chi<10^{-3}$; the other five are the most compact stars of their
 families (largest: quartic $m=4$, $\omega=0.52$, $2\times10^{-2}$, where the background is least
 accurate). (iii) At mini $m=3$, $\omega=0.57$, the growing mode $0.063134+0.021652i$ has no mirror
 $\chi^*$ among the modes found near it (search window $\mathrm{Re}\,\chi>0$ only).
 
-\section{Results}\label{sec:results}
+\section{Scalar stars}\label{sec:results}
 
 Mini potential, fundamental quasi-radial mode (equatorially even). Linear: $R=150$, $b=4$,
 order 4; two grids $(N_s,N_\theta)=(120,16)$ and $(160,24)$. Nonlinear: 2DChombo $\pm$ pairs,
@@ -597,8 +778,8 @@ quartic $m=6$ & 0.0186 (0.60) & one, 0.90--0.52 (link at 0.875 tentative)\\
 \subsection*{Other non-axisymmetric sectors ($k=1$ and $k\ge3$), mini stars}\label{sec:ksectors}
 
 \paragraph{Question and set-up.} Are the mini stars unstable in sectors other than the bar mode? In
-sector $k$ the scalar perturbation carries the azimuthal numbers $m+k$ ($\delta\Phi$) and $k-m$
-($\delta\bar\Phi$), and the metric perturbation carries $k$; sector $-k$ is the mirror image
+sector $k$ the scalar perturbation carries the azimuthal numbers $m+k$ ($\delta\varphi$) and $k-m$
+($\delta\varphi^*$), and the metric perturbation carries $k$; sector $-k$ is the mirror image
 ($\chi\to-\chi^*$), so $k\ge1$ suffices. A first pass searched for growing modes at fixed stars
 ($\omega=0.90, 0.80$ for $m=1,2$, eight shift targets per sector). It missed the $m=2$, $k=3$ mode at
 $\omega=0.80$, which continuation from $\omega=0.90$ then found ($-0.1158+0.0246i$): the dense real
@@ -835,8 +1016,7 @@ $m=1$ points $\omega=0.90,0.89,0.88$ lie on the unstable branch between the Newt
 $600\times61$ for $m=5$, $600\times71$ for $m=6$), 65 stars from $\omega=0.7$ down to near $M_{\max}$
 ($m=6$: $\omega=0.2$--$0.6$). A first pass with angular finite differences was superseded for two reasons.
 \begin{itemize}
-\item It applied the phase-mode fix to $k=2$. The fix is only valid for $k=0$ (see the spectral-basis
-  section), and it distorts the bar sector. Every $k=2$ ``growing mode'' of that pass is withdrawn.
+\item It applied the phase-mode fix to $k=2$. The fix is only valid for $k=0$ (Sec.~\ref{sec:discretisation}), and it distorts the bar sector. Every $k=2$ ``growing mode'' of that pass is withdrawn.
 \item Purely imaginary $k=0$ eigenvalues of compact $m\ge3$ stars ($\chi\approx0.07i$--$0.11i$, gauge-source
   invariant) came from the scalar sub-block itself. They depend on $N_\theta$ and on the stencil order: at $m=3$,
   $\omega=0.25$ the mode is there at $N_\theta=24,32$ and gone at $40,48$. With the axis-regular spectral basis
@@ -903,20 +1083,9 @@ with $N_\theta+4$, open ones are not.}
 
 \section{Proca stars (\texttt{tools/rot\_modes\_proca.py})}\label{sec:proca}
 
-\emph{Setup.} Free complex Proca field, $\mathcal L=-\tfrac14F\bar F-\tfrac{\mu^2}2A\bar A$, $\mu=1$,
-$\kappa=8\pi$, background $A=e^{i(\omega t+m\phi)}(iV\,dt+H_1/r\,dr+H_2\,d\theta+iH_3\sin\theta\,d\phi)$ from
-the solver. The metric part is unchanged (Hilbert gauge, optional gauge source $\beta$ and damping).
-The matter unknowns are the Cartesian $\delta A_a$ (charge $+1$, azimuthal number $m+k$) and
-$\delta\bar A_a$ (charge $-1$, $k-m$), 18 unknowns per point. With $P_b=\nabla^aF_{ab}-\mu^2A_b$,
-\[
-\delta P_b=\nabla^a\delta F_{ab}-h^{ac}\nabla_cF_{ab}-V^dF_{db}-F^{ce}\nabla_ch_{eb}-\mu^2\delta A_b,\qquad
-\delta F_{ab}=\pd_a\delta A_b-\pd_b\delta A_a,
-\]
-and the source of $R_{ab}=\kappa S_{ab}$ is
-$S_{ab}=\tfrac12g^{cd}(F_{ac}\bar F_{bd}+\bar F_{ac}F_{bd})-\tfrac14g_{ab}F\!\cdot\!\bar F+\tfrac{\mu^2}2(A_a\bar A_b+\bar A_aA_b)$.
-For $\mu\neq0$ the divergence of $P$ gives $\mu^2\nabla\!\cdot\!A=0$, so no Lorenz condition is imposed;
-$\delta Z=\delta(\nabla\!\cdot\!A)$ is a diagnostic. The background is splined as smooth Cartesian
-components with exact parities. The U(1) phase mode $\delta A=iA$ is made exact as for the scalar.
+\emph{Setup.} Free complex Proca field with the equations of Sec.~\ref{sec:matter_proca}, $\mu=1$, $\kappa=8\pi$.
+The solver's background is $A=e^{i(\omega t+m\phi)}(iV\,dt+H_1/r\,dr+H_2\,d\theta+iH_3\sin\theta\,d\phi)$, splined as
+smooth Cartesian components with exact parities.
 
 \emph{Checks.} Background Proca residual $\sim10^{-8}$ away from the first ring. Pure-gauge test
 ($h=\mathcal L_\xi g$, $\delta A=\mathcal L_\xi A$ solve the non-reduced equations): residuals fall at
@@ -999,22 +1168,11 @@ $\delta F$ and $\delta Z$ explicitly.
 \end{itemize}
 
 \paragraph{Axis-regular spectral angular basis (18 December, night).}
-\texttt{rot\_modes.SpectralGrid} replaces the angular finite differences for the unknowns. The solved-for
-variables are Cartesian helicity components, each a scalar function on the meridional plane with its own
-azimuthal number $n$: for a tensor with azimuthal number $\lambda$ ($\mathcal L_\xi T=i\lambda T$),
-$V_\pm=V_x\pm iV_y$ has $n=\lambda\pm1$; for $h_{ab}$ the components $h_{tt},h_{tz},h_{zz},h_{xx}+h_{yy}$ have
-$n=\lambda$, $h_{t\pm},h_{z\pm}$ have $n=\lambda\pm1$, and $h_{\pm\pm}=h_{xx}-h_{yy}\pm2ih_{xy}$ have $n=\lambda\pm2$.
-Each is expanded as $W=\sum_i c_i(r)\,\bar P_{\ell_i}^{|n|}(\cos\theta)$ with $\ell_i=|n|+p+2i$ ($p$ fixed by the
-equatorial parity, $i<N_\theta$). This makes $W\sim x^{|n|}$ on the axis by construction. The coefficient
-$c_\ell$ has parity $(-1)^\ell$ under $r\to-r$, which gives the radial ghosts. The equations are collocated at the
-same staggered angles. Background $\theta$-derivatives are Fourier (parity-extended). The jets and equations are
-unchanged (hooks \texttt{spectral\_setup}, \texttt{col\_matrix}); the driver is \texttt{tools/eig\_spec.py}.
+The angular finite differences were replaced by the axis-regular basis of Sec.~\ref{sec:discretisation}
+(\texttt{rot\_modes.SpectralGrid}, driver \texttt{tools/eig\_spec.py}), which was introduced for this problem and is
+now the default for all matter models. Its validation is in Sec.~\ref{sec:validation}.
 
 \begin{itemize}
-\item \emph{Validation.} Scalar mini $m=1$, $\omega=0.95$, $k=0$: $\chi=0.011728$ with $N_\theta=8$ (finite
-  differences $0.011727$). Scalar bar mode $m=1$, $\omega=0.90$: $\chi^{(2)}=-0.039094+0.015625i$ with
-  $N_\theta=10$ (finite differences $(160,32)$: $-0.039094+0.015626i$). Proca $m=1$, $\omega=0.90$, $k=0$:
-  $\chi=0.035279$ with $N_\theta=8$.
 \item \emph{Pitfall found: the phase-mode fix is for $k=0$ only.} \texttt{phase\_fix} subtracts
   (residual$/\varphi_0$) from the matter rows so that the U(1) phase rotation is an exact zero mode. That rotation
   exists only for $k=0$. With $k\neq0$ the correction changes the operator: it removes the scalar bar mode
@@ -1163,13 +1321,11 @@ spinor of mass $\mu=1$, $\kappa=8\pi$, ground state (\texttt{dirac\_parity}$=-1$
 $m=\tfrac12,\tfrac32,\dots,\tfrac{11}{2}$ (\texttt{m\_azimuthal}$=2m$). In the solver's tetrad and gamma
 representation (\texttt{tools/derive\_dirac.py})
 \[
-\Psi=e^{i(m\phi-\omega t)}\,(\psi_1,\psi_2,-i\psi_1^*,-i\psi_2^*),\qquad
-(\gamma^a e_a{}^\mu D_\mu-\mu)\Psi=0,\qquad
-T_{ab}=-\tfrac{i}{4}\sum_{(ab)}\big[\bar\Psi\gamma_aD_b\Psi-(D_a\bar\Psi)\gamma_b\Psi\big],
+\psi_0=e^{i(m\phi-\omega t)}\,(\psi_1,\psi_2,-i\psi_1^*,-i\psi_2^*) ,
 \]
-$\bar\Psi=-\Psi^\dagger\gamma^0$. Note that the solver's phase is $e^{i(m\phi-\omega t)}$ (opposite sign of $\omega t$
-to the scalar convention), so the solver reports $J<0$. Frequencies below use $\delta\Psi\propto
-e^{i(m\phi-\omega t)}e^{i(k\phi-\chi t)}$, $\mathrm{Im}\,\chi>0$ unstable.
+with $\psi_{1,2}$ complex functions of $(r,\theta)$. The phase has the opposite sign of $\omega t$
+to the scalar convention (Sec.~\ref{sec:conventions}), so the solver reports $J<0$. The field equation, stress tensor
+and their linearisation are in Sec.~\ref{sec:matter_dirac}.
 
 \subsection*{Formulation}
 \begin{itemize}
@@ -1178,24 +1334,19 @@ e^{i(m\phi-\omega t)}e^{i(k\phi-\chi t)}$, $\mathrm{Im}\,\chi>0$ unstable.
   $e_t=f^{-1/2}(\partial_t+W\sin\theta\,\partial_y)$,
   $e_x=\sqrt{f/(lg)}\,\partial_x$, $e_y=\sqrt{f/l}\,\partial_y$, $e_z=\sqrt{f/(lg)}\,\partial_z$ (the
   cylindrical orthonormal frame rotated by $\phi$; smooth on the axis), with the Dirac representation
-  $\gamma^t=i\beta$, $\gamma^k=i\beta\alpha_k$. Then $\Psi_{\rm cart}=M(\theta)\Psi_{\rm solver}$, where $M$
+  $\gamma^t=i\beta$, $\gamma^k=i\beta\alpha_k$. Then $\psi_{\rm cart}=M(\theta)\psi_{\rm solver}$, where $M$
   solves $M\,(\sin\theta\gamma^r+\cos\theta\gamma^\theta)M^{-1}=\gamma^x$ etc.\ (a spin rotation by $\theta$
   times a change of representation; found numerically, phase fixed by continuity). In this frame
   $S_z$ and the reflection $z\to-z$ ($\gamma^5\gamma^z$) are diagonal: component $c$ is a smooth function
   with integer azimuthal number $\ell_c=m-s_c$ ($s_c=\pm\tfrac12$) and a definite equatorial parity, read
-  off from the zeros on $\theta=\pi/2$. $\partial_\phi\Psi_c=i\ell_c\Psi_c$ supplies the out-of-plane
+  off from the zeros on $\theta=\pi/2$. $\partial_\phi\psi_c=i\ell_c\psi_c$ supplies the out-of-plane
   derivative. For $m=\tfrac12$ the two $\ell=0$ components are the ones nonzero on the axis.
-\item \emph{Linearisation.} Symmetric tetrad perturbation $\delta e_a{}^\mu=-\tfrac12h^\mu{}_\nu e_a{}^\nu$,
-  for which $\delta\omega_{\mu ab}=\tfrac12e_a{}^\nu e_b{}^\lambda(\nabla_\lambda h_{\nu\mu}-\nabla_\nu h_{\lambda\mu})$ and
-  \[
-  \delta(\text{Dirac})=\gamma^\mu D_\mu\delta\Psi-\mu\,\delta\Psi-\tfrac12h_{\lambda\nu}\gamma^\nu D^\lambda\Psi
-  +\tfrac18\nabla_\lambda h_{\nu\mu}\big(\gamma^\mu\gamma^\nu\gamma^\lambda-\gamma^\mu\gamma^\lambda\gamma^\nu\big)\Psi ,
-  \]
-  exact in any gauge (no Hilbert-gauge vector appears); $\delta\gamma_\mu=\tfrac12h_{\mu\nu}\gamma^\nu$ in $\delta T_{ab}$, and
-  $\delta S_{ab}=\delta T_{ab}-\tfrac12h_{ab}T-\tfrac12g_{ab}\,\delta(g^{cd}T_{cd})$. Unknowns: the ten $h_{ab}$ (Hilbert gauge,
-  same Einstein operator as for the scalar), $\delta\Psi_c$ (charge $+1$, azimuthal number $\ell_c+k$) and
-  $\delta\Psi_c^*$ (charge $-1$, $k-\ell_c$): 18 per point, as for Proca. The Dirac rows are first order in time.
-\item \emph{Grid.} Spectral angular basis of Sec.~\ref{sec:proca} (each spinor component is a ``scalar''
+\item \emph{Linearisation.} With the symmetric tetrad perturbation of Sec.~\ref{sec:matter_dirac} the spin connection
+  changes by $\delta\omega_{\mu ab}=\tfrac12e_a{}^\nu e_b{}^\lambda(\nabla_\lambda h_{\nu\mu}-\nabla_\nu h_{\lambda\mu})$, which
+  gives Eq.~\eqref{eq:dirac_lin}, exact in any gauge; $\delta\gamma_\mu=\tfrac12h_{\mu\nu}\gamma^\nu$ enters
+  $\delta T_{ab}$. The matter unknowns are $\delta\psi_c$ (charge $+1$, azimuthal number $\ell_c+k$) and
+  $\delta\psi_c^*$ (charge $-1$, $k-\ell_c$).
+\item \emph{Grid.} Spectral angular basis of Sec.~\ref{sec:discretisation} (each spinor component is a ``scalar''
   group with its own $\ell$), $N_s=100$, $N_\theta=8$, $R=80$, $b=3$ ($N_s=120$, $N_\theta=12$ for
   $m\ge\tfrac92$); no gauge source or damping needed for the values quoted. Backgrounds: Nr $=300$,
   $N_\theta^{\rm bg}=41$ ($51$ for $m=\tfrac72,\tfrac92$; $61$ for $\tfrac{11}{2}$), omega continuation.
@@ -1207,7 +1358,7 @@ e^{i(m\phi-\omega t)}e^{i(k\phi-\chi t)}$, $\mathrm{Im}\,\chi>0$ unstable.
 
 \subsection*{Validation}
 \begin{itemize}
-\item Background Dirac residual on the mode grid: $10^{-5}$ of $\max|\Psi|$; tetrad orthonormal to
+\item Background Dirac residual on the mode grid: $10^{-5}$ of $\max|\psi|$; tetrad orthonormal to
   $4\times10^{-16}$; $\mathrm{Im}\,T_{ab}/|T|=10^{-8}$.
 \item $m=\tfrac12$, $\omega=0.90$, $k=0$: $\chi=0.032954$, $0.032945$ (finite differences $(80,12)$, $(120,16)$),
   $0.032949$, $0.032944$ (spectral $(80,6)$, $(120,8)$); gauge violation $3\times10^{-5}$.
@@ -1306,9 +1457,10 @@ Nothing structural. The background field now has equatorial parity $-1$; the met
 linear perturbations therefore still split into two decoupled sectors under $z\to-z$, but the matter
 perturbation carries the \emph{opposite} parity to the metric relative to the even-parity case:
 \begin{itemize}
-\item \texttt{eq\_sector}$=+1$: $h_{ab}$ even (as before), $\delta\varphi$ odd like the background. This sector holds
+\item \texttt{eq\_sector}$=+1$: $h_{ab}$ even (as before), $\delta\Psi$ odd like the background. This sector holds
   the U(1) phase mode and the turning-point mode ($\chi^2=0$ at $M_{\max}$).
-\item \texttt{eq\_sector}$=-1$: $h_{ab}$ odd, $\delta\varphi$ even. Then $\delta|\varphi|^2=2\,\mathrm{Re}(\varphi_0^*\delta\varphi)$ is odd: the
+\item \texttt{eq\_sector}$=-1$: $h_{ab}$ odd, $\delta\Psi$ even. The perturbation of the charge density (for the scalar,
+  $\delta|\varphi|^2=2\,\mathrm{Re}(\varphi_0^*\delta\varphi)$) is then odd: the
   sector in which charge moves from one lobe to the other. It also holds the translation of the star along $z$
   (a zero mode).
 \end{itemize}
@@ -1349,7 +1501,7 @@ along each family by continuation.
   \end{tabular}
   \end{center}
   (Scalar $m=1$: on $(120,8)$ the fundamental collides near $M_{\max}$ with a spurious pair $\pm0.0004$--$0.001$
-  from the U(1) Jordan block; the phase fix of Sec.~\ref{sec:algorithm} is weaker here because it divides
+  from the U(1) Jordan block; the phase fix of Sec.~\ref{sec:discretisation} is weaker here because it divides
   by $\varphi_0$, which vanishes on the equator. Use $(160,12)$ there.)
 \end{itemize}
 
@@ -1857,10 +2009,10 @@ $M_{\max}$ against $\varphi_{\max}$ with error bars; the dotted line is $M_{\max
 
 \subsection*{First $k=0$ overtone along the mini $m=1$ family (21 December)}\label{sec:m1overtone}
 The same backgrounds give the first overtone $\chi_1$ of the $k=0$ sector. It is identified by the structure of
-its eigenfunction: with $a=(\delta\Phi+\delta\Phi^*)/2$ and $b=-i(\delta\Phi-\delta\Phi^*)/2$ the amplitude and
+its eigenfunction: with $a=(\delta\varphi+\delta\varphi^*)/2$ and $b=-i(\delta\varphi-\delta\varphi^*)/2$ the amplitude and
 phase parts of the scalar perturbation, the fundamental has one radial node in $a$ on the equator and none in $b$,
 while $\chi_1$ is the lowest real mode with two radial nodes in both $a$ and $b$ and no angular node in the
-density perturbation $\delta\rho\propto\varphi_0(\delta\Phi+\delta\Phi^*)$ at the radius of its peak. (Below
+density perturbation $\delta\rho\propto\varphi_0(\delta\varphi+\delta\varphi^*)$ at the radius of its peak. (Below
 $\chi_1$ there is a quadrupole-like mode with one angular node; at $\omega=0.98$ the spectrum reads
 $0.005064$ (fundamental), $0.010083$ (one angular node), $0.012076$ ($\chi_1$).) The mode was followed star by
 star by continuation (prediction by linear extrapolation, acceptance within 15\%), at two radial resolutions,
