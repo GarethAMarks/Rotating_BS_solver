@@ -1,8 +1,9 @@
 """Overplot the k=0 fundamental and first overtone of the mini m=1 family.
 
-usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_quadrupole.csv out.pdf
+usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_quadrupole.csv out.pdf [k0_m1_late_spiral.csv]
 (a) chi^2 against omega; (b) chi^2 against phi_max (monotonic along the family, so the spiral unwinds);
-(c) the fundamental's zero crossing at M_max, with error bars. Stars of the dense omega march around M_max (leg 'dense') are merged
+(c) the fundamental's zero crossing at M_max, with error bars; (d) the overtone's zero crossing at M_min (needs the late-spiral table,
+whose down-leg values from profile 87 on fill the gaps of the main tables). Stars of the dense omega march around M_max (leg 'dense') are merged
 into the down leg by phi_max.
 Green: the lowest one-theta-node (quadrupole-like) k=0 mode, which has an avoided crossing with the overtone near omega .81.
 """
@@ -37,11 +38,19 @@ def order(D):
     return pd.concat([up, dn])
 
 
-def main(fund, ot, quad, out):
-    F = order(pd.read_csv(fund)); F = F[F.chi2.notna()]
-    O = order(pd.read_csv(ot)); P = order(pd.read_csv(quad))
+def main(fund, ot, quad, out, late=None):
+    F = pd.read_csv(fund); O = pd.read_csv(ot); P = order(pd.read_csv(quad)); L = None
+    if late is not None:
+        L = pd.read_csv(late)
+        lf = L[L.chi0_2.notna()].rename(columns={'chi0_2': 'chi2', 'chi0_2_err': 'chi2_err'})
+        lf = lf[~lf.set_index(['leg', 'profile']).index.isin(F[F.chi2.notna()].set_index(['leg', 'profile']).index)]
+        F = pd.concat([F[F.chi2.notna()], lf[['leg', 'profile', 'omega', 'phi_max', 'M', 'chi2', 'chi2_err']]])
+        lo = L[L.chi1_2.notna()].rename(columns={'chi1_2': 'chi2', 'chi1_2_err': 'chi2_err'})
+        lo = lo[~lo.set_index(['leg', 'profile']).index.isin(O.set_index(['leg', 'profile']).index)]
+        O = pd.concat([O, lo[['leg', 'profile', 'omega', 'phi_max', 'M', 'chi2', 'chi2_err']]])
+    F = order(F[F.chi2.notna()]); O = order(O)
     phi_mmax = PHI_MMAX
-    fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.4), gridspec_kw=dict(wspace=0.32))
+    fig, ax = plt.subplots(2, 2, figsize=(11, 8.6), gridspec_kw=dict(wspace=0.3, hspace=0.32)); ax = ax.ravel()
     for a, x in zip(ax[:2], ('omega', 'phi_max')):
         sc = 1e2 if x == 'phi_max' else 1
         a.plot(F[x] * sc, F.chi2 * 1e2, 'o-', ms=2.5, lw=0.8, color=C0, label=r'fundamental $\chi_0^2$')
@@ -52,24 +61,34 @@ def main(fund, ot, quad, out):
         a.set_ylabel(r'$\chi^2\ (10^{-2})$')
     if phi_mmax is not None:
         ax[1].axvline(phi_mmax * 1e2, color='0.3', lw=0.7, ls=':')
-        ax[1].text(phi_mmax * 1e2 + 0.15, -1.2, r'$M_{\max}$', color='0.3', fontsize=12)
-    dn = pd.read_csv(fund); dn = dn[(dn.leg == 'down') & (dn.profile > 100)]
-    phi_mmin = dn.loc[dn.M.idxmin(), 'phi_max']
+        ax[1].text(phi_mmax * 1e2 + 0.15, 4.6, r'$M_{\max}$', color='0.3', fontsize=12)
+    dn = pd.read_csv(fund); dn = dn[(dn.leg == 'down') & (dn.profile > 100)].sort_values('phi_max')
+    i = dn.M.values.argmin(); cf = np.polyfit(dn.phi_max.values[i - 2:i + 3], dn.M.values[i - 2:i + 3], 2)
+    phi_mmin = -cf[1] / (2 * cf[0])          # parabola through the five models around the mass minimum
     ax[1].axvline(phi_mmin * 1e2, color='0.3', lw=0.7, ls=':')
-    ax[1].text(phi_mmin * 1e2 - 0.15, -1.2, r'$M_{\min}$', color='0.3', fontsize=12, ha='right')
+    ax[1].text(phi_mmin * 1e2 - 0.15, 4.6, r'$M_{\min}$', color='0.3', fontsize=12, ha='right')
     z = F[(F.leg != 'up') & F.phi_max.between(0.034, 0.049)]
     ins = ax[2]
     ins.errorbar(z.phi_max * 1e2, z.chi2 * 1e4, yerr=z.chi2_err * 1e4, fmt='o-', ms=3, lw=0.8, color=C0, elinewidth=0.7)
     ins.axhline(0, color='k', lw=0.5); ins.axvline(phi_mmax * 1e2, color='0.3', lw=0.7, ls=':')
     ins.set_xlabel(r'$\varphi_{\max}\ (10^{-2})$'); ins.set_ylabel(r'$\chi_0^2\ (10^{-4})$')
     ins.grid(color='gainsboro', alpha=0.7); ins.text(phi_mmax * 1e2 + 0.04, 2.0, r'$M_{\max}$', color='0.3', fontsize=12)
+    if L is not None:
+        z = O[(O.leg == 'down') & O.phi_max.between(0.1345, 0.1380)]
+        d = ax[3]
+        d.errorbar(z.phi_max * 1e2, z.chi2 * 1e4, yerr=z.chi2_err * 1e4, fmt='s-', ms=3, lw=0.8, color=C1, elinewidth=0.7)
+        d.axhline(0, color='k', lw=0.5); d.axvline(phi_mmin * 1e2, color='0.3', lw=0.7, ls=':')
+        d.set_xlabel(r'$\varphi_{\max}\ (10^{-2})$'); d.set_ylabel(r'$\chi_1^2\ (10^{-4})$')
+        d.grid(color='gainsboro', alpha=0.7); d.text(phi_mmin * 1e2 + 0.004, 12, r'$M_{\min}$', color='0.3', fontsize=12)
+    else:
+        ax[3].set_visible(False)
     ax[0].set_xlabel(r'$\omega$'); ax[1].set_xlabel(r'$\varphi_{\max}\ (10^{-2})$')
     h, l = ax[0].get_legend_handles_labels()
-    fig.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=13)
-    for a, l in zip(ax, 'abc'):
+    fig.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=13)
+    for a, l in zip(ax, 'abcd'):
         a.text(-0.13, 1.02, r'\textbf{(%s)}' % l, transform=a.transAxes)
     fig.savefig(out, bbox_inches='tight')
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])
