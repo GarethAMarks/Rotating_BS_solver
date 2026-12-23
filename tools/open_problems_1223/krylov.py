@@ -4,6 +4,7 @@ ARPACK with a random start needs several hundred solves in the dense spectra of 
 eigenpair, and the eigenvector of the neighbouring star is an excellent start vector: a single Arnoldi sweep of nk ~ 20-30
 solves without restart converges it. With v0=None (random start, nk ~ 60-80) the same routine scans the neighbourhood of a shift.
 Every returned pair has a relative residual |Q(s) W| / (|A0 W| + |s A1 W| + |s^2 A2 W|) below rtol."""
+import os
 import numpy as np
 import scipy.linalg as sla
 from zpardiso import ZPardiso
@@ -12,7 +13,10 @@ from zpardiso import ZPardiso
 class Shifted:
     def __init__(self, A0, A1, A2, s0):
         self.A, self.s0, self.n = (A0.tocsr(), A1.tocsr(), A2.tocsr()), s0, A0.shape[0]
-        self.lu = ZPardiso((A0 + s0 * A1 + s0 ** 2 * A2).tocsr(), iterative_refinement=1)
+        # The factorisation pivots statically. With the default perturbation 1e-13 of tiny pivots the solve of a solitonic star at
+        # N_theta = 24 has a relative residual > 1 and no mode converges; with 1e-8 two refinement steps give 1e-9.
+        self.lu = ZPardiso((A0 + s0 * A1 + s0 ** 2 * A2).tocsr(), iterative_refinement=int(os.environ.get('IREF', '2')),
+                           perturb=int(os.environ.get('PIV', '8')))
 
     def op(self, v):
         n, s0, (A0, A1, A2) = self.n, self.s0, self.A

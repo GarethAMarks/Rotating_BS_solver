@@ -64,6 +64,7 @@ def main():
     nev = int(E('NEV', '12'))
     nk, nk0 = int(E('NK', '30')), int(E('NK0', '60'))  # Krylov sizes: with the previous eigenvector / first star
     ovmin, ovstop = float(E('OVMIN', '.8')), float(E('OVSTOP', '.4'))
+    DW = float(E('DISTW', '1'))
     fn = '%s/%s.csv' % (out, name)
     done = {}
     if os.path.exists(fn):
@@ -113,7 +114,9 @@ def main():
                     gv = gauge_violation(P, P.to_physical(W), s, rmax=30)
                     fa.write('%s k%d w %s target %.5f%+.5fi chi %+.6f %+.6fi gv %.1e res %.0e ov %.4f\n' % (name, k, key, s0.real, s0.imag, s.real, s.imag, gv, res, ov if vprev is not None else np.nan))
             fa.flush()
-            c = max(cand, key=lambda x: x[0])
+            # metric-dominated eigenvectors of neighbouring modes overlap by >.9 with each other near compact stars, so the
+            # distance to the predicted chi breaks near-ties
+            c = max(cand, key=lambda x: x[0] - DW * abs(x[1] - pred))
             stalled = it >= 1 and c[3] < 3e-3 and abs(c[1] - cprev) < 1e-6  # residual floor of the factorisation, chi converged
             cprev = c[1]
             if c[3] < RTOL or stalled:

@@ -14,7 +14,7 @@ name, bg, k = sys.argv[1], sys.argv[2], int(sys.argv[3])
 shifts = [complex(x) for x in sys.argv[4].split(',')]
 G = SpectralGrid(Ns=int(E('NS', '120')), Nth=int(E('NTH', '12')), R=float(E('RMAX', '60')), b=float(E('BSTR', '3')), order=int(E('ORD', '6')))
 P, A = load(bg, G, k)
-nk, immin = int(E('NK0', '70')), float(E('IMMIN', '1e-3'))
+nk, immin, rtol = int(E('NK0', '70')), float(E('IMMIN', '1e-3')), float(E('RTOL', '5e-6'))
 f = open('%s/scan_%s.txt' % (E('OUTDIR', '.'), name), 'a')
 f.write('# %s k%d Ns%d Nth%d R%g b%g damp%s gsrc%s\n' % (bg, k, G.Ns, G.Nth, G.R, G.b, E('DAMP', '0'), E('GSRC', '0')))
 found = []
@@ -40,7 +40,7 @@ for s0 in shifts:
     S = Shifted(*A, s0)
     todo = []
     for s, W, res in S.pairs(nk=nk, loose=True):
-        if res < 3e-7:
+        if res < rtol:
             add(s, W, res)
         elif s.imag > immin and abs(s - s0) < 0.08 and res < 3e-2:
             todo.append((s, W))
@@ -49,7 +49,7 @@ for s0 in shifts:
         if any(abs(s - x[0]) < 3e-3 for x in found):
             continue
         S = Shifted(*A, s + 5e-4j)
-        for s1, W1, res in S.pairs(W, s, nk=30):
+        for s1, W1, res in S.pairs(W, s, nk=30, rtol=rtol):
             add(s1, W1, res)
         del S
     print('# %s k%d shift %s %.0fs, %d modes so far' % (name, k, s0, time.time() - t, len(found)), flush=True)
