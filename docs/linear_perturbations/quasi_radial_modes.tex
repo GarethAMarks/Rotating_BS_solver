@@ -1455,7 +1455,7 @@ quartic $m=6$ & 0.0186 (0.60) & one, 0.90--0.52 (link at 0.875 tentative)\\
 
 \subsubsection{Other non-axisymmetric sectors ($k=1$ and $k\ge3$), mini stars}\label{sec:ksectors}
 
-\paragraph{Question and set-up.} Are the mini stars unstable in sectors other than the bar mode? In
+\paragraph{Question and set-up.} Are the mini stars unstable in sectors other than the bar mode? (For $m=1$, dense traces of the $k=1$--4 fundamentals over the whole family are in Sec.~\ref{sec:m1ksectors}.) In
 sector $k$ the scalar perturbation carries the azimuthal numbers $m+k$ ($\delta\varphi$) and $k-m$
 ($\delta\varphi^*$), and the metric perturbation carries $k$; sector $-k$ is the mirror image
 ($\chi\to-\chi^*$), so $k\ge1$ suffices. A first pass searched for growing modes at fixed stars
@@ -2752,6 +2752,59 @@ crossing near $\omega=0.895$); red: the less unstable one (the first overtone un
 
 
 
+
+\subsubsection{Dense $k=1$--4 fundamentals along the mini $m=1$ family (22--23 December)}\label{sec:m1ksectors}
+
+\paragraph{What was done.} The non-axisymmetric fundamentals were followed over the same backgrounds as the $k=0$
+study (Sec.~\ref{sec:m1highres}): the up leg ($\omega=0.9977$--$0.956$), the down leg through $M_{\max}$, $\omega_{\min}$
+and the unstable branch, and the dense $\omega$ march around $M_{\max}$, 223 stars in all. Undamped sixth-order
+spectral grids, $N_\theta=12$ or 16, with the radial grid tightened along the family: $N_s=80$--120, $R=150$--600,
+$b=4$ on the diffuse stars, $R=100$, $b=4$ to $\omega_{\min}$, $R=60$, $b=5$ or $R=40$, $b=6$ ($N_s=160$) on the
+unstable branch, $R=20$, $b=8$ near $M_{\min}$. Each sector starts at $\omega=0.80$ and is continued in both directions
+(\texttt{tools/m1\_highres/ksectors/track.py}). Two things were needed for reliable continuation: (i) the shift is
+placed just above the predicted mode (offset $0.7\,\mathrm{Im}\,\chi$ or $0.1|\chi|$), which keeps the cluster of
+damped modes near $\mathrm{Im}\,\chi\approx-0.013$ away from the shift and cuts a solve from up to 1000\,s to 10--90\,s;
+(ii) near $\omega_{\min}$ several other growing $k=2$ modes, and a ladder of real $k=3$ modes, sit within $0.01$--$0.03$ of
+the tracked one, so neighbouring stars are matched by the overlap of the eigenvectors on the same grid (it is
+$\ge0.99$ along each branch) and, where $\omega$ turns, the prediction extrapolates in step number instead of $\omega$.
+The fundamental of $k=1$ and $k=2$ is the growing mode continued from the diffuse end (the most unstable mode there);
+for $k=3$ and 4, where no mode grows, it is the clean mode with the smallest $|\chi|$ at $\omega=0.80$.
+Table: \texttt{data/m1\_highres/k\_m1\_fundamentals.csv} (column \texttt{flag}); figure~\ref{fig:m1ksec}.
+
+\paragraph{Checks.} At $\omega=0.80$, $N_s=80$ and 120 and $N_\theta=12$ and 16 agree to $10^{-6}$; on the diffuse leg
+$N_\theta=16$ reproduces $N_\theta=12$ to $10^{-6}$ (eight stars). Past $\omega_{\min}$, every third star solved on
+the coarser $R=60$, $b=5$, $N_s=120$, $N_\theta=12$ grid was re-solved with $R=40$, $b=6$, $N_s=160$, $N_\theta=16$: $k=1$
+agrees to $10^{-4}$ in $\chi$, $k=2$ to $\le0.7\%$ in $\mathrm{Im}\,\chi$. The older fourth-order values
+(Sec.~\ref{sec:ksectors}) agree to 0.2--0.5\%. On the last part of the unstable branch ($\omega>0.85$) the $k=1$ growth
+rate shows ripples of $\pm3\%$ that change with the grid ($R=40$, $b=6$ against $R=20$, $b=8$), from avoided crossings
+with nearby modes; take $\mathrm{Im}\,\chi^{(1)}$ there to $\pm3\%$.
+
+\paragraph{Results.}
+\begin{itemize}
+\item $k=1$ and $k=2$ grow on every star, from the Newtonian end ($\chi^{(2)}=-0.00065+0.00031i$ at $\omega=0.9977$)
+through $M_{\max}$ ($\chi^{(1)}=-0.1183+0.0355i$, $\chi^{(2)}=-0.1392+0.0376i$ at $\omega=0.773$) to $\omega_{\min}$, where both
+growth rates peak: $\mathrm{Im}\,\chi^{(1)}=0.0661$, $\mathrm{Im}\,\chi^{(2)}=0.0566$ ($\omega=0.646$). On the diffuse side the bar
+mode grows faster; the two growth rates cross at $\omega=0.744$ ($\varphi_{\max}=0.048$), past $M_{\max}$, and from there to
+the end of the traces $k=1$ is the most unstable non-axisymmetric sector.
+\item On the unstable branch both growth rates fall again: $k=1$ to $0.031$ at $M_{\min}$ ($\omega=0.9228$), $k=2$ to
+$0.044$ at $\omega=0.826$. $|\mathrm{Re}\,\chi|$ grows steadily along the branch ($-0.84$ and $-1.35$ at the ends of the two
+traces). Past $M_{\min}$ the $k=1$ growth rate keeps falling (about $0.02$ at $\omega=0.913$), but the second-arm values
+differ by $\sim10\%$ between grids and rest on the older 300$\times$41 backgrounds, so they are flagged.
+\item $k=3$ and $k=4$: the fundamental is real throughout ($|\mathrm{Im}\,\chi|<2\times10^{-4}$, at the level of the grid
+ripples), so these sectors stay stable. Its frequency passes through zero, at $\omega=0.873$ ($k=3$) and $0.755$ ($k=4$),
+and then becomes strongly negative ($\chi^{(3)}=-0.586$, $\chi^{(4)}=-0.453$ near $\omega_{\min}$).
+\item Where the traces stop: $k=2$ at $\omega=0.826$ on the unstable branch, $k=3$ and 4 at $\omega_{\min}$. In each case the
+mode runs into a band of closely spaced modes with large gauge violation ($\sim10^{-2}$--$10^{-1}$; at
+$\mathrm{Re}\,\chi\approx-1.36$, $-0.60$ and $-0.48$), present on every grid tried, and could not be separated from it.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figures/m1_ksectors.pdf}
+\caption{Mini $m=1$: fundamental modes of the sectors $k=1$--4 along the family, against $\varphi_{\max}$ (the family runs
+left to right from the Newtonian end through $M_{\max}$ and $\omega_{\min}$, dotted). (a) $\mathrm{Re}\,\chi$; (b)
+$\mathrm{Im}\,\chi$ for $k=1,2$ ($k=3,4$ stay real).}
+\label{fig:m1ksec}
+\end{figure}
 
 \subsubsection{Spot-check of stored frequencies (21 December)}\label{sec:spotcheck}
 Twenty-two stored values were recomputed on the corrected grid (spectral, ORD 6, $\beta=0.05$, damping 0.5, $N_s=160$,
