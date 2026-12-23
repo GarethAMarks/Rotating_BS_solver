@@ -1,0 +1,1 @@
+m=$1; prev=$2; for L in 200 400 800 1500 3000 6000 10000 20000 40000; do gr/bg.sh q${m}_L${L}_w0.90 $m $L 0.90 $prev 300 31 >/dev/null; prev=$PWD/gr/q${m}_L${L}_w0.90/bs2d.dat; tail -n 1 gr/q${m}_L${L}_w0.90/families2d.dat | awk -v m=$m -v L=$L '{printf "m%d L%d w%.4f phi %.3e M %.4f lamM2/8pi %.0f res %.1e LR %s ergo %s\n",m,L,$2,$3,$5,L*$5*$5/25.1327,$9,$16,$17}'; done

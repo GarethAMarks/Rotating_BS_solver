@@ -1,0 +1,5 @@
+Quartic self-interaction: which stars lose every strong instability (23 Dec 2026). Notes: sec:quartic and sec:h_quench. Scripts: tools/quartic_quench/ (branch linear_perturbations).
+- weak_field_growth.csv: Gross-Pitaevskii-Poisson scan, fastest growing mode per m, coupling (g, lambda_M2 = 2g), k, parity (0 even, 1 odd). re, im in Newtonian units (multiply by M^2; re changes sign). im = 0: none above im_cut. thresholds.csv: closing of each main band.
+- gr_survey.csv: full-GR sector searches, strongest growing mode per star and sector (im = 0: none above 4e-5). n_modes counts modes passing the gauge-violation cut; 0 or few in even k=1 means the sweep did not converge there, see gr_raw/q*_L*.txt.
+- canonical_energy_modes.csv: modes with flux and energy sign. E_sign = +1 marks NEGATIVE canonical energy (overall sign of the code's norm is reversed); im_from_flux = growth rate implied by the radiated flux.
+- gr_raw/survey_all.txt: every Ritz pair, with residuals. backgrounds_gr.tgz: the stars. scans/: raw weak-field scans.
