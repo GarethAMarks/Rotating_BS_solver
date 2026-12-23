@@ -4,7 +4,7 @@ Top: the three lowest k = 0 branches along the whole computed family (Newtonian 
 M_max -> M_min -> second spiral arm). Each colour is one continuous branch, traced by
 continuity rather than by mode character; marker shape gives the number of theta nodes.
 Bottom: zooms on the zero crossings of the lowest branch (at M_max) and of the second
-branch (at M_min), with the error bars from the late-spiral resolution study.
+branch (at M_min).
 Reads data/m1_k0/ (see README.md).
 """
 import csv
@@ -83,7 +83,7 @@ MARK = {0: 'o', 1: '^'}
 LAB = [r'$\big(\chi^{(0)}_%d\big)^2$' % n for n in range(3)]   # superscript: k = 0 sector
 
 
-def draw(ax, sx, sy, xr=None, err=None):
+def draw(ax, sx, sy, xr=None):
     for k, ((y, nn), c) in enumerate(zip(branches, cols)):
         ok = np.isfinite(y)
         if xr is not None:
@@ -97,10 +97,6 @@ def draw(ax, sx, sy, xr=None, err=None):
             sel = ok & (nn == n)
             ax.plot(A[sel] * sx, y[sel] * sy, mk, color=c, ms=3.5 if xr is None else 5,
                     mec='none', zorder=3)
-    if err is not None:
-        e_A, e_y, e_s, c = err
-        ax.errorbar(e_A * sx, e_y * sy, yerr=e_s * sy, fmt='none', ecolor=c, elinewidth=1,
-                    capsize=0, zorder=1)
     ax.axhline(0, color='k', lw=0.8, zorder=1)
     ax.grid(color='gainsboro', alpha=0.7)
 
@@ -141,15 +137,10 @@ z1.set_ylim(-5, 4.5)
 z1.set_xlabel(r'$|\varphi|_{\max}\ (10^{-2})$')
 z1.set_ylabel(r'$\big(\chi^{(0)}\big)^2/\mu^2\ (10^{-4})$')
 
-# zoom 2: second branch through M_min, with the resolution-study error bars
-rows = list(csv.DictReader(open(os.path.join(D, 'k0_m1_late_spiral.csv'))))
-fl = lambda k: np.array([float(r[k]) if r[k] not in ('', None) else np.nan for r in rows])
-ls = {k: fl(k) for k in ('phi_max', 'chi1_2', 'chi1_2_err')}
-okc = np.isfinite(ls['chi1_2'])
+# zoom 2: second branch through M_min
 z2 = fig.add_subplot(gs[1, 1])
 xr = (0.1343, 0.1377)
-sel = okc & (ls['phi_max'] > xr[0]) & (ls['phi_max'] < xr[1])
-draw(z2, 1e2, 1e4, xr, err=(ls['phi_max'][sel], ls['chi1_2'][sel], ls['chi1_2_err'][sel], cols[1]))
+draw(z2, 1e2, 1e4, xr)
 z2.axvline(A_Mmin * 1e2, color='k', ls=':', lw=1)
 z2.text(A_Mmin * 1e2 + 0.005, 20, r'$M_{\min}$', fontsize=12, color='0.3')
 z2.set_xlim(xr[0] * 1e2, xr[1] * 1e2)
