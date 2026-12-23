@@ -70,7 +70,7 @@ def main():
     if os.path.exists(fn):
         for r in csv.DictReader(open(fn)):
             done[r['omega']] = complex(float(r['chi_re']), float(r['chi_im']))
-    new = not os.path.exists(fn)
+    new = not os.path.exists(fn) or os.path.getsize(fn) == 0
     f = open(fn, 'a')
     if new:
         f.write('omega,k,chi_re,chi_im,gauge_viol,overlap,flag,Ns,Nth,R,b,order,damp,gsrc,background\n')
@@ -116,7 +116,7 @@ def main():
             fa.flush()
             # metric-dominated eigenvectors of neighbouring modes overlap by >.9 with each other near compact stars, so the
             # distance to the predicted chi breaks near-ties
-            c = max(cand, key=lambda x: x[0] - DW * abs(x[1] - pred))
+            c = max(cand, key=lambda x: x[0] - (DW if len(hist) > 1 else 0.1 * DW) * abs(x[1] - pred))
             stalled = it >= 1 and c[3] < 3e-3 and abs(c[1] - cprev) < 1e-6  # residual floor of the factorisation, chi converged
             cprev = c[1]
             if c[3] < RTOL or stalled:

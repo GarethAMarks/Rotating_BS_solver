@@ -13,10 +13,19 @@ from zpardiso import ZPardiso
 class Shifted:
     def __init__(self, A0, A1, A2, s0):
         self.A, self.s0, self.n = (A0.tocsr(), A1.tocsr(), A2.tocsr()), s0, A0.shape[0]
-        # The factorisation pivots statically. With the default perturbation 1e-13 of tiny pivots the solve of a solitonic star at
-        # N_theta = 24 has a relative residual > 1 and no mode converges; with 1e-8 two refinement steps give 1e-9.
-        self.lu = ZPardiso((A0 + s0 * A1 + s0 ** 2 * A2).tocsr(), iterative_refinement=int(os.environ.get('IREF', '2')),
-                           perturb=int(os.environ.get('PIV', '8')))
+        # The factorisation pivots statically: tiny pivots are replaced by a multiple of 10^-perturb. The best value depends on
+        # the star (at 1e-13 a solitonic star with N_theta = 24 has a relative residual > 1), so each factorisation is tested
+        # on a random right-hand side and the first value that solves it is used.
+        M = (A0 + s0 * A1 + s0 ** 2 * A2).tocsr()
+        rhs = np.random.default_rng(1).standard_normal(self.n) + 0j
+        for p in [int(x) for x in os.environ.get('PIV', '8,6,10,7,13').split(',')]:
+            self.lu = None                                      # free the previous factors first
+            self.lu = ZPardiso(M, iterative_refinement=int(os.environ.get('IREF', '2')), perturb=p)
+            self.solve_residual = np.linalg.norm(M @ self.lu.solve(rhs) - rhs) / np.linalg.norm(rhs)
+            if self.solve_residual < 1e-7:
+                break
+        else:
+            print('# warning: linear solve residual %.0e' % self.solve_residual, flush=True)
 
     def op(self, v):
         n, s0, (A0, A1, A2) = self.n, self.s0, self.A
