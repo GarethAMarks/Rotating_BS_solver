@@ -9,6 +9,7 @@ older values that a later check showed to be wrong are left out. 'source' names 
 import csv, sys, os
 D, OUT = sys.argv[1], sys.argv[2]
 rows = []
+OPEN = 'open_problems_1223/open_problem_modes.csv'
 
 
 def rd(p):
@@ -37,6 +38,8 @@ for w, a, c1, c2, c3, nt in s3:
             put('scalar', 'mini', 1, 0, 1, b, w, max(c, 0) ** .5, max(-c, 0) ** .5, 'm1_highres/k0_m1_three_modes.dat',
                 seg, 'A_max=%.6f' % a)
 re_ = rd('retrace_1221/retrace_modes.csv')
+new = [r for r in rd(OPEN) if r['status'] == 'ok']      # undamped sixth-order traces of 23 December
+q6 = {(r['m'], '%.4f' % float(r['omega'])) for r in new if r['potential'] == 'quartic' and r['k'] == '0'}
 for r in re_:
     if r['family'] == 'mini':
         put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], *cplx(r['chi_new']), 'retrace_1221/retrace_modes.csv')
@@ -45,13 +48,16 @@ for r in rd('k0_branches.csv'):
         m, w = int(r['m']), float(r['omega'])
         if r['family'][:4] == 'mini' and (m == 1 or w < 0.76):
             continue                                    # superseded by the high-resolution family / the re-trace
-        if r['family'] == 'quart3' and w < 0.53:
-            continue                                    # gauge violation 1.5e-3, chi jumps
+        if r['family'][:4] == 'quar' and (('%d' % m, '%.4f' % w) in q6 or (w < 0.76 and any(x[0] == '%d' % m for x in q6))):
+            continue                                    # fourth order; replaced by the sixth-order trace below
         put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', m, 0, 1, FUND, w,
             abs(float(r['chi_re'])), abs(float(r['chi_im'])) if float(r['chi2']) < 0 else r['chi_im'], 'k0_branches.csv')
-    if r['kind'] == 'growing' and r['chi_re'] and float(r['chi_im']) > 1e-4:
-        put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', r['m'], 0, 1, 'oscillatory', r['omega'],
-            r['chi_re'], r['chi_im'], 'k0_branches.csv', note='damping 0.2')
+    # kind 'growing' (oscillatory k = 0) is left out: residual gauge modes, notes sec:osc
+for r in new:
+    if r['potential'] == 'quartic' and r['k'] == '0':
+        put('scalar', 'quartic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0. if float(r['chi_re']) > 0 else r['chi_im'], OPEN)
+    if r['file'] == 'm3fund' and float(r['omega']) < .55:
+        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0., OPEN)
 # solitonic
 for r in rd('solitonic_campaign_modes.csv'):
     m, k, w = int(r['m']), int(r['k']), float(r['omega'])
@@ -62,12 +68,23 @@ for r in rd('solitonic_campaign_modes.csv'):
         bad = 'indicative' in n or 'unresolved' in n
         put('scalar', 'solitonic', m, 0, 1, FUND + ('_indicative' if bad else ''), w, r['chi_re'], r['chi_im'],
             'solitonic_campaign_modes.csv', note=n)
-    if r['kind'] == 'bar_v3' and 'NOT converged' not in n:
+    if r['kind'] == 'bar_v3' and 'NOT converged' not in n and not (m == 4 and w < .65):     # m = 4 below .70: OPEN
         put('scalar', 'solitonic', m, 2, 1, 'bar' + ('_tentative' if 'tentative' in n else ''), w, r['chi_re'],
             r['chi_im'], 'solitonic_campaign_modes.csv', note=n)
     if r['kind'] == 'k2_compact_v3' and 'growing' in n:
         put('scalar', 'solitonic', 1, 2, 1, 'compact_growing', w, r['chi_re'], r['chi_im'],
             'solitonic_campaign_modes.csv', 'u' if 'unstable' in n else '', n)
+for r in new:
+    if r['potential'] == 'solitonic' and float(r['omega']) < .65:
+        put('scalar', 'solitonic', r['m'], 2, 1, 'bar' + ('_tentative' if r['m'] == '5' else ''), r['omega'], r['chi_re'], r['chi_im'], OPEN)
+for r in rd('solitonic_1223_k0_candidates.csv'):        # CSD3 ladder, m = 2 past the light ring
+    if 'fundamental' in r['class'] and float(r['omega']) < .16:
+        put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1223_k0_candidates.csv')
+for r in rd('open_problems_1223/scan_modes.csv'):       # sector searches at single stars
+    if r['status'] == 'ok':
+        put(r['matter'], r['potential'], r['m'], r['k'], 1, 'scan%d' % (1 + sum(q['matter'] == r['matter'] and q['potential'] == r['potential']
+            and str(q['m']) == r['m'] and str(q['k']) == r['k'] and q['branch'].startswith('scan') for q in rows)), r['omega'], r['chi_re'], r['chi_im'],
+            'open_problems_1223/scan_modes.csv')
 put('scalar', 'solitonic', 1, 0, 1, FUND, .2, .055397, -.000201, 'k0_branches.csv', note='damped')
 put('scalar', 'solitonic', 1, 0, 1, FUND, .3016, .10390, -.00077, 'audit_1220/audit_modes.csv', note='converged ladder')
 for r in rd('audit_1220/audit_modes.csv'):
@@ -85,6 +102,11 @@ for r in rd('k2_branches.csv'):
         r['re_chi'], r['im_chi'], 'k2_branches.csv')
 for r in rd('kscan_mini.csv'):
     put('scalar', 'mini', r['m'], r['k'], 1, 'main', r['omega'], r['re_chi'], r['im_chi'], 'kscan_mini.csv')
+old = {(str(r['m']), str(r['k']), '%.4f' % float(r['omega'])) for r in rows if r['potential'] == 'mini' and str(r['k']) != '0'}
+for r in new:
+    if r['potential'] == 'mini' and r['k'] != '0' and (r['branch'] == 'second' or (r['m'], r['k'], '%.4f' % float(r['omega'])) not in old):
+        b = 'bar2' if r['branch'] == 'second' else 'bar1' if r['k'] == '2' else 'main'
+        put('scalar', 'mini', r['m'], r['k'], 1, b, r['omega'], r['chi_re'], r['chi_im'], OPEN)
 # ---------------------------------------------------------------- Proca
 A = 'audit_1220/audit_modes.csv'
 E = 'notes sec:evening (R=30 b=3.5-4.5)'
@@ -99,9 +121,13 @@ for r in rd('proca/proca_modes.csv'):
     m, w, st = int(r['m']), float(r['omega']), r['status']
     if r['k'] != '0' or m == 1 or r['chi_re'] == 'nan' or 'SPURIOUS' in st or 'NOT' in st or 'contaminated' in st:
         continue
-    b = 'second' if 'second clean' in st else FUND
+    # notes sec:proca: for m >= 4 the older table followed the nodeless mode above the fundamental
+    b = 'nodeless' if m >= 4 or 'second clean' in st else FUND
     put('proca', '', m, 0, 1, b, w, r['chi_re'], r['chi_im'], 'proca/proca_modes.csv',
         note='indicative' if 'indicative' in st else '')
+for r in new:
+    if r['matter'] == 'proca' and r['branch'] == FUND and (r['m'] in '456' or (r['m'] == '2' and float(r['omega']) < .52)):
+        put('proca', '', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0., OPEN)
 for r in rd('proca/proca_ksector_branches.csv'):
     if (r['m'], r['k'], r['omega']) == ('2', '2', '0.50'):
         continue                                        # branch switch; see the audit value below
@@ -129,6 +155,13 @@ for key in list(fund):
 fund[('9/2', '0.6500')] = (.02055, 0.0, 'resolution/ (Richardson)')
 for key, c in ret.items():
     fund[key] = cplx(c) + ('retrace_1221/retrace_modes.csv',)
+for r in new:
+    if r['matter'] == 'dirac' and r['k'] == '0':
+        fund.setdefault((r['m'], '%.4f' % float(r['omega'])), (float(r['chi_re']), 0.0, OPEN))
+have2 = {(r['m'], r['omega']) for r in rows if r['matter'] == 'dirac' and r['k'] == 2}
+for r in new:
+    if r['matter'] == 'dirac' and r['k'] == '2' and (r['m'], '%.6g' % float(r['omega'])) not in have2:
+        put('dirac', '', r['m'], 2, 1, 'bar', r['omega'], r['chi_re'], r['chi_im'], OPEN)
 MMAX = {'1/2': .7942, '3/2': .6180}
 for (m, w), (a, b, s) in fund.items():
     put('dirac', '', m, 0, 1, FUND, w, a, b, s, 'u' if float(w) < MMAX.get(m, 0) else '')

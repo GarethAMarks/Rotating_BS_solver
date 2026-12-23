@@ -1,0 +1,21 @@
+# k=0 constraint-violation modes (constraint_modes.py) with kappa3=0, kappa2=0, covariantZ4=1; grid Ns140 Nth14 R60 (bisection kappa1 .03-.6 values: Ns120 Nth12). Im chi of the fastest growing solution; none = nothing above -0.0005 (bisection stars) or -0.004 (solitonic stars)
+# kappa1_crit: largest kappa1 without a growing solution (interpolated)
+star,family,m,omega,M,kappa1,re_chi,im_chi,kappa1_crit
+m3c,mini,3,0.63,3.230,0.03,,none,0.065
+m3c,mini,3,0.63,3.230,0.15,0,0.009145,0.065
+m3c,mini,3,0.63,3.230,0.2,0,0.013652,0.065
+m3c,mini,3,0.63,3.230,0.3,0,0.017095,0.065
+m3c,mini,3,0.63,3.230,0.6,0.012472,0.015711,0.065
+s042,mini,3,0.65,3.185,0.03,,none,0.066
+s042,mini,3,0.65,3.185,0.15,0,0.007604,0.066
+s042,mini,3,0.65,3.185,0.2,0,0.011887,0.066
+s042,mini,3,0.65,3.185,0.3,0,0.015914,0.066
+s042,mini,3,0.65,3.185,0.6,0.010358,0.014570,0.066
+sol_m1,solitonic,1,0.2406,2.839,0.0352,,none,0.075
+sol_m2,solitonic,2,0.2244,4.843,0.0206,,none,0.051
+sol_m2c,solitonic,2,0.18,6.934,0.0144,,none,0.037
+sol_m3,solitonic,3,0.25,5.494,0.0182,,none,0.048
+sol_m3c,solitonic,3,0.1724,9.877,0.0101,,none,0.027
+sol_m4,solitonic,4,0.25,7.073,0.0141,,none,0.040
+w5032,mini,3,0.50316,3.466,0.05,0,0.012369,
+w5032,mini,3,0.50316,3.466,0.1,0,0.021200,

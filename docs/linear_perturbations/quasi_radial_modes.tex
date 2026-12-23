@@ -125,8 +125,24 @@ violation.
 Two optional terms help to separate physical from unphysical eigenvalues. A gauge source $\beta$ replaces the
 condition $V_b=0$ by $V_b=\beta\,h_{bt}$ in Eq.~\eqref{eq:reduced}, and constraint damping (Gundlach et al.) adds
 $\gamma\,(n_aV_b+n_bV_a-g_{ab}n^cV_c)$ to $E_{ab}$, with $n_a=-\alpha\,\delta_a^t$. Physical frequencies depend on
-neither, whereas pure-gauge modes move with $\beta$ and constraint-violating modes with $\gamma$. The matter
-equation always keeps the true $V_b$.
+neither, whereas constraint-violating modes move with $\gamma$. The matter equation always keeps the true $V_b$.
+
+\paragraph{Residual gauge modes.} The condition $V_b=0$ does not fix the gauge. For $h_{ab}=\nabla_a\xi_b+\nabla_b\xi_a$ one has
+$V_b=\Box\xi_b+R_b{}^c\xi_c$, so every solution of
+\begin{equation}\label{eq:residual}
+  \Box\xi_b+R_b{}^{c}\xi_c=0
+\end{equation}
+gives a solution $(h,\delta\Psi)=(\mathcal L_\xi g,\mathcal L_\xi\Psi_0)$ of the full linearised system with $V_b=0$ exactly.
+On compact stars Eq.~\eqref{eq:residual} has outgoing solutions with $\mathrm{Im}\,\chi>0$ (Sec.~\ref{sec:osc}). These have no
+constraint violation, do not depend on $\gamma$, converge with resolution, and at $\beta=0.05$ move by only $5\times10^{-4}$, so none of the
+tests above removes them. Two further tests do. (i) Eq.~\eqref{eq:residual} contains only the background metric and four unknowns, and is
+solved on the same grid as a separate quadratic eigenproblem (\texttt{gauge\_modes.py}); a mode of the full system at one of its eigenvalues is a gauge mode.
+(ii) The vector $\xi_b$ that minimises $\|h-\mathcal L_\xi g\|$ is found by least squares, and the relative
+misfit is quoted as the \emph{gauge misfit} (\texttt{gauge\_content.py}). It vanishes for a gauge mode and is of order one for a physical mode.
+Without damping a gauge mode shows up as a close pair. The violation $V_b$ then obeys the same equation as $\xi_b$, so the eigenvalue is doubled in the full system and nearly
+defective, and truncation error $\epsilon$ splits it by an amount of order $\epsilon^{1/2}$ about the true value. For mini $m=3$ at $\omega=0.57$, $(N_s,N_\theta)=(100,12)$, the full system has
+$0.063519+0.022400i$ and $0.062613+0.020853i$ (gauge misfit $0.012$ each), with mean $0.06307+0.02163i$; Eq.~\eqref{eq:residual} gives $0.06304+0.02169i$.
+At $\gamma=0.05$ a single mode remains at $0.063039+0.021695i$, with misfit below $10^{-3}$. A light damping is therefore useful when comparing with Eq.~\eqref{eq:residual}.
 
 \subsection{Matter sector: general structure}
 
@@ -472,7 +488,7 @@ own (Secs.~\ref{sec:proca} and \ref{sec:dirac}), as does the odd-parity sector (
 \section{Spectral structure: real, imaginary and complex frequencies}\label{sec:spectral}
 
 This section explains why the fundamental $k=0$ mode is (to good accuracy) purely real or purely
-imaginary, while other $k=0$ modes can become complex and grow. It is an argument, not a theorem
+imaginary, and how other $k=0$ modes can become complex and grow. It is an argument, not a theorem
 proved for our discretised operator. It uses only symmetries that the three matter models share; statements that
 rest on scalar-field results are marked as such. The checks we have made are listed at the end.
 
@@ -525,26 +541,40 @@ under $\chi\to-\chi$, $-\chi^*$ and $\chi^*$.
   Chandrasekhar--Friedman--Schutz instabilities. Near onset $\mathrm{Im}\,\chi$ is linear in
   $\omega_c-\omega$, and no second mode is involved.
 \end{enumerate}
-The growing $k=0$ modes of compact scalar stars (Sec.~\ref{sec:osc}) cross the real axis linearly,
-with no partner mode merging, at $\omega_c$ after light-ring-trapped modes appear (light-ring onset 0.789 for mini $m=3$, $\omega_c=0.674$) and before any
-ergoregion. That fits route 2: a light-ring-trapped mode whose energy changes sign, driven by
-radiation. We have not computed the canonical energy of the mode across $\omega_c$; doing so would
-test this directly. The lobe-exchange modes of dipolar stars (Sec.~\ref{sec:dipolar}), by contrast, come as
-quartets with decaying partners, which is the structure of route 1.
+The lobe-exchange modes of dipolar stars (Sec.~\ref{sec:dipolar}) come as quartets with decaying partners, which is the structure
+of route 1. No physical $k=0$ mode has been found that follows route 2. The growing $k=0$ modes of compact mini and quartic stars, which cross the
+real axis singly and were earlier assigned to this route, are residual gauge modes (Sec.~\ref{sec:osc}): Eq.~\eqref{eq:residual} is a wave
+equation in its own right with outgoing boundary conditions, so its eigenvalues are not bound by the symmetries above.
 
 \paragraph{The fundamental is only approximately real.} A real $\chi\neq0$ at $k=0$ can still
-radiate gravitational waves at quadrupole order (matter radiation is blocked below $\mu-\omega$). The
-traced scalar fundamentals do carry a small negative $\mathrm{Im}\,\chi$, from about $-10^{-6}$ for diffuse
-stars to $-2\times10^{-5}$ for compact ones, increasing with compactness. This fits weak
-gravitational-wave damping. The outer boundary of the mode grid also absorbs, and we have not
-separated the two contributions.
+radiate gravitational waves at quadrupole order (matter radiation is blocked below $\mu-\omega$). To separate this from absorption at the
+outer boundary, the undamped $m=2$ mini fundamental was computed with three outer radii, and the flux $F_{\rm TT}$ of the
+transverse-traceless part of $h_{ab}$ was compared with the canonical energy $E_{\rm c}$ of the mode inside $r$,
+for which $\mathrm{Im}\,\chi=-F/(2|E_{\rm c}|)$ holds identically:
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+& $R=60$ & $R=150$ & $R=300$\\
+\midrule
+$\omega=0.80$, $\mathrm{Re}\,\chi$ & $0.022536$ & $0.022539$ & $0.022538$\\
+\quad $\mathrm{Im}\,\chi$ & $+2.3\times10^{-6}$ & $-4.7\times10^{-7}$ & $-3.7\times10^{-7}$\\
+\quad $-F_{\rm TT}/2|E_{\rm c}|$ & $-3.4\times10^{-7}$ & $-3.6\times10^{-7}$ & $-3.7\times10^{-7}$\\
+$\omega=0.65$, $\mathrm{Re}\,\chi$ & $0.012121$ & $0.012117$ & $0.012116$\\
+\quad $\mathrm{Im}\,\chi$ & $+4\times10^{-7}$ & $+7\times10^{-9}$ & $-2.0\times10^{-9}$\\
+\quad $-F_{\rm TT}/2|E_{\rm c}|$ & $-4\times10^{-10}$ & $-1.1\times10^{-9}$ & $-1.3\times10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $R=300$ the eigenvalue agrees with the flux and the damping is gravitational. The damping time is
+$2.7\times10^6/\mu$ at $\omega=0.80$ and of order $10^9/\mu$ at $0.65$. At $R=60$ the boundary lies in the near zone; its effect is ten
+times larger at $\omega=0.80$, dominates completely at $0.65$, and can have either sign. The values $|\mathrm{Im}\,\chi|=10^{-6}$--$2\times10^{-5}$ of the traced
+fundamentals, computed with $R\le150$, are therefore upper limits set by the boundary and not damping rates.
 
 \paragraph{Checks so far (scalar stars).} (i) Every reported eigenvalue comes with its $-\chi^*$ partner when the
 search window covers it (e.g.\ box modes $\pm0.0106-0.0208i$). (ii) Of 130 real fundamentals, 125 have
 $|\mathrm{Im}\,\chi|/\mathrm{Re}\,\chi<10^{-3}$; the other five are the most compact stars of their
 families (largest: quartic $m=4$, $\omega=0.52$, $2\times10^{-2}$, where the background is least
-accurate). (iii) At mini $m=3$, $\omega=0.57$, the growing mode $0.063134+0.021652i$ has no mirror
-$\chi^*$ among the modes found near it (search window $\mathrm{Re}\,\chi>0$ only).
+accurate).
 
 \section{Results: overview and adopted values}\label{sec:adopted}
 
@@ -563,32 +593,35 @@ stated per family.
 
 \begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Linear stability of the families computed. ``Turning point'': $\omega$ at $M_{\max}$, where the $k=0$ fundamental passes
-through $\chi=0$. ``Oscillatory'': onset of a complex growing $k=0$ mode. ``Growing $k\ne0$'': sectors with a growing
+through $\chi=0$. ``Other $k=0$'': growing physical $k=0$ modes apart from the fundamental; ``gauge'' marks families whose growing solutions
+were identified as residual gauge modes (Sec.~\ref{sec:osc}; solitonic: Sec.~\ref{sec:solitonic_csd3}). ``Growing $k\ne0$'': sectors with a growing
 mode; a dash means that none was found, and sectors not listed as searched were not computed.}\label{tab:overview}\smallskip
 \begin{tabular}{llll}
 \toprule
-family & turning point & oscillatory $k=0$ & growing $k\neq0$ (sectors searched)\\
+family & turning point & other $k=0$ & growing $k\neq0$ (sectors searched)\\
 \midrule
-mini $m=1$ & 0.7726 & none seen & $k=1,2$ (1--3)\\
+mini $m=1$ & 0.7726 & none seen & $k=1,2$ (1--4)\\
 mini $m=2$ & 0.6255 & none at 0.63 & $k=1$--$3$ (1--4)\\
-mini $m=3$--$6$ & none for $\omega\ge0.55$ & 0.674, 0.667, 0.660, 0.720 & $1\le k\le m+1$ (1 to $m+2$)\\
-quartic $m=1$ & 0.7828 & not searched & $k=2$, weak below $\omega=0.9$ (2)\\
-quartic $m=2$ & 0.7018 & not searched & $k=2$ (2)\\
-quartic $m=3$ & 0.5807 & 0.601 (tentative) & $k=2$ (2)\\
-quartic $m=4$--$6$ & none for $\omega\ge0.52$ & 0.676, 0.663, 0.720 & $k=2$ (2)\\
+mini $m=3$--$6$ & none for $\omega\ge0.50$ & none (gauge) & $1\le k\le m+1$ (1 to $m+2$)\\
+quartic $m=1$ & 0.7828 & not searched & $k=1$; $k=2$, weak below $\omega=0.9$ (1--3)\\
+quartic $m=2$ & 0.7018 & not searched & $k=1$--$3$ (1--4)\\
+quartic $m=3$ & 0.5807 & none (gauge) & $k=1$--$4$ (1--5)\\
+quartic $m=4$; $5$, $6$ & none for $\omega\ge0.52$ & none (gauge) & $k=1$--$5$ (1--5); $k=2$ (2)\\
 quartic, strong coupling & not reached & none seen & none for suitable $\lambda$ (Table~\ref{tab:quench})\\
-solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$, and near $M_{\max}$ (2)\\
-solitonic $m=2,3$ & 0.1289, 0.1174 ($\chi=0$ unchecked) & unresolved & $k=2$: $\omega\ge0.25$, $\ge0.45$ (2)\\
-solitonic $m=4,5$ & not checked & unresolved & $k=2$ at 0.70 (2)\\
+solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$, and near $M_{\max}$ (1--3)\\
+solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\ge0.25$; $k=3$ at 0.50 (1--3)\\
+solitonic $m=3$ & 0.1174 (unchecked) & mostly gauge & $k=2$: $\omega\ge0.45$ (2)\\
+solitonic $m=4,5$ & not checked & mostly gauge & $k=2$: $\omega\ge0.50$, $\ge0.60$ (2)\\
 Proca $m=1$ & 0.5500 & none & --- (1--4)\\
 Proca $m=2$ & none for $\omega\ge0.50$ & none & $k=1,2$ (1--4)\\
 Proca $m=3$ & none for $\omega\ge0.40$ & not confirmed & $k=1,3$ (1--4)\\
-Proca $m=4$ & none for $\omega\ge0.40$ & not confirmed & $k=2,3,4$; $k=1$ unresolved (1--4)\\
-Proca $m=5$ & none for $\omega\ge0.40$ & not confirmed & $k=1$--$4$ (1--4)\\
+Proca $m=4$ & none for $\omega\ge0.40$ & not confirmed & $k=2,3,4$; $k=1$ unresolved (1--5)\\
+Proca $m=5$ & none for $\omega\ge0.40$ & not confirmed & $k=1$--$5$ (1--6)\\
 Proca $m=6$ & none for $\omega\ge0.40$ & not confirmed & $k=1$; $k=2$--$4$ tentative (1--4)\\
 Dirac $m=\tfrac12$ & 0.7942 & none & --- (2)\\
-Dirac $m=\tfrac32$ & 0.6180 & none & $k=2$ (2)\\
-Dirac $m=\tfrac52$--$\tfrac92$ & none for $\omega\ge0.50$ & none seen & $k=2$ (2)\\
+Dirac $m=\tfrac32$ & 0.6180 & none & $k=1,2$ (1--3)\\
+Dirac $m=\tfrac52$ & none for $\omega\ge0.50$ & none seen & $k=1$--$3$ (1--4)\\
+Dirac $m=\tfrac72$, $\tfrac92$ & none for $\omega\ge0.50$ & none seen & $k=2$ (2)\\
 Dirac $m=\tfrac{11}2$ & not checked & none seen & $k=2$ (2)\\
 \midrule
 dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 if spinning (Sec.~\ref{sec:dipolar})\\
@@ -613,7 +646,7 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
 \includegraphics[width=\textwidth]{figures/current_k0.pdf}
 \caption{Adopted $\chi^2$ of the $k=0$ fundamental against $\omega$. Points are computed stars and lines only guide the
 eye. Panels are cut at negative $\chi^2$, where the mode grows as $e^{|\chi|t}$. Mini $m=1$ is shown to $\omega\approx0.73$ past
-$M_{\max}$ here and in full in Fig.~\ref{fig:m1overtone}. Values past the light ring of solitonic $m\ge2$ stars, which are not
+$M_{\max}$ here and in full in Fig.~\ref{fig:m1overtone}. Apart from $m=2$ at $\omega=0.15$ and $M_{\max}$, values past the light ring of solitonic $m\ge2$ stars, which are not
 converged, are left out.}\label{fig:current_k0}
 \end{figure}
 
@@ -688,42 +721,109 @@ $m$ & $\omega$: $\chi$\\
 \end{center}
 Entries at $\omega\le0.75$ are the undamped sixth-order re-trace and do not change with $N_\theta$ or the radial map. Those at
 $\omega\ge0.80$ are fourth-order finite-difference values, low by at most about $0.5\%$. For $m=2$, $\chi^2=0$ at $\omega=0.6250$ against
-$M_{\max}$ at $0.6255$. For $m\ge3$ there is no mass maximum in the range covered and the fundamental stays real.
+$M_{\max}$ at $0.6255$. For $m\ge3$ there is no mass maximum in the range covered and the fundamental stays real, for $m=3$ down to
+$\omega=0.50$ ($0.01676$, $0.01595$, $0.01507$, $0.01408$, $0.01292$ and $0.01143$ at $\omega=0.55$ to $0.50$ in steps of $0.01$).
 
 \paragraph{Comparison with evolutions.} The difference of 2DChombo evolutions perturbed by $\pm0.5\%$ oscillates at the same
 frequencies to 0.1--0.4\%: $0.01174$, $0.0203$ and $0.02425$ for $m=1$ at $\omega=0.95$, $0.90$ and $0.85$; $0.01514$ and $0.02251$ for $m=2$ at $0.90$
 and $0.80$; $0.01613$ for $m=3$ at $0.85$.
 
-\subsection{Mini and quartic stars: oscillatory $k=0$ instability}\label{sec:osc}
+\subsection{Mini and quartic stars: the oscillatory $k=0$ modes are gauge modes}\label{sec:osc}
 
-Every mini and quartic family without a mass maximum has a complex $k=0$ mode, distinct from the fundamental, that crosses the
-real axis as the star becomes compact. Quartic $m=3$, which does have a mass maximum, tentatively has one too:
-\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lllll}
+Compact mini and quartic stars with $m\ge3$ have complex $k=0$ solutions with $\mathrm{Im}\,\chi>0$, which set in singly at
+$\omega\approx0.66$--$0.68$ for $m=3$--$5$. They were first taken for a radiation-driven instability of the star. They are solutions of the
+residual gauge equation~\eqref{eq:residual} and carry no physical perturbation.
+\begin{itemize}
+\item \emph{Spectrum.} Equation~\eqref{eq:residual}, solved without the Einstein or matter equations, reproduces the growing modes along
+  every family in which they were traced (Fig.~\ref{fig:gauge_k0}). At $\omega=0.60$:
+\begin{center}\small
+\begin{tabular}{lll}
 \toprule
-family & onset $\omega_c$ & $\mathrm{Re}\,\chi$ at onset & $\chi$ at $\omega=0.60$ & light ring / ergoregion onset\\
+ & Eq.~\eqref{eq:residual} & full system\\
 \midrule
-mini $m=3$ & 0.674 & 0.082 & $0.0702+0.0165i$ (interpolated) & 0.789 / 0.638\\
-mini $m=4$ & 0.667 & 0.063 & $0.0545+0.0106i$ & 0.819 / 0.640\\
-mini $m=5$ & 0.660 & 0.051 & $0.0447+0.0075i$ & 0.828 / 0.642\\
-mini $m=6$ & 0.720 & 0.139 & $0.1247+0.0070i$ & 0.829 / 0.644\\
-quartic $m=3$ (tentative) & 0.601 & 0.117 & $0.1168+0.0006i$ & 0.796 / 0.642\\
-quartic $m=4$ & 0.676 & 0.061 & $0.0519+0.0124i$ & 0.809 / 0.642\\
-quartic $m=5$ & 0.663 & 0.048 & $0.0428+0.0088i$ & 0.821 / 0.642\\
-quartic $m=6$ & 0.720 & 0.137 & $0.1213+0.0083i$ & 0.830 / 0.644\\
+mini $m=3$ ($\omega=0.59$) & $0.068072+0.018376i$ & $0.068076+0.018375i$\\
+mini $m=4$ & $0.054542+0.010624i$ & $0.054529+0.010620i$\\
+mini $m=5$ & $0.044621+0.007465i$ & $0.044653+0.007488i$\\
+quartic $m=4$ & $0.051943+0.012374i$ & $0.051937+0.012376i$\\
+quartic $m=5$ & $0.042774+0.008759i$ & $0.042797+0.008765i$\\
 \bottomrule
 \end{tabular}
 \end{center}
-\begin{itemize}
-\item In every family except quartic $m=3$, the onset lies after the first light ring and before the ergoregion, so an ergoregion
-  is not needed. $\mathrm{Im}\,\chi$ grows linearly in $\omega_c-\omega$ and no second mode merges, which is the
-  radiation-driven route of Sec.~\ref{sec:spectral}. Quartic $m=3$ is the exception: its onset is past the ergoregion onset.
-\item The mode is mostly metric (scalar share about 1\% for $m=3$). Compact $m\ge5$ stars carry several such modes, and the
-  table follows one.
-\item These values use constraint damping $\gamma=0.2$, which biases $\mathrm{Im}\,\chi$ by $10^{-4}$--$10^{-3}$, and fourth-order
-  stencils. They have not been repeated undamped at sixth order.
-\item Evolutions of the mini $m=3$ star at $\omega=0.6287$ grow at a rate $\approx0.013$, against $0.0103$ here.
+\item \emph{Eigenvectors.} For mini $m=3$ at $\omega=0.57$ the gauge misfit of the mode is $0.002$ in the metric and $0.001$ in the scalar field. For the
+  $k=0$ fundamental and the $k=2$ mode of the same star the metric misfit is $0.40$ and $0.62$.
+\item \emph{Flux.} The transverse-traceless flux of the mode falls off as $r^{-2}$, so it radiates no gravitational waves.
 \end{itemize}
+Three entries of the earlier table have no match in Eq.~\eqref{eq:residual}: the higher-frequency modes of mini $m=6$ ($0.1247+0.0070i$ at $\omega=0.60$),
+quartic $m=6$ ($0.1213+0.0083i$) and quartic $m=3$ ($0.1168+0.0126i$ at $\omega=0.58$), all obtained at fourth order with $\gamma=0.2$. In sixth-order runs, with and without damping, no growing mode is
+found within $0.03$ of the mini $m=6$ value or near the quartic $m=3$ value; the closest growing solutions of quartic $m=3$ are gauge modes. These two entries
+are withdrawn. The quartic $m=6$ entry was not recomputed and is regarded as unconfirmed. For quartic $m=4$ at $\omega=0.56$ every oscillatory growing mode with $\mathrm{Re}\,\chi<0.31$ has a gauge misfit
+$\le0.002$.
+
+
+Purely growing solutions with a gauge misfit of $0.25$--$0.4$ also turn up at the most compact stars. For mini $m=3$ at $\omega=0.50$ the faster ones
+($0.0114i$ undamped, $0.0081i$ and $0.0283i$ with $\gamma=0.2$, all at $R=60$) are absent at $R=30$ and $R=150$, and those of quartic $m=4$ at $\omega=0.56$ ($0.0062i$ and $0.0187i$ with $\gamma=0.2$, $R=60$) are absent undamped at $R=100$. They are artefacts of the outer boundary.
+What remains is a pair at $\pm0.0018i$, $\pm0.0015i$ and $\pm0.0016i$ on grids with $N_s=100$, $120$ and $140$, that is
+$|\chi^2|\approx3\times10^{-6}$ against $1.3\times10^{-4}$ for the fundamental. We read it as the zero mode of the family (a change of phase and of $\omega$ along the sequence), which has $\chi=0$ in the
+continuum and is split by truncation error, and not as an instability.
+
+\paragraph{Relation to the evolutions: a constraint-violating mode.}\label{par:constraint_mode} The 2DChombo evolutions of the mini $m=3$ stars at $\omega=0.6287$ and
+$0.5032$ were earlier read as unstable. Neither star shows a physical $k=0$ instability. The pair difference at $\omega=0.6287$ is the first half of an
+oscillation with $\chi\approx0.019$--$0.021$, the frequency of the stable fundamental ($0.0208$, interpolated). The growth at $\omega=0.5032$ is
+exponential and linear in the kick, but it belongs to the constraint violation of the free evolution. The divergence of the Z4 equations with damping $\kappa_1$
+(covariant form, $\kappa_1\to\kappa_1/\alpha$, $\kappa_2=0$) gives
+\begin{equation}\label{eq:constraint_mode}
+  \Box Z_b+R_b{}^cZ_c-\nabla^a\left(u_aZ_b+u_bZ_a\right)=0,\qquad u_a=\frac{\kappa_1}{\alpha}\,n_a=-\kappa_1\nabla_at .
+\end{equation}
+For $\kappa_1=0$ this is Eq.~\eqref{eq:residual}, so a star with growing residual gauge modes also has growing constraint violation unless the damping
+removes it. Its least stable $k=0$ solutions on the $\omega=0.5032$ star are
+\begin{center}\small
+\begin{tabular}{lccccccc}
+\toprule
+$\kappa_1/\mu$ & 0 & 0.02 & 0.04 & 0.05 & 0.1 & 0.2 & 0.5\\
+\midrule
+$|\mathrm{Re}\,\chi|$ & 0.0421 & 0.0364 & 0.0251 & 0 & 0 & 0 & 0.0243\\
+$\mathrm{Im}\,\chi$ & $0.0272$ & $0.0134$ & $0.0014$ & $-0.0001$ & $0.0188$ & $0.0172$ & $0.0217$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The evolutions used $\kappa_1=0.1$, where $\|\mathcal H\|_2$ grows at the rate $0.0190$ over $120<\mu t<200$ against the predicted $0.0188$
+(Fig.~\ref{fig:constraint_mode}), and the stars collapse near $\mu t=300$. With $\kappa_1=0.05$, where Eq.~\eqref{eq:constraint_mode} has no growing
+solution, and $dx=1/32$, the constraint violation decreases, $\min\chi_{\rm c}$ (the conformal factor) stays within $0.5\%$ of its initial value up to $\mu t=256$, and the
+pair difference turns over at $\mu t\approx216$. Less than one period is covered, so the frequency is not yet measured: single-frequency fits give $0.017$--$0.022$, above the $0.0119$ of the linear fundamental, and the slowly decaying solution of Eq.~\eqref{eq:constraint_mode} may contaminate them. At $dx=1/16$ and $\kappa_1=0.05$ a slow drift driven by truncation error remains, and the
+star is lost only near $\mu t=450$. More damping is therefore not safer on compact stars: the solutions for $\kappa_1\ge0.07$ grow again. At $\kappa_1=0.5$ and $1$
+the evolutions also grow, but their rates were not matched to single solutions of Eq.~\eqref{eq:constraint_mode}.
+
+Eq.~\eqref{eq:constraint_mode} assumes $\kappa_3=1$. For other values the evolution equation of $\hat\Gamma^i$ drops the part $W^i=Z^j\pd_j\beta^i$ (Cartesian
+components) of the Lie derivative along the shift, and $\kappa_1Z_b$ in Eq.~\eqref{eq:constraint_mode} is replaced by $\kappa_1Z_b-(1-\kappa_3)W_b$. With $\kappa_3=0$, as in
+the collapse runs, the $\omega=0.5032$ star has growing solutions at $\kappa_1=0.05$ and $0.1$, with $\mathrm{Im}\,\chi=0.0124$ and $0.0212$. Evolutions at $dx=1/16$ gave
+$\|\mathcal H\|_2$ growth rates of about $0.015$ (rising) and $0.0204$. For the less compact stars used in collapse runs, the largest $\kappa_1$ without a growing solution at $\kappa_3=0$ is
+\begin{center}\small
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{2}{c}{mini $m=3$} & \multicolumn{6}{c}{solitonic $m$}\\
+& & & 1 & 2 & 2 & 3 & 3 & 4\\
+\midrule
+$\omega$ & 0.63 & 0.65 & 0.241 & 0.224 & 0.18 & 0.25 & 0.172 & 0.25\\
+$\kappa_1^{\rm max}/\mu$ & 0.065 & 0.066 & 0.075 & 0.051 & 0.037 & 0.048 & 0.027 & 0.040\\
+$\kappa_1^{\rm max}M$ & 0.21 & 0.21 & 0.21 & 0.25 & 0.26 & 0.26 & 0.26 & 0.29\\
+\bottomrule
+\end{tabular}
+\end{center}
+so $\kappa_1=0.1/M$ is safe for all of them. At $\kappa_1=0.3$ and $0.6$ the two mini stars have $\mathrm{Im}\,\chi\approx0.016$. These numbers hold for the
+stationary star only, not during collapse.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/constraint_mode_m3.pdf}
+\caption{2DChombo evolutions of the mini $m=3$ star at $\omega=0.5032$. Left: relative difference of the minimum of the conformal factor between runs with the scalar field
+rescaled by $1\pm\epsilon$, $\epsilon=10^{-4}$, divided by $\epsilon$; $dx=1/16$ unless stated. Right: $L^2$ norm of the Hamiltonian constraint. The dashed line has the growth rate predicted by
+Eq.~\eqref{eq:constraint_mode} for $\kappa_1=0.1$.}\label{fig:constraint_mode}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/gauge_k0.pdf}
+\caption{Growing $k=0$ modes of the full linearised system (symbols) and eigenvalues of the residual gauge equation~\eqref{eq:residual}
+alone (lines), for compact mini and quartic stars.}\label{fig:gauge_k0}
+\end{figure}
 
 \subsection{Mini stars: non-axisymmetric modes}\label{sec:nonaxi_mini}
 
@@ -743,6 +843,41 @@ $m$ & most unstable sector & $\mathrm{Im}\,\chi$ (at $\omega$) & bar mode $k=2$ 
 \bottomrule
 \end{tabular}
 \end{center}
+\paragraph{Compact stars.} The growing modes were followed below $\omega=0.61$ by eigenvector overlap (undamped, sixth order, $N_s=120$,
+$N_\theta=12$ to 18). For $m\le5$ every sector $1\le k\le m+1$ still grows at the last star of each trace. For $m=6$ only $k=1$ and $2$ are
+resolved: in $k=3$, $6$ and $7$ the gauge violation exceeds $0.1$ at $N_\theta=16$--$18$ ($k=3$ also at $N_s=140$). In $k=6$ and $7$ a growing mode lies within $3\%$ of the adopted
+$\omega=0.62$ value, but it is not followed below.
+\begin{center}\small
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{0.78\textwidth}}
+\toprule
+$m$ & $k$ & $\omega$: $\chi$\\
+\midrule
+2 & 1 & 0.60:~\mbox{$-0.1494+0.0452i$}; 0.56:~\mbox{$-0.1731+0.0424i$}; 0.54:~\mbox{$-0.1876+0.0386i$}\\
+2 & 2 & 0.60:~\mbox{$-0.2264+0.0347i$}; 0.56:~\mbox{$-0.2884+0.0307i$}; 0.54:~\mbox{$-0.3307+0.0272i$}\\
+2 & 3 & 0.60:~\mbox{$-0.3682+0.0438i$}; 0.56:~\mbox{$-0.4542+0.0411i$}; 0.54:~\mbox{$-0.5105+0.0371i$}\\
+3 & 1 & 0.60:~\mbox{$-0.0983+0.0330i$}; 0.56:~\mbox{$-0.1079+0.0317i$}; 0.52:~\mbox{$-0.1174+0.0281i$}; 0.50:~\mbox{$-0.1218+0.0253i$}\\
+3 & 2 & 0.60:~\mbox{$-0.1313+0.0227i$}; 0.56:~\mbox{$-0.1558+0.0223i$}; 0.52:~\mbox{$-0.1837+0.0201i$}; 0.50:~\mbox{$-0.1992+0.0181i$}\\
+3 & 3 & 0.60:~\mbox{$-0.2337+0.0393i$}; 0.56:~\mbox{$-0.2685+0.0378i$}; 0.52:~\mbox{$-0.3057+0.0334i$}; 0.50:~\mbox{$-0.3253+0.0299i$}\\
+3 & 4 & 0.60:~\mbox{$-0.3053+0.0387i$}; 0.56:~\mbox{$-0.3528+0.0377i$}; 0.52:~\mbox{$-0.4037+0.0336i$}; 0.50:~\mbox{$-0.4306+0.0302i$}\\
+4 & 1 & 0.60:~\mbox{$-0.0739+0.0259i$}; 0.56:~\mbox{$-0.0798+0.0250i$}; 0.52:~\mbox{$-0.0852+0.0226i$}; 0.50:~\mbox{$-0.0875+0.0209i$}\\
+4 & 2 & 0.60:~\mbox{$-0.1238+0.0296i$}; 0.56:~\mbox{$-0.1373+0.0286i$}; 0.52:~\mbox{$-0.1507+0.0260i$}; 0.50:~\mbox{$-0.1571+0.0239i$}\\
+4 & 3 & 0.60:~\mbox{$-0.1725+0.0349i$}; 0.56:~\mbox{$-0.1941+0.0334i$}; 0.52:~\mbox{$-0.2157+0.0301i$}; 0.50:~\mbox{$-0.2265+0.0276i$}\\
+4 & 4 & 0.60:~\mbox{$-0.2253+0.0380i$}; 0.56:~\mbox{$-0.2544+0.0365i$}; 0.52:~\mbox{$-0.2838+0.0329i$}; 0.50:~\mbox{$-0.2985+0.0302i$}\\
+4 & 5 & 0.60:~\mbox{$-0.2777+0.0367i$}; 0.56:~\mbox{$-0.3147+0.0360i$}; 0.52:~\mbox{$-0.3521+0.0330i$}; 0.50:~\mbox{$-0.3708+0.0305i$}\\
+5 & 1 & 0.60:~\mbox{$-0.0594+0.0213i$}; 0.58:~\mbox{$-0.0615+0.0210i$}; 0.56:~\mbox{$-0.0636+0.0205i$}; 0.54:~\mbox{$-0.0655+0.0198i$}; 0.52:~\mbox{$-0.0672+0.0188i$}\\
+5 & 2 & 0.60:~\mbox{$-0.0985+0.0252i$}; 0.58:~\mbox{$-0.1035+0.0248i$}; 0.56:~\mbox{$-0.1084+0.0241i$}; 0.54:~\mbox{$-0.1132+0.0230i$}; 0.52:~\mbox{$-0.1179+0.0216i$}\\
+5 & 3 & 0.60:~\mbox{$-0.1363+0.0309i$}; 0.58:~\mbox{$-0.1440+0.0302i$}; 0.56:~\mbox{$-0.1517+0.0292i$}; 0.54:~\mbox{$-0.1592+0.0277i$}; 0.52:~\mbox{$-0.1665+0.0257i$}\\
+5 & 4 & 0.60:~\mbox{$-0.1781+0.0353i$}; 0.58:~\mbox{$-0.1884+0.0347i$}; 0.56:~\mbox{$-0.1986+0.0336i$}\\
+5 & 5 & 0.58:~\mbox{$-0.2332+0.0362i$}; 0.55:~\mbox{$-0.2527+0.0347i$}; 0.52:~\mbox{$-0.2718+0.0321i$}\\
+5 & 6 & 0.60:~\mbox{$-0.2616+0.0354i$}; 0.58:~\mbox{$-0.2775+0.0353i$}; 0.56:~\mbox{$-0.2933+0.0348i$}; 0.54:~\mbox{$-0.3090+0.0338i$}; 0.52:~\mbox{$-0.3245+0.0322i$}\\
+6 & 1 & 0.60:~\mbox{$-0.0497+0.0179i$}; 0.58:~\mbox{$-0.0514+0.0176i$}; 0.56:~\mbox{$-0.0530+0.0171i$}; 0.54:~\mbox{$-0.0544+0.0163i$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+$\mathrm{Im}\,\chi$ peaks between $\omega\approx0.60$ and $0.56$ and then decreases, by up to $30\%$ at $\omega=0.50$, while the pattern frequency keeps
+increasing. None of these modes coincides with a residual gauge mode.
+
+
 So the bar mode is the most unstable one only for $m=1$. For $m=2$ a second, untraced bar mode is slightly faster than the
 tabulated branch at $\omega\le0.635$ ($-0.2347+0.0381i$ at $0.62$). These modes converge much faster than the $k=0$ fundamental, and the growth
 rates hold to about $5\times10^{-5}$.
@@ -752,9 +887,8 @@ $-0.110382+0.033121i$ at $\omega=0.95$, $0.90$, $0.85$ and $0.80$. At $\omega=0.
 $1.8\times10^{-2}$ at $\omega=0.897$ in the 3D evolutions of Siemonsen \& East (PRD 103, 044022 (2021)).
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth]{figures/ksectors_mini.png}
-\caption{Mini families: growth rates in the sectors $k=1$ and $3\le k\le m+1$ (solid, markers) and of the $k=2$ branches
-(dashed).}\label{fig:ksectors}
+\includegraphics[width=\textwidth]{figures/mini_ksectors.pdf}
+\caption{Mini families, $m=2$--6: growth rates of the traced modes in the sectors $1\le k\le m+1$. The dashed line is the second $k=2$ branch.}\label{fig:ksectors}
 \end{figure}
 
 \subsection{Quartic stars}\label{sec:quartic}
@@ -766,24 +900,40 @@ Values are for $\lambda=100$ unless stated; stronger coupling is treated at the 
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-1 & 0.90:~0.02050; 0.875:~0.02320; 0.85:~0.02431; 0.825:~0.02307; 0.80:~0.01738; 0.79:~0.01200; 0.78:~$0.00782i$; 0.775:~$0.01356i$; 0.77:~$0.01794i$; 0.76:~$0.02548i$; 0.75:~$0.03250i$; 0.73:~$0.04682i$; 0.71:~$0.06346i$\\[2pt]
-2 & 0.92:~0.01268; 0.88:~0.01714; 0.84:~0.02001; 0.80:~0.02088; 0.76:~0.01900; 0.73:~0.01464; 0.71:~0.00834; 0.70:~$0.00411i$; 0.69:~$0.01060i$; 0.68:~$0.01471i$; 0.66:~$0.02113i$; 0.63:~$0.02872i$; 0.60:~$0.03434i$\\[2pt]
-3 & 0.90:~0.01185; 0.85:~0.01577; 0.80:~0.01812; 0.75:~0.01871; 0.70:~0.01736; 0.66:~0.01468; 0.62:~0.01020; 0.60:~0.00679; 0.58:~$0.00293i$; 0.57:~$0.00578i$; 0.56:~$0.00746i$; 0.54:~$0.00930i$\\[2pt]
-4 & 0.90:~0.00971; 0.85:~0.01314; 0.80:~0.01552; 0.75:~0.01681; 0.72:~0.01706; 0.70:~0.01702; 0.68:~0.01681; 0.66:~0.01643; 0.64:~0.01589; 0.62:~0.01520; 0.60:~0.01436; 0.58:~0.01336; 0.55:~0.01157; 0.52:~0.00960\\[2pt]
-5 & 0.90:~0.00822; 0.85:~0.01122; 0.80:~0.01344; 0.75:~0.01487; 0.72:~0.01535; 0.70:~0.01552; 0.68:~0.01556; 0.66:~0.01548; 0.64:~0.01528; 0.62:~0.01495; 0.60:~0.01450; 0.58:~0.01392; 0.55:~0.01278; 0.52:~0.01132\\[2pt]
-6 & 0.90:~0.00711; 0.85:~0.00977; 0.80:~0.01181; 0.75:~0.01322; 0.72:~0.01376; 0.70:~0.01399; 0.68:~0.01413; 0.66:~0.01416; 0.64:~0.01409; 0.62:~0.01391; 0.60:~0.01362; 0.58:~0.01321; 0.55:~0.01236; 0.52:~0.01120\\[2pt]
+1 & 0.90:~0.02050; 0.86:~0.02409; 0.82:~0.02241; 0.80:~0.01737; 0.79:~0.01200; 0.78:~$0.00781i$; 0.77:~$0.01794i$; 0.76:~$0.02548i$; 0.75:~$0.03250i$; 0.73:~$0.04682i$; 0.71:~$0.06345i$\\[2pt]
+2 & 0.90:~0.01509; 0.86:~0.01879; 0.82:~0.02073; 0.80:~0.02088; 0.78:~0.02035; 0.76:~0.01900; 0.74:~0.01651; 0.72:~0.01212; 0.70:~$0.00402i$; 0.68:~$0.01467i$; 0.66:~$0.02107i$; 0.64:~$0.02630i$; 0.62:~$0.03061i$; 0.60:~$0.03374i$; 0.58:~$0.03501i$\\[2pt]
+3 & 0.90:~0.01185; 0.85:~0.01577; 0.80:~0.01812; 0.75:~0.01872; 0.70:~0.01738; 0.66:~0.01472; 0.62:~0.01033; 0.60:~0.00709; 0.59:~0.00484; 0.58:~$0.00153i$; 0.57:~$0.00497i$; 0.56:~$0.00670i$; 0.54:~$0.00869i$; 0.52:~$0.01033i$; 0.50:~$0.03286i$\\[2pt]
+4 & 0.90:~0.00971; 0.85:~0.01314; 0.80:~0.01552; 0.75:~0.01682; 0.70:~0.01703; 0.65:~0.01621; 0.60:~0.01444; 0.55:~0.01178; 0.52:~0.00974; 0.50:~0.00804\\[2pt]
+5 & 0.90:~0.00822; 0.85:~0.01123; 0.80:~0.01345; 0.75:~0.01489; 0.70:~0.01554; 0.65:~0.01544; 0.60:~0.01458; 0.55:~0.01293; 0.52:~0.01150\\[2pt]
+6 & 0.90:~0.00711; 0.85:~0.00977; 0.80:~0.01183; 0.75:~0.01324; 0.70:~0.01403; 0.65:~0.01420; 0.60:~0.01371; 0.55:~0.01251; 0.52:~0.01138\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
-$\chi^2=0$ at $\omega=0.7830$, $0.7020$ and $0.5831$ for $m=1,2,3$, against $M_{\max}$ at $0.7828$, $0.7018$ and $0.5807$. For $m=4$--$6$ there
-is no mass maximum down to $\omega=0.52$. This table is still the fourth-order finite-difference one. The same method gave mini
-$m\ge2$ values that are low by $0.5$--$2\%$ at $\omega=0.65$--$0.60$ and $3$--$7\%$ at $0.55$, and by more close to $M_{\max}$, so the
-compact entries here should be expected to carry similar errors. That would also explain the offset of the $m=3$ zero.
+These are undamped sixth-order values ($N_s=110$--$120$, $N_\theta=12$--$16$, $R=60$); entries at $\omega\ge0.80$ that were not repeated are fourth-order ones.
+$\chi^2=0$ at $\omega=0.7830$, $0.7020$ and $0.5809$ for $m=1,2,3$, against $M_{\max}$ at $0.7828$, $0.7018$ and $0.5807$. For $m=4$--$6$ there
+is no mass maximum down to $\omega=0.52$ and the fundamental stays real.
+
 
 \paragraph{$k=2$.} The self-interaction almost removes the bar instability for $m=1$: $\mathrm{Im}\,\chi=0.0036$ at
 $\omega=0.90$, about $5\times10^{-5}$ at $0.875$--$0.825$, and no growing mode above $2\times10^{-4}$ at $0.80$--$0.73$, and $0.0006$ at $0.71$. It changes $m\ge2$
 much less at this coupling. The largest rates are $0.0391$, $0.0256$, $0.0234$, $0.0208$ and $0.0186$ for $m=2$--$6$, all at $\omega=0.58$--$0.60$.
-Other sectors have not been traced at $\lambda=100$.
+
+\paragraph{Other sectors at $\lambda=100$.} One star per family was searched for $m=1$--$4$ with Krylov sweeps at two or three shifts per sector:
+\begin{center}\small
+\begin{tabular}{llllll}
+\toprule
+$m$ & $\omega$ & $k=1$ & $k=3$ & $k=4$ & $k=5$\\
+\midrule
+1 & 0.80 & $-0.0835+0.0157i$ & none & & \\
+2 & 0.70 & $-0.0948+0.0306i$ & $-0.1859+0.0057i$ & none & \\
+3 & 0.70 & $-0.0688+0.0246i$ & $-0.1327+0.0181i$, $-0.1546+0.0097i$ & $-0.1797+0.0067i$ & none\\
+4 & 0.70 & $-0.0541+0.0204i$ & $-0.1114+0.0159i$, $-0.1036+0.0011i$ & $-0.1455+0.0157i$ & $-0.1753+0.0071i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+As for mini stars, every sector $1\le k\le m+1$ grows and $k=m+2$ does not (searched for $m\le3$). The $k=1$ mode survives the coupling best: at $m=1$ it grows at $0.016$ where the bar mode has practically gone, so
+$\lambda=100$ does not stabilise the $m=1$ star at $\omega=0.80$. The gauge misfit of these modes is $0.68$--$0.79$. Each $k=1$ sector also returns a pair
+$\chi\approx\pm0.002i$ with a gauge misfit below $10^{-3}$, the horizontal translation of the star; it is not an instability.
 
 \paragraph{Can the self-interaction remove every instability?}\label{par:quench}
 For the diffuse stars of any quartic family the problem reduces to the Gross--Pitaevskii--Poisson system, in which the
@@ -863,7 +1013,9 @@ $m$ & $\omega$: $\chi$\\
   side are uncertain by about 10\%.
 \item \emph{$m\ge2$}: undamped runs. Uncertainties are $\pm0.001$ for $m=4$ at $0.50$, and $\pm0.0006$ and $\pm0.0015$ for $m=5$ at $0.70$
   and $0.60$. Past the light ring ($\omega_{\rm LR}=0.30$, $0.40$, $0.48$, $0.55$ for $m=2$--$5$) trapped modes crowd the spectrum and the
-  fundamental is not resolved, so $\chi^2=0$ at $M_{\max}$ is unchecked. Indicative values there are in the data file only.
+  fundamental needs $N_s=300$--$400$, $N_\theta=24$--$32$. For $m=2$ this gives $0.0392$ ($\omega=0.20$), $0.0204$ ($0.15$, $\pm0.0015$ between backgrounds)
+  and $0.0068$ at $M_{\max}$ (Sec.~\ref{sec:solitonic_csd3}), so $\chi^2$ falls toward zero at the turning point. For $m\ge3$ the values are
+  indicative only.
 \item \emph{$m=6$}: no clean mode.
 \end{itemize}
 
@@ -876,20 +1028,32 @@ $m$ & $\omega$: $\chi^{(2)}$\\
 1 & 0.779:~\mbox{$-0.2590+0.2224i$}; 0.70:~\mbox{$-0.2093+0.1604i$}; 0.672:~\mbox{$-0.1933+0.1393i$}; 0.60:~\mbox{$-0.1581+0.0896i$}; 0.572:~\mbox{$-0.1455+0.0707i$}; 0.516:~\mbox{$-0.1220+0.0292i$}; 0.50:~\mbox{$-0.1126+0.0057i$}; 0.499:~\mbox{$-0.1099+0.0031i$}\\[2pt]
 2 & 0.70:~\mbox{$-0.2456+0.0608i$}; 0.60:~\mbox{$-0.1821+0.0604i$}; 0.50:~\mbox{$-0.1412+0.0482i$}; 0.45:~\mbox{$-0.1231+0.0411i$}; 0.40:~\mbox{$-0.1052+0.0341i$}; 0.35:~\mbox{$-0.0900+0.0261i$}; 0.30:~\mbox{$-0.0751+0.0177i$}; 0.25:~\mbox{$-0.0610+0.0098i$}\\[2pt]
 3 & 0.70:~\mbox{$-0.2417+0.0582i$}; 0.65:~\mbox{$-0.1839+0.0129i$}; 0.60:~\mbox{$-0.1525+0.0219i$}; 0.55:~\mbox{$-0.1368+0.0229i$}; 0.50:~\mbox{$-0.1187+0.0257i$}; 0.45:~\mbox{$-0.0998+0.0268i$}\\[2pt]
-4 & 0.70:~\mbox{$-0.1882+0.0576i$}\\[2pt]
+4 & 0.70:~\mbox{$-0.1884+0.0572i$}; 0.60:~\mbox{$-0.1414+0.0050i$}; 0.50:~\mbox{$-0.1068+0.0214i$}\\[2pt]
 5 & 0.70:~\mbox{$-0.1525+0.0504i$}\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
 The band ends at $\omega\approx0.49$ for $m=1$, between $0.25$ and $0.20$ for $m=2$, and between $0.45$ and $0.40$ for $m=3$, so the compact
-end is bar-stable for $m=2$, $3$. For $m=4$, growing modes at $\omega=0.60$ ($-0.135+0.016i$) and $0.50$ ($-0.160+0.030i$) are
-tentative. $m=6$ is unresolved. The $m=3$ value at $0.65$ falls below
+end is bar-stable for $m=2$, $3$. For $m=4$ the branch was followed at $N_\theta=24$ with the repaired linear solver (Sec.~\ref{sec:h_open1223}): it grows down to $\omega=0.50$ and
+is damped at $0.45$ ($-0.0982-0.0125i$). These values replace the earlier tentative ones at $0.60$ and $0.50$. For $m=5$ the growing branch is still present at $\omega=0.60$ ($-0.113+0.047i$, gauge violation $5\times10^{-2}$, tentative) and is lost at $0.50$; at $\omega=0.70$, $N_\theta=24$ gives $-0.1488+0.0562i$, which bounds the
+error of the tabulated value at about 10\%.
+$m=6$ is unresolved. The growth rate of $m=3$ dips at $\omega=0.65$, and that of $m=4$ at $0.60$; the overlap across the dip is low ($0.76$ for $m=4$), so each dip may be the avoided crossing of two branches. The $m=3$ value at $0.65$ falls below
 its neighbours and may belong to another branch. $\mathrm{Im}\,\chi$ is good to about 5\% for $m=3$ at $\omega\le0.50$ and to $0.001$ for $m=5$.
 
 Compact $m=1$ stars have a second, weak instability that is unrelated to this band: it appears near $\omega=0.16$ and
 reaches $\mathrm{Im}\,\chi\approx0.0013$ close to $M_{\max}$ ($0.0414+0.0013i$ at $0.140$, $0.0329+0.0009i$ at $0.132$; good to 15\%), without an
 ergoregion. Past $M_{\max}$ a strong one takes over: $0.0182+0.0165i$, $0.0103+0.0169i$ and $0.0012+0.0175i$ at $\omega=0.148$, $0.155$ and
-$0.163$. These modes have $\mathrm{Re}\,\chi>0$. Other sectors have not been computed.
+$0.163$. These modes have $\mathrm{Re}\,\chi>0$.
+
+\paragraph{Residual gauge modes past the light ring.} Compact solitonic stars with $m\ge2$ also have growing residual gauge modes, for $k=0$ from $\omega\approx0.20$--$0.22$ ($m=2$), $0.22$--$0.25$ ($m=3$) and
+$0.21$--$0.25$ ($m=4$) downwards; $m=1$ at $0.24$ has none. The growing $k=0$ solutions of the full system lie 4--10\% away from them and have a gauge misfit of $0.15$--$0.30$, against $0.48$ for the $m=2$ fundamental at $0.40$. They are
+mostly gauge and are not listed. The growing $k=2$ mode with $\mathrm{Re}\,\chi>0$ of $m=2$ at $\omega=0.20$ ($0.0791+0.0089i$) lies near the gauge mode $0.0820+0.0080i$ and has a misfit of $0.10$, so it is probably of the same kind; no such
+gauge mode was found for $m=3$ at $0.20$.
+
+\paragraph{Other sectors.} Sectors $k=1$ and $3$ were searched at one star, $\omega=0.50$, for $m=1$ and $m=2$ (Krylov sweeps at $\mathrm{Re}\,\chi$ between $-0.30$ and $-0.03$). For $m=2$ a $k=3$ mode grows,
+$\chi=-0.1723+0.0449i$, faster than the bar mode of the same star; its gauge misfit is $0.58$. The $k=1$ sector has no physical growing mode at either $m$: the purely growing solution found there ($\approx0.003i$) is a pure coordinate change to better than
+$1\%$, the horizontal translation of the star split by truncation error. For $m=1$ no $k=3$ mode grows.
+
 
 \FloatBarrier
 \section{Proca stars}\label{sec:proca}
@@ -912,12 +1076,12 @@ $\nabla^b\delta P_b=-\mu^2\delta Z$ for arbitrary smooth perturbations converges
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-1 & 0.90:~0.03528; 0.85:~0.04734; 0.80:~0.05514; 0.75:~0.05841; 0.70:~0.05624; 0.65:~0.04852; 0.62:~0.04077; 0.60:~0.03405; 0.58:~0.02570; 0.57:~0.02057; 0.56:~0.01432; 0.555:~0.01021; 0.5502:~0.00366; 0.5433:~$0.01050i$; 0.5369:~$0.01385i$\\[2pt]
-2 & 0.80:~0.03390; 0.75:~0.03873; 0.72:~0.03980; 0.70:~0.04008; 0.65:~0.03932; 0.60:~0.03640; 0.55:~0.03131\\[2pt]
+1 & 0.90:~0.03528; 0.85:~0.04734; 0.80:~0.05514; 0.75:~0.05841; 0.70:~0.05624; 0.65:~0.04852; 0.62:~0.04077; 0.60:~0.03405; 0.58:~0.02570; 0.57:~0.02057; 0.56:~0.01432; 0.555:~0.01021; 0.55018:~0.00366; 0.54334:~$0.01050i$; 0.53692:~$0.01385i$\\[2pt]
+2 & 0.80:~0.03390; 0.75:~0.03873; 0.72:~0.03980; 0.70:~0.04008; 0.65:~0.03932; 0.60:~0.03640; 0.55:~0.03131; 0.50:~0.02399; 0.45:~0.01330\\[2pt]
 3 & 0.72:~0.02983; 0.70:~0.03028; 0.65:~0.03040; 0.60:~0.02901; 0.55:~0.02603; 0.50:~0.02143\\[2pt]
-4 & 0.72:~0.04416; 0.70:~0.04452; 0.65:~0.04369; 0.60:~0.04046; 0.55:~0.03500; 0.50:~0.02758; 0.45:~0.01864\\[2pt]
-5 & 0.72:~0.03413; 0.70:~0.03427; 0.65:~0.03332; 0.60:~0.03062; 0.55:~0.02635; 0.50:~0.02078; 0.45:~0.01430\\[2pt]
-6 & 0.72:~0.02747; 0.70:~0.02750; 0.65:~0.02653; 0.60:~0.02420\\[2pt]
+4 & 0.72:~0.02377; 0.70:~0.02422; 0.65:~0.02457; 0.60:~0.02373; 0.55:~0.02160; 0.50:~0.01777\\[2pt]
+5 & 0.65:~0.02057; 0.60:~0.02005; 0.55:~0.01852; 0.50:~0.01600\\[2pt]
+6 & 0.70:~0.01725; 0.65:~0.01771\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
@@ -925,9 +1089,23 @@ $m$ & $\omega$: $\chi$\\
 \item \emph{$m=1$}: the zero of $\chi^2$ converges to $\omega=0.5494$ as the core is refined, against $M_{\max}=1.1239$ at
   $\omega=0.5500$. The stars have light rings from $\omega\approx0.71$ and an ergoregion from $\approx0.61$, and
   the fundamental remains real through both.
-\item \emph{$m\ge2$}: lowest mode that does not move with damping, gauge source or $N_\theta$. The branch identification is not settled for
-  $m=3$, $4$. For $m=3$ a second clean branch lies at $0.0606$ ($\omega=0.72$) to $0.0495$ ($0.55$), and the tabulated $m=3$ values break the trend with
-  $m$. For $m=4$ a lower mode near $0.024$ moves slightly with damping. Entries at $\omega=0.45$ are indicative.
+\item \emph{$m\ge2$}: the fundamental is the lowest mode that does not move with damping, gauge source or $N_\theta$. For $m\ge3$ two clean real branches
+  exist. Undamped sixth-order traces give, at $\omega=0.70$,
+  \begin{center}\small
+  \begin{tabular}{lccccc}
+  \toprule
+  $m$ & 2 & 3 & 4 & 5 & 6\\
+  \midrule
+  fundamental & $0.0401$ & $0.0303$ & $0.0242$ & $0.0201$ & $0.0173$\\
+  second mode & not traced & $0.0614$ & $0.0445$ & $0.0343$ & $0.0275$\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  The lower branch falls smoothly with $m$. For $m=2$, $3$, $4$ its density perturbation $\delta(A_iA^{i*})$ changes sign once along each ray near the equator, as expected of a
+  breathing mode that moves matter outward and inward. That of the second mode has one sign throughout, for $m=3$ and $4$. The older table
+  followed the second mode for $m=4$--$6$, which is why its $m=3$ entries seemed to break the trend with $m$. The table above now lists the fundamental for every $m$;
+  the second mode is in the data file (branch \texttt{nodeless}). For $m=5$ the fundamental is followed to $\omega=0.50$ (gauge violation $4\times10^{-3}$ there, good to 1--2\%). For $m=6$ it is clean only at $0.70$ and $0.65$ ($0.0173$, $0.0177$);
+  below that the gauge violation reaches $0.1$ on the largest grid that fits in memory. For $m=2$ it is $0.0240$ at $0.50$, the same with and without damping, and $0.0133$ at $0.45$ (indicative).
 \item No growing $k=0$ mode is confirmed for any $m$. Candidates at $m=3$, $4$ ($\omega=0.55$) move by $5\times10^{-3}$ with
   damping, and a purely imaginary mode at $m=2$, $\omega=0.50$ disappears with the Lorenz cure.
 \end{itemize}
@@ -959,6 +1137,7 @@ $m$ & $k$ & $\omega$: $\chi$\\
 \item $m=2$ at $\omega=0.50$, $k=2$ moves by $3\times10^{-3}$ under a change of damping; below that the branch is unresolved.
 \item $m=3$ has no growing $k=2$ or $k=4$ mode, and $m=2$ none for $k=3$, $4$.
 \item $m=4$ has two $k=2$ branches. A $k=1$ candidate ($-0.054+0.0195i$) is not converged.
+\item Of the sectors $k\ge5$ at $\omega=0.72$, $m=5$ has a growing $k=5$ mode ($-0.1442+0.0202i$, one grid) and none in $k=6$, and $m=4$ has none in $k=5$. The growing sectors found for Proca stars thus end at $k=m$.
 \item $m=6$ was searched at $\omega=0.73$ only. Beyond $k=1$, modes with $\mathrm{Im}\,\chi=0.018$, $0.023$ and $0.025$ in $k=2$, $3$, $4$ are
   tentative.
 \item Compact stars with $m\ge4$, $\omega\lesssim0.55$ need $N_\theta\ge20$ and are not converged (open symbols in the figure).
@@ -1035,10 +1214,10 @@ $m$ & $\omega$: $\chi$\\
 \midrule
 $\tfrac{1}{2}$ & 0.90:~0.03294; 0.88:~0.03634; 0.86:~0.03794; 0.84:~0.03699; 0.82:~0.03213; 0.81:~0.02679; 0.80:~0.01733; 0.795:~0.00668; 0.79:~$0.01565i$\\[2pt]
 $\tfrac{3}{2}$ & 0.95:~0.01186; 0.90:~0.02130; 0.85:~0.02804; 0.80:~0.03179; 0.75:~0.03216; 0.70:~0.02852; 0.65:~0.01915; 0.63:~0.01192; 0.615:~$0.00594i$; 0.61:~$0.00975i$; 0.60:~$0.01463i$\\[2pt]
-$\tfrac{5}{2}$ & 0.75:~0.02726; 0.70:~0.02813; 0.65:~0.02747; 0.60:~0.02521; 0.55:~0.02116; 0.50:~0.01501\\[2pt]
-$\tfrac{7}{2}$ & 0.75:~0.02235; 0.70:~0.02371; 0.65:~0.02396; 0.60:~0.02301; 0.55:~0.02074; 0.50:~0.01688\\[2pt]
-$\tfrac{9}{2}$ & 0.75:~0.01870; 0.70:~0.02003; 0.65:~0.02055; 0.60:~0.01981; 0.55:~0.01844; 0.50:~0.01539\\[2pt]
-$\tfrac{11}{2}$ & 0.75:~0.01607; 0.70:~0.01733; 0.65:~0.01786; 0.60:~0.01758; 0.55:~0.01637; 0.50:~0.01411\\[2pt]
+$\tfrac{5}{2}$ & 0.92:~0.01286; 0.90:~0.01547; 0.88:~0.01784; 0.86:~0.01997; 0.84:~0.02184; 0.82:~0.02348; 0.80:~0.02486; 0.78:~0.02601; 0.76:~0.02690; 0.75:~0.02726; 0.70:~0.02813; 0.65:~0.02747; 0.60:~0.02521; 0.55:~0.02116; 0.50:~0.01501\\[2pt]
+$\tfrac{7}{2}$ & 0.92:~0.00999; 0.90:~0.01206; 0.88:~0.01397; 0.86:~0.01572; 0.84:~0.01730; 0.82:~0.01871; 0.80:~0.01995; 0.78:~0.02104; 0.76:~0.02195; 0.75:~0.02235; 0.70:~0.02371; 0.65:~0.02396; 0.60:~0.02301; 0.55:~0.02074; 0.50:~0.01688\\[2pt]
+$\tfrac{9}{2}$ & 0.92:~0.00813; 0.88:~0.01145; 0.84:~0.01425; 0.80:~0.01656; 0.76:~0.01835; 0.75:~0.01870; 0.70:~0.02003; 0.65:~0.02055; 0.60:~0.01981; 0.55:~0.01844; 0.50:~0.01539\\[2pt]
+$\tfrac{11}{2}$ & 0.88:~0.00967; 0.84:~0.01209; 0.80:~0.01411; 0.76:~0.01571; 0.75:~0.01607; 0.70:~0.01733; 0.65:~0.01786; 0.60:~0.01758; 0.55:~0.01637; 0.50:~0.01411\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1055,18 +1234,29 @@ There is no growing mode for $m=\tfrac12$ (searched at $\omega=0.90$ and $0.80$)
 \toprule
 $m$ & $\omega$: $\chi^{(2)}$\\
 \midrule
-$\tfrac{3}{2}$ & 0.95:~\mbox{$0.0162+0.0073i$}; 0.90:~\mbox{$0.0368+0.0153i$}; 0.89:~\mbox{$0.0415+0.0169i$}; 0.88:~\mbox{$0.0465+0.0186i$}; 0.87:~\mbox{$0.0517+0.0203i$}; 0.86:~\mbox{$0.0571+0.0220i$}; 0.85:~\mbox{$0.0627+0.0236i$}; 0.84:~\mbox{$0.0687+0.0253i$}; 0.83:~\mbox{$0.0748+0.0269i$}; 0.82:~\mbox{$0.0813+0.0285i$}; 0.81:~\mbox{$0.0881+0.0301i$}; 0.80:~\mbox{$0.0951+0.0317i$}; 0.75:~\mbox{$0.1353+0.0389i$}; 0.70:~\mbox{$0.1854+0.0448i$}\\[2pt]
-$\tfrac{5}{2}$ & 0.75:~\mbox{$0.0790+0.0200i$}; 0.70:~\mbox{$0.1031+0.0236i$}; 0.65:~\mbox{$0.1308+0.0258i$}; 0.60:~\mbox{$0.1625+0.0261i$}; 0.55:~\mbox{$0.1989+0.0240i$}\\[2pt]
-$\tfrac{7}{2}$ & 0.75:~\mbox{$0.0555+0.0113i$}; 0.70:~\mbox{$0.0709+0.0146i$}; 0.65:~\mbox{$0.0883+0.0170i$}; 0.60:~\mbox{$0.1077+0.0183i$}; 0.55:~\mbox{$0.1291+0.0182i$}\\[2pt]
-$\tfrac{9}{2}$ & 0.75:~\mbox{$0.0688+0.0192i$}; 0.70:~\mbox{$0.0828+0.0222i$}; 0.65:~\mbox{$0.0967+0.0240i$}; 0.60:~\mbox{$0.1103+0.0245i$}; 0.55:~\mbox{$0.1232+0.0234i$}\\[2pt]
-$\tfrac{11}{2}$ & 0.75:~\mbox{$0.0569+0.0175i$}; 0.70:~\mbox{$0.0682+0.0201i$}; 0.65:~\mbox{$0.0789+0.0218i$}; 0.60:~\mbox{$0.0888+0.0227i$}\\[2pt]
+$\tfrac{3}{2}$ & 0.95:~\mbox{$0.0162+0.0073i$}; 0.90:~\mbox{$0.0368+0.0153i$}; 0.88:~\mbox{$0.0465+0.0186i$}; 0.86:~\mbox{$0.0571+0.0220i$}; 0.85:~\mbox{$0.0627+0.0236i$}; 0.84:~\mbox{$0.0687+0.0253i$}; 0.82:~\mbox{$0.0813+0.0285i$}; 0.80:~\mbox{$0.0951+0.0317i$}; 0.75:~\mbox{$0.1353+0.0389i$}; 0.70:~\mbox{$0.1854+0.0448i$}; 0.65:~\mbox{$0.2471+0.0492i$}; 0.64:~\mbox{$0.2610+0.0497i$}; 0.62:~\mbox{$0.2907+0.0504i$}; 0.60:~\mbox{$0.3234+0.0501i$}; 0.58:~\mbox{$0.3598+0.0488i$}; 0.56:~\mbox{$0.4017+0.0461i$}; 0.55:~\mbox{$0.4258+0.0443i$}; 0.54:~\mbox{$0.4542+0.0436i$}\\[2pt]
+$\tfrac{5}{2}$ & 0.92:~\mbox{$0.0191+0.0042i$}; 0.90:~\mbox{$0.0246+0.0059i$}; 0.88:~\mbox{$0.0305+0.0077i$}; 0.86:~\mbox{$0.0368+0.0097i$}; 0.84:~\mbox{$0.0435+0.0116i$}; 0.82:~\mbox{$0.0505+0.0136i$}; 0.80:~\mbox{$0.0581+0.0155i$}; 0.78:~\mbox{$0.0661+0.0174i$}; 0.76:~\mbox{$0.0746+0.0192i$}; 0.75:~\mbox{$0.0790+0.0200i$}; 0.70:~\mbox{$0.1031+0.0236i$}; 0.65:~\mbox{$0.1308+0.0258i$}; 0.60:~\mbox{$0.1625+0.0261i$}; 0.55:~\mbox{$0.1989+0.0240i$}\\[2pt]
+$\tfrac{7}{2}$ & 0.92:~\mbox{$0.0113+0.0000i$}; 0.90:~\mbox{$0.0154+0.0000i$}; 0.88:~\mbox{$0.0204+0.0001i$}; 0.86:~\mbox{$0.0268+0.0014i$}; 0.84:~\mbox{$0.0317+0.0039i$}; 0.82:~\mbox{$0.0366+0.0057i$}; 0.80:~\mbox{$0.0416+0.0074i$}; 0.78:~\mbox{$0.0470+0.0090i$}; 0.76:~\mbox{$0.0526+0.0106i$}; 0.75:~\mbox{$0.0555+0.0113i$}; 0.70:~\mbox{$0.0709+0.0146i$}; 0.65:~\mbox{$0.0883+0.0170i$}; 0.60:~\mbox{$0.1077+0.0183i$}; 0.55:~\mbox{$0.1291+0.0182i$}\\[2pt]
+$\tfrac{9}{2}$ & 0.92:~\mbox{$0.0209+0.0052i$}; 0.90:~\mbox{$0.0264+0.0069i$}; 0.88:~\mbox{$0.0320+0.0086i$}; 0.86:~\mbox{$0.0376+0.0104i$}; 0.84:~\mbox{$0.0433+0.0121i$}; 0.82:~\mbox{$0.0489+0.0138i$}; 0.80:~\mbox{$0.0546+0.0155i$}; 0.78:~\mbox{$0.0602+0.0170i$}; 0.76:~\mbox{$0.0659+0.0185i$}; 0.75:~\mbox{$0.0688+0.0192i$}; 0.70:~\mbox{$0.0828+0.0222i$}; 0.65:~\mbox{$0.0967+0.0240i$}; 0.60:~\mbox{$0.1103+0.0245i$}; 0.55:~\mbox{$0.1232+0.0234i$}\\[2pt]
+$\tfrac{11}{2}$ & 0.92:~\mbox{$0.0175+0.0053i$}; 0.88:~\mbox{$0.0268+0.0084i$}; 0.84:~\mbox{$0.0361+0.0114i$}; 0.80:~\mbox{$0.0454+0.0143i$}; 0.76:~\mbox{$0.0547+0.0168i$}; 0.75:~\mbox{$0.0569+0.0175i$}; 0.70:~\mbox{$0.0682+0.0201i$}; 0.65:~\mbox{$0.0789+0.0218i$}; 0.60:~\mbox{$0.0888+0.0227i$}\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
+The $m=\tfrac32$ branch, followed at steps of $0.01$ below $\omega=0.65$, grows fastest at $\omega\approx0.61$ ($\mathrm{Im}\,\chi=0.0504$) and is still at $0.0436$ at
+$\omega=0.54$, past $M_{\max}$ ($0.618$). At $0.53$ the follower switches to another mode. 
+
+For $m\ge\tfrac52$ the families were extended to diffuse stars, $\omega=0.76$--$0.92$. The fundamental $k=0$ mode stays real, and the bar mode weakens towards the Newtonian end. For $m=\tfrac52$ it still grows at $0.92$ ($0.0191+0.0042i$).
+For $m=\tfrac72$ the followed branch becomes stable near $\omega=0.87$ ($0.0268+0.0014i$ at $0.86$, $|\mathrm{Im}\,\chi|\approx10^{-4}$ at $0.88$ and less beyond); other growing $k=2$ modes were not searched for there. For $m=\tfrac92$ and $\tfrac{11}2$ it grows at every star up to
+$\omega=0.92$ ($0.0209+0.0052i$ and $0.0175+0.0053i$ there).
+
 For $m=\tfrac32$ the instability is present already at $\omega=0.95$, without light ring or ergoregion. The $m\ge\tfrac52$
 families may carry further growing $k=2$ modes, so their rates are lower bounds. $\mathrm{Re}\,\chi>0$ is co-rotation in the Dirac
-phase convention (Sec.~\ref{sec:conventions}). Other sectors have not been computed, and we found no published stability analysis of
-spinning Dirac stars to compare with.
+phase convention (Sec.~\ref{sec:conventions}). We found no published stability analysis of spinning Dirac stars to compare with.
+
+\subsection{Other sectors}
+Two stars were searched (undamped, Krylov sweeps at three or four shifts with $\mathrm{Re}\,\chi>0$, up to $0.12$ for $k=1$ and $0.24$--$0.30$ for $k\ge3$). The $k=1$ sector grows in both: $0.1143+0.0322i$ for $m=\tfrac32$ at $\omega=0.75$ and
+$0.0906+0.0309i$ for $m=\tfrac52$ at $\omega=0.70$. A $k=3$ mode grows for $m=\tfrac52$ ($0.1812+0.0322i$) and not for $m=\tfrac32$, and no $k=4$ mode grows for $m=\tfrac52$. At $m=\tfrac52$ both are faster than the
+bar mode ($0.0236$). In both stars the growing sectors are thus $1\le k\le m+\tfrac12$, against $1\le k\le m+1$ for mini and quartic stars.
 
 \FloatBarrier
 \section{Dipolar stars}\label{sec:dipolar}
@@ -1240,7 +1430,8 @@ These settings give an error of about $10^{-3}$ in $\chi$. They combine a resolu
 \item \emph{Backgrounds:} $200\times31$ is usually enough; $400\times61$ for compact Proca stars. Close to $M_{\max}$ use a fixed
   radial map, since adaptive regrids shift $M$ by up to 1\%.
 \item \emph{Acceptance:} a mode must be unchanged under resolution, damping and gauge source, with small and falling gauge
-  violation. For matter-dominated $k\neq0$ modes the gauge violation is large by construction and is not a test. Follow branches by
+  violation. A growing mode of a compact star must also be absent from the spectrum of the residual gauge equation~\eqref{eq:residual}, or have a gauge
+  misfit of order one: constraint violation, damping and resolution do not detect residual gauge modes. For matter-dominated $k\neq0$ modes the gauge violation is large by construction and is not a test. Follow branches by
   continuation, because blind searches miss growing modes in dense spectra.
 \end{itemize}
 
@@ -1256,24 +1447,24 @@ $3\times10^{-6}$ are drawn at that floor.}
 \FloatBarrier
 \section{Open problems}\label{sec:open}
 \begin{itemize}
-\item \emph{Mini:} $k\neq0$ below $\omega\approx0.61$; $k=1$ of $m=1$ near $M_{\max}$; undamped sixth-order runs of the oscillatory $k=0$
-  modes; canonical energy of these modes across onset. The $m=1$ spiral beyond the mass minimum is being extended.
-\item \emph{Quartic:} sixth-order re-trace of the $k=0$ fundamentals; all sectors other than $k=2$ at $\lambda=100$; how far the strongly
+\item \emph{Mini:} evolutions of compact $m\ge3$ stars that used $\kappa_1=0.1$, which excites a constraint-violating mode on the $\omega=0.5032$, $m=3$ star
+  (Sec.~\ref{sec:osc}), should be repeated with a damping for which Eq.~\eqref{eq:constraint_mode} has no growing solution; $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$ and beyond; $m=5$, $6$ at $N_\theta\ge20$.
+\item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
-\item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, including $\chi^2=0$ at $M_{\max}$ (a resolution ladder for $m=2$ is queued on
-  CSD3); $m=6$; $k=2$ for $m=4$, $5$ below $\omega=0.70$; all other sectors.
-\item \emph{Proca:} branch ordering at $m=3$, $4$; $k=0$ for $m=2$ at $\omega\le0.50$ and $m=6$ at $\le0.55$; compact $m\ge4$ stars at
-  $N_\theta\ge20$; traces for $m=6$; $k\ge5$.
-\item \emph{Dirac:} $k=2$ for $m=\tfrac32$ below $\omega=0.70$; diffuse stars ($\omega>0.75$) with $m\ge\tfrac52$; all sectors other than $k=0$, $2$.
-\item \emph{All:} separation of gravitational-wave damping from absorption at the outer boundary.
+\item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
+  $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $m=6$; $k=2$ for $m=5$ at $\omega\le0.60$; $k=1$, $k\ge3$ beyond the single stars searched.
+\item \emph{Proca:} $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
+\item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).
+\item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$ and for the $k\ne0$ modes of solitonic stars past the light ring.
 \end{itemize}
+
 
 \clearpage
 \appendix
 \FloatBarrier
 \section{Development history}\label{app:history}
 
-This appendix is the dated record of the work up to 22 December 2026. The text is as it was written at the time, apart from
+This appendix is the dated record of the work up to 23 December 2026. The text is as it was written at the time, apart from
 section numbering, labels and cross-references; the Proca setup and checks, the Dirac tetrad and the equatorial-parity
 rules for dipolar stars now stand in the main text. Statements in it may be superseded, and corrections made
 at the time are marked in place with ``Update''. The current results are in Secs.~\ref{sec:adopted}--\ref{sec:open}.
@@ -1283,6 +1474,8 @@ Later fixes changed some earlier statements: sixth-order radial
 stencils and harder core clustering for compact stars, the Lorenz cure for Proca stars, the phase fix restricted
 to $k=0$, and a bug in \texttt{eig\_spec.py} that treated every scalar background as mini. Each affected
 statement is marked in place with ``Update (20 Dec.)''; details are in Sec.~\ref{sec:audit}.
+The oscillatory $k=0$ instability of compact scalar stars described in the older subsections was identified on 23 December as a residual gauge
+mode (Secs.~\ref{sec:osc}, \ref{sec:h_open1223}).
 The solitonic results for $m\ge2$ and the solitonic bar modes were recomputed on 21--22 December
 (Secs.~\ref{sec:solitonic_v3}--\ref{sec:solitonic_mmax}).
 
@@ -1564,6 +1757,9 @@ stars), $0.85,0.75,0.68,0.61$ ($m=3$) and $0.90,0.80,0.70,0.62$ ($m=4$--$6$). Va
 \end{itemize}
 
 \subsubsection{The axisymmetric ($k=0$) instability of compact $m=3$ mini stars}
+
+\emph{Update (23 Dec.): the conclusions of this subsection are withdrawn. The modes in the table are residual gauge modes, and the growth in the evolutions is an
+oscillation of the stable fundamental at $\omega=0.6287$ and a constraint-violating mode at $\omega=0.5032$ (Sec.~\ref{sec:osc}).}
 
 The 2DChombo $\pm0.1\%$ pairs of the m=3 audit found the $\bar\varphi_{\max}=0.065$ star
 ($\omega=0.5032$) unstable, with e-folding time 20--30, and judged the $\bar\varphi_{\max}=0.045$
@@ -3106,5 +3302,53 @@ $N_\theta=24$, 28, 32, with gv falling to $4\times10^{-3}$ at 32. We adopt $-0.1
 $R=30$). The gauge violation sits at the wall ($r\approx11$) near the equator. For $m=6$ no clean mode exists up to
 $N_\theta=44$ (gv $\approx0.5$ at 28, 36 and 44, and the $k=0$ test is also unclean), so the obstacle is not angular
 resolution alone. Larger radial grids at $N_\theta\ge36$ do not fit in memory here; $m=6$ remains open.
+
+\subsubsection{Compact solitonic stars, $k=0$: resolution ladder and stability (23 December)}\label{sec:solitonic_csd3}
+\paragraph{$m=2$ fundamental to $M_{\max}$.} Undamped runs with $R=30$, $N_s=200$--$400$, $N_\theta=16$--$32$ (CSD3) isolate a weakly damped
+mode with the smallest gauge violation in the spectrum: $0.0204-0.0009i$ at $\omega=0.15$ (gv $7\times10^{-3}$; $0.0202$ at
+$(300,32)$; $0.0190$ on the $800\times61$ background) and $0.00682-0.00008i$ at $M_{\max}$, $\omega=0.12885$ (gv $9\times10^{-4}$;
+$0.00669$ at $(300,32)$, $0.00615$ at $(300,24)$). At $\omega=0.20$ the branch is at $0.0392+0.0010i$ (gv $3\times10^{-2}$), so there
+$\mathrm{Im}\,\chi$ is not settled. With $0.0448$ at $0.22$ and $0.0530$ at $0.25$ it joins the diffuse branch smoothly. Constraint damping
+of $1$ fills this region with extra modes and should not be used.
+\paragraph{Growing modes.} Oscillatory growing $k=0$ modes appear below $\omega\approx0.20$ ($m=2$), $0.23$ ($m=3$) and $0.21$ ($m=4$). At
+$m=2$, $\omega=0.15$ the strongest is converged, $0.0278+0.0095i$ at $(300,32)$ and $(400,32)$, but the residual-gauge equation
+alone has $0.0280+0.0072i$, and the eigenvectors at $m=2$, $\omega=0.175$ and $m=3$, $\omega=0.17$, $0.22$ are within 7--23\% of a pure coordinate
+transformation (a physical fundamental: 48\% and 77\%). These are mostly gauge. Three weaker ones do not fit a gauge mode and
+persist on a second grid: $m=4$, $\omega=0.19$: $0.0424+0.0059i$ ($0.0410+0.0042i$ at $N_\theta=32$); $m=2$, $0.175$: $0.0752+0.0007i$;
+$m=3$, $0.17$: $0.0687+0.0010i$. They are numerical: with constraint damping
+$0.05$ and $0.1$ they stop growing, at $0.0430+0.0000i$ and $0.0444-0.0004i$ ($m=4$), $0.0763-0.0006i$ and $0.0765-0.0005i$ ($m=2$), and
+$0.0683-0.0001i$ and $0.0685-0.0004i$ ($m=3$). What still grows then is the gauge mode (misfit 8--20\% at damping $0.05$; $0.0329+0.0032i$ at $m=2$,
+$0.0252+0.0060i$ at $m=3$) and one mode below $\mathrm{Re}\,\chi\approx0.02$ per star, absent without damping, whose growth rate rises
+with the damping. No physical growing $k=0$ mode is therefore established in any of these stars
+(\texttt{data/solitonic\_1223\_k0\_damping.csv}).
+\paragraph{Stars with no growing mode found.} $m=1$, $\omega=0.24$; $m=2$, $0.22$; $m=3$, $0.25$; $m=4$, $0.25$. On two grids each ($m=1$: one)
+nothing with $\mathrm{Re}\,\chi<0.12$ grows faster than $\mathrm{Im}\,\chi\approx5\times10^{-4}$, except one $m=4$ mode ($0.0887+0.0018i$ at
+$(90,28)$) that is absent at $(100,30)$. The odd equatorial sector is unresolved for $m=3,4$. The PARDISO solve can be inaccurate for these
+matrices (residual $0.1$ at $m=3$, $\omega=0.25$), so each factorisation was checked and the pivot perturbation chosen to give a
+residual below $10^{-9}$ (\texttt{safescan.py}). Values: \texttt{data/solitonic\_1223\_k0\_candidates.csv}; raw output in
+\texttt{data/raw/solitonic\_1223\_k0/}.
+
+\subsubsection{The open-problem list, taken in order (23 December)}\label{sec:h_open1223}
+
+Scripts \texttt{tools/open\_problems\_1223/}, data \texttt{data/open\_problems\_1223/} (\texttt{open\_problem\_modes.csv}, raw traces and scans in
+\texttt{raw/}, new backgrounds in \texttt{backgrounds/}).
+
+\paragraph{Method.} (i) \emph{Following a branch.} One sparse factorisation at the predicted eigenvalue and one Arnoldi sweep of 30--40 vectors, started from the eigenvector of
+the neighbouring star, give the mode in 15--60\,s instead of several minutes with ARPACK and a random start. The mode is chosen by the overlap of the
+eigenvectors on a common grid, and overlaps are listed in the table. (ii) \emph{Backgrounds.} New families at $300\times31$ to $61$ in steps $\Delta\omega=0.01$: mini $m=2$ to $\omega_{\min}=0.5123$,
+$m=3$, $4$ to $0.50$, $m=5$, $6$ to $0.52$; quartic $m=1$ to $0.70$, $m=2$ to $0.58$, $m=3$, $4$ to $0.50$, $m=5$, $6$ to $0.52$; Dirac $m=\tfrac52$, $\tfrac72$ and $\tfrac92$ from $0.75$ up to $0.93$.
+(iii) \emph{Linear solver.} The factorisation pivots statically and replaces tiny pivots by a multiple of a small number. With the setting used before ($10^{-13}$) the solution for a solitonic $m=4$ star at $N_\theta=24$ has a
+relative residual above 1 and no mode converges; with $10^{-8}$ and two refinement steps the residual is $10^{-9}$. Some of the earlier failures for solitonic stars at high $N_\theta$ may have had this cause.
+
+\paragraph{Residual gauge modes.} The canonical energy of the oscillatory $k=0$ modes was to be computed across their onset. Their transverse-traceless flux turned out to vanish at infinity, and
+the time-reversed solution satisfied the interior equations at $\chi^*$ to $10^{-8}$, which contradicts a mode driven by radiation. The gauge misfit and Eq.~\eqref{eq:residual} then showed what they
+are (Sec.~\ref{sec:osc}). Undamped sixth-order runs at $R=150$ give $0.063159+0.021770i$, $0.068095+0.018489i$, $0.072374+0.014739i$, $0.075903+0.010569i$ and $0.078509+0.006051i$ for mini $m=3$ at
+$\omega=0.57$ to $0.65$ in steps of $0.02$; they are one member of a split pair (Sec.~\ref{sec:lineq}), which is why they change by up to $6\times10^{-4}$ with the grid and $R$ ($0.063484+0.022254i$ at $R=60$, $\omega=0.57$). The gauge source $\beta=0.05$ moves the mode by only $5\times10^{-4}$, and
+constraint damping does not act on it because $V_b=0$. Of 123 stored growing modes with $k\ne0$ or $k=0$ that were compared with the gauge spectrum of their star, only the $k=0$ ones coincide with a gauge mode, apart from
+Proca $m=3$, $k=1$ at $\omega=0.40$ ($-0.1238+0.0197i$ against $-0.1260+0.0204i$), where the gauge spectrum is dense. A new search of that sector returns a cloud of 15 growing
+solutions with $\mathrm{Im}\,\chi$ from $0.001$ to $0.046$ and gauge misfits of $0.44$--$0.59$, and not the stored value, so nothing is resolved at that star.
+
+\paragraph{Statements superseded by this entry.} The reading of the mode as a physical radiation-driven instability in Secs.~\ref{sec:h_results} and \ref{sec:branches}, and the assignment of the higher modes of $m\ge4$ Proca stars to the
+fundamental in Sec.~\ref{sec:h_proca}.
 
 \end{document}

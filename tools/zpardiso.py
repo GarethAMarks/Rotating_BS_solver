@@ -14,7 +14,7 @@ _L = None
 I32 = ctypes.POINTER(ctypes.c_int32)
 
 class ZPardiso:
-    def __init__(self, A, iterative_refinement=2, msglvl=0):
+    def __init__(self, A, iterative_refinement=2, msglvl=0, perturb=13):
         global _L
         if _L is None:
             _L = _lib(); _L.pardiso.restype = None
@@ -26,7 +26,7 @@ class ZPardiso:
         ip = self.iparm
         ip[0] = 1; ip[1] = 3; ip[17] = -1         # nested dissection (parallel METIS)
         ip[7] = iterative_refinement  # max refinement steps
-        ip[9] = 13; ip[10] = 1; ip[12] = 1   # pivot perturbation 1e-13, scaling, weighted matching
+        ip[9] = perturb; ip[10] = 1; ip[12] = 1   # pivot perturbation 10^-perturb, scaling, weighted matching
         self.msglvl = msglvl
         self._call(12, np.zeros(self.n, complex))   # analysis + factorisation
         self.nnz_lu = int(ip[17])
