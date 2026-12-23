@@ -793,6 +793,25 @@ pair difference turns over at $\mu t\approx216$. Less than one period is covered
 star is lost only near $\mu t=450$. More damping is therefore not safer on compact stars: the solutions for $\kappa_1\ge0.07$ grow again. At $\kappa_1=0.5$ and $1$
 the evolutions also grow, but their rates were not matched to single solutions of Eq.~\eqref{eq:constraint_mode}.
 
+Eq.~\eqref{eq:constraint_mode} assumes $\kappa_3=1$. For other values the evolution equation of $\hat\Gamma^i$ drops the part $W^i=Z^j\pd_j\beta^i$ (Cartesian
+components) of the Lie derivative along the shift, and $\kappa_1Z_b$ in Eq.~\eqref{eq:constraint_mode} is replaced by $\kappa_1Z_b-(1-\kappa_3)W_b$. With $\kappa_3=0$, as in
+the collapse runs, the $\omega=0.5032$ star has growing solutions at $\kappa_1=0.05$ and $0.1$, with $\mathrm{Im}\,\chi=0.0124$ and $0.0212$. Evolutions at $dx=1/16$ gave
+$\|\mathcal H\|_2$ growth rates of about $0.015$ (rising) and $0.0204$. For the less compact stars used in collapse runs, the largest $\kappa_1$ without a growing solution at $\kappa_3=0$ is
+\begin{center}\small
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{2}{c}{mini $m=3$} & \multicolumn{6}{c}{solitonic $m$}\\
+& & & 1 & 2 & 2 & 3 & 3 & 4\\
+\midrule
+$\omega$ & 0.63 & 0.65 & 0.241 & 0.224 & 0.18 & 0.25 & 0.172 & 0.25\\
+$\kappa_1^{\rm max}/\mu$ & 0.065 & 0.066 & 0.075 & 0.051 & 0.037 & 0.048 & 0.027 & 0.040\\
+$\kappa_1^{\rm max}M$ & 0.21 & 0.21 & 0.21 & 0.25 & 0.26 & 0.26 & 0.26 & 0.29\\
+\bottomrule
+\end{tabular}
+\end{center}
+so $\kappa_1=0.1/M$ is safe for all of them. At $\kappa_1=0.3$ and $0.6$ the two mini stars have $\mathrm{Im}\,\chi\approx0.016$. These numbers hold for the
+stationary star only, not during collapse.
+
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/constraint_mode_m3.pdf}
 \caption{2DChombo evolutions of the mini $m=3$ star at $\omega=0.5032$. Left: relative difference of the minimum of the conformal factor between runs with the scalar field
