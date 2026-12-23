@@ -1,0 +1,7 @@
+Six strongly self-interacting quartic stars in depth (23 Dec 2026). Notes: sec:h_quench6. Scripts: tools/quartic_quench/gr (branch linear_perturbations).
+Frequencies in units of mu, perturbation e^{i(k phi - chi t)}. Here E_sign = -1 means NEGATIVE canonical energy (canonical_energy_modes.csv one level up uses the opposite sign).
+- wide_modes.csv: all modes in the sectors with negative-energy modes, outer boundary R=220 (m=3-6). USE THESE for |Re chi| > .02 at m=5,6. resonances.csv: dynamical instabilities on two large-box grids. near.csv: pairs and closest approaches of opposite-energy modes.
+- modes_convergence.csv: every mode at R=110 (all sectors), value on the finest grid, re_/im_/d_<grid> = value and change from the medium grid. 1 coarse, 2 medium, 3 fine, G finer background, R/S boundary at 250/400, O old square collocation. trivial=1: phase or displacement mode. At m=5,6 modes with |Re chi| > .04 are shifted by the boundary (1e-4 or more).
+- sectors_convergence.csv, stars_summary.csv: per sector and per star. modes_unmatched.csv: modes inside the range of the other grid without a partner.
+- raw/<star>_<grid>.csv: sweeps. L/M = medium/fine grid at a lower shift; W V U T Q = large box at shifts -.018 -.042 -.060 -.0525 -.032. second_large_box/: R=260 windows. lambda_scan/: neighbouring couplings (medium grid, R=110). old_collocation/: superseded, wrong energy signs at large m+k.
+- Growth by gravitational waves: use im_S (R=400) or flux_S.

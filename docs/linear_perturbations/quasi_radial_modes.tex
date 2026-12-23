@@ -285,7 +285,8 @@ Dirac & $\delta\psi_c$; $\delta\psi_c^*$ & $k+\ell_c$; $k-\ell_c$\\
 Each is expanded as $\sum_ic_i(r)\,\bar P_{\ell_i}^{|n|}(\cos\theta)$ with $\ell_i=|n|+p+2i$, $i<N_\theta$, where
 $p=0$ or $1$ is fixed by the equatorial parity. This gives the behaviour $x^{|n|}$ on the axis by construction. The coefficient
 $c_\ell$ has parity $(-1)^\ell$ under $r\to-r$, which supplies the radial ghosts. The equations are collocated at the
-same staggered angles, and background $\theta$-derivatives are Fourier (parity-extended).
+same staggered angles, and background $\theta$-derivatives are Fourier (parity-extended). When the largest $|n|$ exceeds about 10 this square
+collocation becomes nearly singular, and the basis should be cut at a common $\ell_{\max}$ and the equations projected on it (App.~\ref{sec:h_quench6}).
 
 \paragraph{Background.} The solver data are interpolated with quintic splines on parity-extended
 grids ($f,l,g$ even, $W$ odd in $r$). The matter field is splined as smooth Cartesian components with their exact
@@ -607,7 +608,7 @@ quartic $m=1$ & 0.7828 & not searched & $k=1$; $k=2$, weak below $\omega=0.9$ (1
 quartic $m=2$ & 0.7018 & not searched & $k=1$--$3$ (1--4)\\
 quartic $m=3$ & 0.5807 & none (gauge) & $k=1$--$4$ (1--5)\\
 quartic $m=4$; $5$, $6$ & none for $\omega\ge0.52$ & none (gauge) & $k=1$--$5$ (1--5); $k=2$ (2)\\
-quartic, strong coupling & not reached & none seen & none for suitable $\lambda$ (Table~\ref{tab:quench})\\
+quartic, strong coupling & not reached & none seen & none or $\lesssim10^{-4}$ (Table~\ref{tab:quench})\\
 solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$, and near $M_{\max}$ (1--3)\\
 solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\ge0.25$; $k=3$ at 0.50 (1--3)\\
 solitonic $m=3$ & 0.1174 (unchecked) & mostly gauge & $k=2$: $\omega\ge0.45$ (2)\\
@@ -954,38 +955,52 @@ threshold, for $m\ge2$, narrow windows of weak instability reopen, with $\mathrm
 spectrum is real (Fig.~\ref{fig:quench}a).
 
 Full general relativity gives the same picture (Fig.~\ref{fig:quench}b): along $m=2$, $\omega=0.92$ the $k=1$ mode is gone between
-$\lambda=250$ and $400$ and the bar mode between $600$ and $1000$. The stars in Table~\ref{tab:quench} have no growing mode above
-$4\times10^{-5}$ in any sector searched.
+$\lambda=250$ and $400$ and the bar mode between $600$ and $1000$. For one star per $m$ the whole low-frequency spectrum was computed on
+three grids (Table~\ref{tab:quench}, Fig.~\ref{fig:sixspec}, App.~\ref{sec:h_quench6}). The strong instabilities are absent in all of
+them. For $m=1$--$4$ no complex-conjugate pair with $|\mathrm{Im}\,\chi|>2\times10^{-7}$ is found in any sector. At $m=5$ and $6$ four of the five stars studied have
+very weak dynamical instabilities, at $\mathrm{Im}\,\chi=1.3$--$8.0\times10^{-5}$, each a resonance between a mode of negative and one of positive canonical energy.
+The fifth, $m=6$ with $\lambda=9800$, has none. The resonances are narrow and the spectra dense, so which of them occur changes with every step of
+$1$--$2\%$ in $\lambda$. At $m=5$ all three stars searched completely ($\lambda=10000$, $10100$, $10200$) have at least one.
 
-\begin{table}[!htbp]\centering\small
-\caption{Quartic stars in full general relativity with no growing mode above $\mathrm{Im}\,\chi=4\times10^{-5}\mu$. Both equatorial
-parities were searched in each sector.}\label{tab:quench}\smallskip
-\begin{tabular}{lllllll}
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3.6pt}
+\caption{Quartic stars above the threshold in full general relativity. ``Modes'' counts those resolved on the medium grid in both equatorial parities, with
+the number of negative canonical energy in brackets. Every one of negative energy inside the range of the fine grid has a partner there. $\Delta\chi$ is the change from the medium to
+the fine grid. These columns are for an outer boundary at $R=110$. ``Resonance'' is the largest growth rate of a dynamical instability, from outer boundaries at $R=220$ and $260$ for $m=5,6$ and $R=220$ for $m=3,4$, ``waves'' the fastest growth by gravitational-wave emission ($k=2$), with the
+outer boundary at $R=400$.}\label{tab:quench}\smallskip
+\begin{tabular}{lllllllllll}
 \toprule
-$m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & sectors searched & grid $N_s\times N_\theta$\\
+$m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & $k$ & modes & median $|\Delta\chi|$ & max $|\Delta\chi|$ & resonance & waves\\
 \midrule
-1 & 1000 & 0.90 & 1.946 & $3.8\times10^3$ & 0--4 & $70\times10$; $95\times14$ ($k=1,2$)\\
-2 & 1000 & 0.92 & 2.094 & $4.4\times10^3$ & 0--4 & $70\times10$; $95\times14$ ($k=1$--$3$)\\
-3 & 3000 & 0.90 & 3.725 & $4.2\times10^4$ & 0--5 & $70\times12$; $95\times14$ ($k=2,3$)\\
-4 & 4000 & 0.90 & 4.505 & $8.1\times10^4$ & 0--6 & $70\times12$; $90\times14$ ($k=2$--$4$)\\
-5 & 10000 & 0.90 & 6.457 & $4.2\times10^5$ & 0--7 & $80\times14$; $95\times16$ ($k=2$)\\
-6 & 10000 & 0.90 & 6.888 & $4.7\times10^5$ & 0--7 & $80\times16$; $95\times17$ ($k=2$)\\
+1 & 1000 & 0.90 & 1.946 & $3.8\times10^{3}$ & 0--5 & 98 (1) & $2.7\times10^{-9}$ & $2.6\times10^{-7}$ & none & $<10^{-9}$\\
+2 & 1000 & 0.92 & 2.094 & $4.4\times10^{3}$ & 0--6 & 205 (6) & $1.4\times10^{-9}$ & $4.8\times10^{-5}$ & none & $3.4\times10^{-6}$\\
+3 & 3000 & 0.90 & 3.725 & $4.2\times10^{4}$ & 0--7 & 380 (18) & $5.0\times10^{-9}$ & $2.8\times10^{-5}$ & none & $8.7\times10^{-6}$\\
+4 & 4000 & 0.90 & 4.505 & $8.1\times10^{4}$ & 0--9 & 568 (36) & $6.0\times10^{-9}$ & $7.4\times10^{-5}$ & none & $8.1\times10^{-6}$\\
+5 & 10000 & 0.90 & 6.457 & $4.2\times10^{5}$ & 0--11 & 1024 (77) & $5.8\times10^{-7}$ & $2.1\times10^{-4}$ & $2.2\times10^{-5}$ ($k=4$) & $5.2\times10^{-6}$\\
+5 & 10200 & 0.90 & 6.498 & $4.3\times10^{5}$ & 0--11 & 1036 (77) & $6.6\times10^{-7}$ & $3.8\times10^{-4}$ & $3.2\times10^{-5}$ ($k=5$) & $5.1\times10^{-6}$\\
+6 & 10000 & 0.90 & 6.888 & $4.7\times10^{5}$ & 0--12 & 1091 (115) & $2.8\times10^{-7}$ & $2.3\times10^{-4}$ & $2.1\times10^{-5}$ ($k=5$) & $6.4\times10^{-6}$\\
+6 & 9800 & 0.90 & 6.847 & $4.6\times10^{5}$ & 0--12 & 1086 (115) & $3.0\times10^{-7}$ & $2.4\times10^{-4}$ & none & $6.4\times10^{-6}$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \emph{What remains.} In full general relativity a mode of negative canonical energy grows by emitting gravitational waves, however stable
-the star is otherwise, and every $m\ge2$ star here has such modes. The rates found are tiny: $2.7\times10^{-6}$ and $3.8\times10^{-6}$ ($k=2$)
-for the $m=2$, $\lambda=1000$ star and $9.4\times10^{-6}$ ($k=2$) for the $m=3$, $\lambda=3000$ star, an $e$-folding time of order $10^5/\mu$. They agree
-with the radiated flux to $4\%$ and do not change with resolution. For $m=1$, $\lambda=1000$ all even-parity $k=2$ and $k=3$ modes resolved have positive
-energy and are damped; the only negative-energy mode found is a $k=1$ one at $\chi=-0.0135$, whose rate is below what we can resolve
-($|\mathrm{Im}\,\chi|<10^{-8}$).
+the star is otherwise, and every star here has such modes. They fill the sectors $k\le1$, $3$, $5$, $7$, $8$ and $11$ for $m=1$--$6$, so the $k$-ranges of
+Table~\ref{tab:quench} contain all of them, and with positive energy alone a mode cannot grow. The fastest is always an even-parity $k=2$ mode, with an $e$-folding time of order $10^5/\mu$ or longer.
+These rates need a distant outer boundary: at $R=110$ the fastest ones are high by 10--90\%, and those of modes with $|\chi|<0.008$ by factors
+of 6 to 220. At $R=400$ they agree with the radiated flux to 3\%. For $m=1$ the only negative-energy mode is the $k=1$ one at $\chi=-0.0135$, whose rate is below
+what we can resolve ($|\mathrm{Im}\,\chi|<10^{-9}$).
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/quartic_quench.pdf}
 \caption{(a) Largest growth rate over all sectors in the weak-field limit, against $\lambda M^2$. Points are computed couplings;
 couplings with a purely real spectrum are not drawn, which leaves the gaps. (b) $m=2$ stars at $\omega=0.92\mu$ in full general
 relativity (filled: growing mode; open: none found) and the weak-field prediction at the same $\lambda M^2$ (lines).}\label{fig:quench}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/quartic_six_spectra.pdf}
+\caption{Real parts of all modes resolved for the six stars of Table~\ref{tab:quench} (for $m=5$ and $6$ the $\lambda=10^4$ ones), by sector and sign
+of the canonical energy. Dynamical instability needs a red and a blue point of the same sector and parity to meet. The three resonances of these stars are circled. $R=220$ for negative frequencies in the sectors with negative-energy modes of $m\ge3$, $R=110$ elsewhere. Zero modes (phase, displacements) are left out.}\label{fig:sixspec}
 \end{figure}
 
 
@@ -3104,16 +3119,128 @@ the odd $k=0$ and even $k=1$ sectors. In the $k=0$ case it is a pure coordinate 
 The narrow windows are found here too: $m=2$, $\lambda=3000$ has $\chi=-0.01825+3.6\times10^{-4}i$ in odd-parity $k=2$, and for $m=4$ the stars with
 $\lambda=3000$, 4500, 5000, 5500, 6000, 7500 and 10000 each have a growing mode with $\mathrm{Im}\,\chi=5\times10^{-5}$--$4\times10^{-4}$, mostly in $k=3$; only
 $\lambda=4000$ came out clean ($\lambda=3500$ and $8500$ were not searched to the end). The $\lambda=6000$ rate, $5.36\times10^{-5}$, is the same on two grids and comes with its complex-conjugate partner, as
-expected of a resonance between two modes and not of radiation. The $m=2$ stars with $\lambda=1500$ and $2000$ are also clean ($k=1$--$3$). In the even $k=1$ sector the
-translation pair spoils the convergence estimate of the eigenvalue sweep; for $m\ge4$ the frequencies there were taken from a sweep centred on the one
-negative-energy mode ($-0.0071$, $-0.0044$, $-0.0045$ for $m=4,5,6$), which matches the weak-field ordering and is real to $10^{-6}$. The $k=0$ fundamentals are oscillatory; they
-carry $|\mathrm{Im}\,\chi|\lesssim6\times10^{-6}$ of either sign that we have not traced to a cause, below the detection limit used here.
+expected of a resonance between two modes and not of radiation. The $m=2$ stars with $\lambda=1500$ and $2000$ are also clean ($k=1$--$3$). In the even $k=1$ sector for $m\ge4$ the frequencies of this first survey were taken from a sweep centred on the one
+negative-energy mode ($-0.0071$, $-0.0044$, $-0.0045$ for $m=4,5,6$). The poor convergence there, first blamed on the translation pair, came from inaccurate linear solves
+(App.~\ref{sec:h_quench6}). The $k=0$ fundamentals carried $|\mathrm{Im}\,\chi|\lesssim6\times10^{-6}$ of either sign; this was the outer boundary at $R\simeq100$,
+and with $R=250$ and $400$ they are damped at a few $10^{-7}$.
 Data: \texttt{data/quartic\_quench/}.
 
 \paragraph{Canonical energy.} The sign of the canonical energy and the radiated flux were computed for each resolved mode. Modes that grow slowly are those of
-negative energy: at $m=2$, $\lambda=1000$, $\chi=-0.00735+2.7\times10^{-6}i$ and $-0.02465+3.8\times10^{-6}i$, which are the two weak-field
-negative-energy modes ($-0.0040$ and $-0.0181$) shifted by the rotation of the frame, while $-0.01517-1.9\times10^{-5}i$, of positive energy, is damped. The
+negative energy: at $m=2$, $\lambda=1000$, $\chi=-0.02465+3.4\times10^{-6}i$ and $-0.00735+2.9\times10^{-7}i$ (outer boundary at $R=400$; the values
+$3.8\times10^{-6}$ and $2.7\times10^{-6}$ given here first were for $R=100$, too small for the second), which are the two weak-field
+negative-energy modes ($-0.0040$ and $-0.0181$) shifted by the rotation of the frame, while $-0.01517-1.3\times10^{-5}i$, of positive energy, is damped. The
 third weak-field mode, at $+0.0020$, is dragged to $-0.0008$ and so acquires negative energy in the relativistic star.
+
+\subsubsection{Six strongly self-interacting stars in more depth (23 December)}\label{sec:h_quench6}
+
+\paragraph{Discretisation at large $m+k$.} Repeating the survey at higher $k$ first gave growing modes at $m=6$, $k\ge8$ that came and went with the grid, and
+gauge violations up to $0.5$ that grew with $N_\theta$. The cause is the angular collocation. A field of azimuthal number $n$ behaves as $\sin^{|n|}\theta$, so for
+$|n|=m+k\gtrsim10$ the nodes near the axis carry no information, and $N_\theta$ basis functions are fitted to the few nodes near the equator. The matrix is then nearly singular. The
+eigenvectors acquire a sawtooth in $\theta$ around the equator, mostly in $\delta\varphi$, which leaves $\chi$ unchanged at the $10^{-7}$ level but gives wrong canonical energies, and
+the linear solves lose accuracy. We now keep only functions with $\ell\le\ell_{\max}$ for every unknown, combine the equations into the same helicity components as the unknowns,
+and project them on the retained functions, with $N_\theta=\ell_{\max}/2+4$ nodes. For $m=5$, $k=8$ the gauge violation falls from $0.5$ to $2\times10^{-3}$ at $\ell_{\max}=m+k+12$ and to
+$4\times10^{-4}$ at $m+k+16$. The $m=6$ growth at $k\ge8$ disappears.
+
+\paragraph{Grids.} Coarse, medium and fine grids have $N_s=65$--$70$, $85$--$90$, $110$--$115$ and $\ell_{\max}=m+k+12$, $16$, $20$, sixth order in $r$, $R=110$, $b=3$, undamped. One shift at $\chi=-0.015+0.002i$ and $70$--$90$
+Krylov steps return 20--45 modes per sector. For $m\ge3$ a second shift at $-0.052+0.002i$ was added in the sectors that hold many negative-energy modes
+($k=3,4$; $3$--$6$; $2$--$8$; $3$--$9$ for $m=3$--$6$), which extends the range there to $\mathrm{Re}\,\chi\le-0.064$. The upper end is at $0.014$ or above. In the weak-field limit the complete spectrum is known, and
+all its negative-energy modes lie in $-0.045<\mathrm{Re}\,\chi<0$ and in $k\le1,3,4,6,8,10$ for $m=1$--$6$: 1, 5, 13, 27, 56 and 79 of them. The relativistic stars of Table~\ref{tab:quench} have 1, 6, 18, 36, 77 and 115 (77 and 113 for $m=5$, $\lambda=10200$ and $m=6$, $\lambda=9800$), among them a counterpart of each weak-field mode at up to 1.5 times its frequency. There are more because
+frame dragging lowers the frequencies and moves more modes across zero, so one sector beyond the last occupied one was always included. The backgrounds are $300\times31$, and $450\times45$ for the check. Code: \texttt{tools/quartic\_quench/gr/sweepL.py}.
+
+\paragraph{Convergence.} Modes are matched one to one between grids. The medium grid gives 3366 modes for the six stars. Inside the range covered by the fine grid all but two of them have a partner there (two and six are missing for the two alternative stars). The missing ones are positive-energy modes at $\mathrm{Re}\,\chi<-0.055$ that move by more than the matching tolerance of $5\times10^{-4}$. Changes $|\Delta\chi|$ in units of $\mu$:
+\begin{center}\small
+\begin{tabular}{llllllll}
+\toprule
+ & & \multicolumn{2}{l}{coarse to medium} & \multicolumn{2}{l}{medium to fine} & \multicolumn{2}{l}{finer background}\\
+$m$ & $\lambda$ & median & max & median & max & median & max\\
+\midrule
+1 & 1000 & $1.2\times10^{-8}$ & $1.4\times10^{-6}$ & $2.7\times10^{-9}$ & $2.6\times10^{-7}$ & $8.0\times10^{-9}$ & $2.2\times10^{-5}$\\
+2 & 1000 & $7.0\times10^{-9}$ & $6.8\times10^{-5}$ & $1.4\times10^{-9}$ & $4.8\times10^{-5}$ & $5.0\times10^{-9}$ & $1.4\times10^{-5}$\\
+3 & 3000 & $2.5\times10^{-8}$ & $2.2\times10^{-5}$ & $5.0\times10^{-9}$ & $2.8\times10^{-5}$ & $1.0\times10^{-8}$ & $6.4\times10^{-6}$\\
+4 & 4000 & $4.1\times10^{-8}$ & $4.7\times10^{-5}$ & $6.0\times10^{-9}$ & $7.4\times10^{-5}$ & $1.5\times10^{-8}$ & $1.1\times10^{-5}$\\
+5 & 10000 & $1.6\times10^{-6}$ & $1.3\times10^{-4}$ & $5.8\times10^{-7}$ & $2.1\times10^{-4}$ & $3.3\times10^{-8}$ & $6.3\times10^{-6}$\\
+5 & 10200 & -- & -- & $6.6\times10^{-7}$ & $3.8\times10^{-4}$ & $2.7\times10^{-8}$ & $1.6\times10^{-6}$\\
+6 & 10000 & $1.5\times10^{-6}$ & $2.0\times10^{-4}$ & $2.8\times10^{-7}$ & $2.3\times10^{-4}$ & $3.3\times10^{-8}$ & $1.1\times10^{-5}$\\
+6 & 9800 & -- & -- & $3.0\times10^{-7}$ & $2.4\times10^{-4}$ & $2.6\times10^{-8}$ & $1.5\times10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest changes belong to positive-energy modes at $|\mathrm{Re}\,\chi|\gtrsim0.05$. Modes of negative energy change by at most $3.1\times10^{-7}$ from medium to fine for $m\le4$ and by at most $10^{-5}$ for
+$m=5$ and $6$, apart from two pairs that sit at a resonance for this $R$ (up to $1.6\times10^{-4}$, see below). The gauge violation is below $10^{-2}$ for every mode and below $3\times10^{-4}$ for those of negative energy.
+These numbers are at fixed $R=110$ and measure the discretisation error alone. The boundary matters more for modes with $|\mathrm{Re}\,\chi|\gtrsim0.04$ in the $m=5$ and $6$ stars.
+
+\paragraph{Outer boundary and resonances.} Bound modes decay as $e^{-\kappa r}$ with $\kappa^2=1-(\omega+|\mathrm{Re}\,\chi|)^2$, but in the heavy stars the potential $2M/r$ keeps them oscillating out to
+$r\simeq2M/\kappa^2$: for $m=6$ about $75$ for the slowest modes and $175$ at $|\mathrm{Re}\,\chi|=0.06$. With $R=110$ the positive-energy modes with $|\mathrm{Re}\,\chi|\gtrsim0.04$ are therefore shifted by $10^{-4}$ or more,
+although medium and fine grids in the same box agree. That exceeds the width of a resonance, so the box can create or remove one: at $R=110$ the $m=6$, $\lambda=10^4$ star has a pair at
+$-0.0493\pm3.7\times10^{-5}i$ that is absent in a larger box, and $\lambda=9800$ has one at $-0.0603$ on the fine grid only. We therefore repeated all sectors holding negative-energy modes
+($1\le k\le5,7,8,11$ for $m=3,4,5,6$) with $R=220$, $N_s=150$, $b=2.5$, $\ell_{\max}=m+k+14$ and up to five overlapping shifts, covering $-0.065<\mathrm{Re}\,\chi<-0.006$ in every sector and up to zero in most (slower modes are insensitive to the boundary at this level). Every pair, and every
+approach of opposite-energy modes closer than $1.3\times10^{-4}$, was then recomputed with $R=260$, $N_s=185$, $b=2.7$, $\ell_{\max}=m+k+18$.
+All pairs come back and no approach turns into one:
+\begin{center}\small
+\begin{tabular}{llllll}
+\toprule
+star & sector & $\mathrm{Re}\,\chi$ & $\mathrm{Im}\,\chi$, $R=220$ & $\mathrm{Im}\,\chi$, $R=260$\\
+\midrule
+$m=5$, $\lambda=10000$ & $k=4$, even & $-0.02337$ & $2.2\times10^{-5}$ & $2.2\times10^{-5}$\\
+$m=5$, $\lambda=10100$ & $k=4$, even & $-0.04626$ & $8.0\times10^{-5}$ & $8.0\times10^{-5}$\\
+$m=5$, $\lambda=10200$ & $k=5$, even & $-0.06202$ & $3.3\times10^{-5}$ & $3.2\times10^{-5}$\\
+$m=5$, $\lambda=10200$ & $k=5$, even & $-0.04825$ & $1.3\times10^{-5}$ & $1.3\times10^{-5}$\\
+$m=6$, $\lambda=10000$ & $k=5$, odd & $-0.04328$ & $2.1\times10^{-5}$ & $2.1\times10^{-5}$\\
+$m=6$, $\lambda=10000$ & $k=5$, even & $-0.01677$ & $1.3\times10^{-5}$ & $1.3\times10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both members of each pair are found with equal and opposite $\mathrm{Im}\,\chi$, as for a resonance and unlike growth by radiation, where the damped partner is absent. The closest approaches without a resonance are $8\times10^{-6}$ ($m=5$, $\lambda=10^4$, $k=7$) and $3\times10^{-5}$ ($m=6$, $\lambda=9800$, $k=7$), and they are unchanged on the second grid.
+Over the 23 recomputed windows the two grids differ by $7\times10^{-8}$ in the median, and by at most $1.8\times10^{-6}$ for modes of negative energy.
+The $m=3$ and $4$ stars have no pair, and their negative-energy modes move by at most $1.5\times10^{-5}$ from $R=110$ to $220$.
+Changing the background grid moves the $m=5$, $\lambda=10^4$, $k=4$ rate from $2.16$ to $2.17\times10^{-5}$ and leaves the $m=6$, $\mathrm{Re}\,\chi=-0.0168$ one at $1.28\times10^{-5}$ ($R=110$).
+
+A coarser scan along $\omega=0.90$ shows how narrow the windows are. Largest $\mathrm{Im}\,\chi$ of a pair with $\mathrm{Re}\,\chi\gtrsim-0.045$ in $k=2$--$6$ ($m=5$) and $k=2$--$7$ ($m=6$), in units of $10^{-5}$, medium grid with $R=110$ (indicative only for $|\mathrm{Re}\,\chi|\gtrsim0.04$):
+\begin{center}\small
+\begin{tabular}{lcccccccccc}
+\toprule
+$\lambda$ & 9500 & 9800 & 9900 & 10000 & 10100 & 10200 & 10300 & 10400 & 10500\\
+\midrule
+$m=5$ & 19 & 6.0 & -- & 2.2 & -- & -- & 2.9 & 9.9 & 13\\
+$m=6$ & & -- & 3.4 & 1.3 & 7.4 & 13 & & 9.6 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+(a dash: none above $2\times10^{-7}$ in that range; $\lambda=9500$ was searched in $k=2$--$4$ only). At $m=5$, $k=4$ the negative-energy mode moves from $-0.0219$ at $\lambda=9000$ to $-0.0248$ at $11000$ and crosses a nearly fixed positive-energy one at $-0.0234$ on the way.
+
+\paragraph{Growth by gravitational waves.} $\mathrm{Im}\,\chi$ of the fastest negative-energy modes against the outer boundary radius, and the rate implied by the flux at $R=400$ (all even $k=2$):
+\begin{center}\small
+\begin{tabular}{llllll}
+\toprule
+star & $\mathrm{Re}\,\chi$ & $R=110$ & $R=250$ & $R=400$ & flux\\
+\midrule
+$m=2$, $\lambda=1000$ & $-0.02465$ & $3.6\times10^{-6}$ & $3.3\times10^{-6}$ & $3.4\times10^{-6}$ & $3.4\times10^{-6}$\\
+$m=2$, $\lambda=1000$ & $-0.00735$ & $1.8\times10^{-6}$ & $3.3\times10^{-7}$ & $2.9\times10^{-7}$ & $3.0\times10^{-7}$\\
+$m=2$, $\lambda=1000$ & $-0.00079$ & $2.4\times10^{-8}$ & $9.1\times10^{-10}$ & $1.3\times10^{-10}$ & $1.3\times10^{-10}$\\
+$m=3$, $\lambda=3000$ & $-0.02109$ & $9.4\times10^{-6}$ & $8.8\times10^{-6}$ & $8.7\times10^{-6}$ & $8.9\times10^{-6}$\\
+$m=3$, $\lambda=3000$ & $-0.00747$ & $7.9\times10^{-7}$ & $1.6\times10^{-7}$ & $1.4\times10^{-7}$ & $1.4\times10^{-7}$\\
+$m=3$, $\lambda=3000$ & $-0.00230$ & $1.7\times10^{-6}$ & $5.5\times10^{-8}$ & $7.7\times10^{-9}$ & $7.7\times10^{-9}$\\
+$m=4$, $\lambda=4000$ & $-0.01542$ & $1.1\times10^{-5}$ & $8.4\times10^{-6}$ & $8.1\times10^{-6}$ & $8.0\times10^{-6}$\\
+$m=4$, $\lambda=4000$ & $-0.00565$ & $5.6\times10^{-6}$ & $4.0\times10^{-7}$ & $3.2\times10^{-7}$ & $3.2\times10^{-7}$\\
+$m=4$, $\lambda=4000$ & $-0.00228$ & $3.2\times10^{-6}$ & $1.1\times10^{-7}$ & $1.5\times10^{-8}$ & $1.5\times10^{-8}$\\
+$m=5$, $\lambda=10000$ & $-0.01283$ & $7.3\times10^{-6}$ & $5.0\times10^{-6}$ & $5.2\times10^{-6}$ & $5.3\times10^{-6}$\\
+$m=5$, $\lambda=10000$ & $-0.00595$ & $6.9\times10^{-7}$ & $5.9\times10^{-8}$ & $4.9\times10^{-8}$ & $4.9\times10^{-8}$\\
+$m=5$, $\lambda=10000$ & $-0.00135$ & $7.6\times10^{-6}$ & $2.6\times10^{-7}$ & $3.6\times10^{-8}$ & $3.7\times10^{-8}$\\
+$m=5$, $\lambda=10200$ & $-0.01289$ & $7.1\times10^{-6}$ & $4.9\times10^{-6}$ & $5.1\times10^{-6}$ & $5.2\times10^{-6}$\\
+$m=5$, $\lambda=10200$ & $-0.00601$ & $5.4\times10^{-7}$ & $4.9\times10^{-8}$ & $4.0\times10^{-8}$ & $4.1\times10^{-8}$\\
+$m=5$, $\lambda=10200$ & $-0.00134$ & $7.3\times10^{-6}$ & $2.5\times10^{-7}$ & $3.5\times10^{-8}$ & $3.5\times10^{-8}$\\
+$m=6$, $\lambda=10000$ & $-0.01024$ & $1.2\times10^{-5}$ & $6.5\times10^{-6}$ & $6.4\times10^{-6}$ & $6.4\times10^{-6}$\\
+$m=6$, $\lambda=10000$ & $-0.00434$ & $1.1\times10^{-5}$ & $3.8\times10^{-7}$ & $2.0\times10^{-7}$ & $2.0\times10^{-7}$\\
+$m=6$, $\lambda=10000$ & $-0.00173$ & $1.7\times10^{-5}$ & $5.7\times10^{-7}$ & $7.9\times10^{-8}$ & $7.9\times10^{-8}$\\
+$m=6$, $\lambda=9800$ & $-0.01023$ & $1.2\times10^{-5}$ & $6.6\times10^{-6}$ & $6.4\times10^{-6}$ & $6.4\times10^{-6}$\\
+$m=6$, $\lambda=9800$ & $-0.00431$ & $1.2\times10^{-5}$ & $4.2\times10^{-7}$ & $2.1\times10^{-7}$ & $2.1\times10^{-7}$\\
+$m=6$, $\lambda=9800$ & $-0.00175$ & $1.7\times10^{-5}$ & $5.6\times10^{-7}$ & $7.8\times10^{-8}$ & $7.8\times10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Sommerfeld condition is accurate only where $|\chi|R\gg k$, which fails at $R=110$ for the slow modes. The pairs $\chi\simeq\pm i|\chi|$ in the odd $k=0$ and even $k=1$ sectors, displacements of the star, scale as
+$1/R$ ($8\times10^{-4}$, $2.5\times10^{-4}$ and $1.2\times10^{-4}$ at $R=110$, $250$ and $400$ for $m=1$), as expected of zero modes in a finite box.
+Data: \texttt{data/quartic\_quench/convergence/}.
 
 \subsubsection{Spot-check of stored frequencies (21 December)}\label{sec:spotcheck}
 Twenty-two stored values were recomputed on the corrected grid (spectral, ORD 6, $\beta=0.05$, damping 0.5, $N_s=160$,
