@@ -5,7 +5,7 @@
 \title{Oscillation modes of rotating boson stars\\
 \large Running notes: method, conventions and results for scalar, Proca and Dirac stars}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 22 December 2026}
+\date{Last updated: 23 December 2026}
 \begin{document}
 \maketitle
 
@@ -576,6 +576,7 @@ quartic $m=1$ & 0.7828 & not searched & $k=2$, weak below $\omega=0.9$ (2)\\
 quartic $m=2$ & 0.7018 & not searched & $k=2$ (2)\\
 quartic $m=3$ & 0.5807 & 0.601 (tentative) & $k=2$ (2)\\
 quartic $m=4$--$6$ & none for $\omega\ge0.52$ & 0.676, 0.663, 0.720 & $k=2$ (2)\\
+quartic, strong coupling & not reached & none seen & none for suitable $\lambda$ (Table~\ref{tab:quench})\\
 solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$, and near $M_{\max}$ (2)\\
 solitonic $m=2,3$ & 0.1289, 0.1174 ($\chi=0$ unchecked) & unresolved & $k=2$: $\omega\ge0.25$, $\ge0.45$ (2)\\
 solitonic $m=4,5$ & not checked & unresolved & $k=2$ at 0.70 (2)\\
@@ -756,7 +757,8 @@ $1.8\times10^{-2}$ at $\omega=0.897$ in the 3D evolutions of Siemonsen \& East (
 (dashed).}\label{fig:ksectors}
 \end{figure}
 
-\subsection{Quartic stars, $\lambda=100$}\label{sec:quartic}
+\subsection{Quartic stars}\label{sec:quartic}
+Values are for $\lambda=100$ unless stated; stronger coupling is treated at the end of this section.
 
 \paragraph{$k=0$ fundamental.}
 \begin{center}\small
@@ -780,8 +782,62 @@ compact entries here should be expected to carry similar errors. That would also
 
 \paragraph{$k=2$.} The self-interaction almost removes the bar instability for $m=1$: $\mathrm{Im}\,\chi=0.0036$ at
 $\omega=0.90$, about $5\times10^{-5}$ at $0.875$--$0.825$, and no growing mode above $2\times10^{-4}$ at $0.80$--$0.73$, and $0.0006$ at $0.71$. It changes $m\ge2$
-much less. The largest rates are $0.0391$, $0.0256$, $0.0234$, $0.0208$ and $0.0186$ for $m=2$--$6$, all at $\omega=0.58$--$0.60$. Other sectors
-have not been computed.
+much less at this coupling. The largest rates are $0.0391$, $0.0256$, $0.0234$, $0.0208$ and $0.0186$ for $m=2$--$6$, all at $\omega=0.58$--$0.60$.
+Other sectors have not been traced at $\lambda=100$.
+
+\paragraph{Can the self-interaction remove every instability?}\label{par:quench}
+For the diffuse stars of any quartic family the problem reduces to the Gross--Pitaevskii--Poisson system, in which the
+only parameter besides $m$ is $\lambda M^2$ (App.~\ref{sec:h_quench}). There the whole mode spectrum can be computed at once, so no
+growing mode is missed for lack of a starting guess. For every $m=1$--$6$ the strong instabilities switch off above a threshold:
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+$m$ & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+$\lambda M^2$ at threshold & $1.7\times10^2$ & $2.0\times10^3$ & $9.1\times10^3$ & $2.8\times10^4$ & $6.7\times10^4$ & $1.3\times10^5$\\
+last sector to stabilise & 2 & 2 & 2 & 2 & 2 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The families at $\lambda=100$ stay well below these thresholds for $m\ge2$, consistent with the bar mode found in all of them. Above the
+threshold, for $m\ge2$, narrow windows of weak instability reopen, with $\mathrm{Im}\,\chi\lesssim0.007\,(\mu-\omega)$; between them the
+spectrum is real (Fig.~\ref{fig:quench}a).
+
+Full general relativity gives the same picture (Fig.~\ref{fig:quench}b): along $m=2$, $\omega=0.92$ the $k=1$ mode is gone between
+$\lambda=250$ and $400$ and the bar mode between $600$ and $1000$. The stars in Table~\ref{tab:quench} have no growing mode above
+$4\times10^{-5}$ in any sector searched.
+
+\begin{table}[!htbp]\centering\small
+\caption{Quartic stars in full general relativity with no growing mode above $\mathrm{Im}\,\chi=4\times10^{-5}\mu$. Both equatorial
+parities were searched in each sector.}\label{tab:quench}\smallskip
+\begin{tabular}{lllllll}
+\toprule
+$m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & sectors searched & grid $N_s\times N_\theta$\\
+\midrule
+1 & 1000 & 0.90 & 1.946 & $3.8\times10^3$ & 0--4 & $70\times10$; $95\times14$ ($k=1,2$)\\
+2 & 1000 & 0.92 & 2.094 & $4.4\times10^3$ & 0--4 & $70\times10$; $95\times14$ ($k=1$--$3$)\\
+3 & 3000 & 0.90 & 3.725 & $4.2\times10^4$ & 0--5 & $70\times12$; $95\times14$ ($k=2,3$)\\
+4 & 4000 & 0.90 & 4.505 & $8.1\times10^4$ & 0--6 & $70\times12$; $90\times14$ ($k=2$--$4$)\\
+5 & 10000 & 0.90 & 6.457 & $4.2\times10^5$ & 0--7 & $80\times14$; $95\times16$ ($k=2$)\\
+6 & 10000 & 0.90 & 6.888 & $4.7\times10^5$ & 0--7 & $80\times16$; $95\times17$ ($k=2$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What remains.} In full general relativity a mode of negative canonical energy grows by emitting gravitational waves, however stable
+the star is otherwise, and every $m\ge2$ star here has such modes. The rates found are tiny: $2.7\times10^{-6}$ and $3.8\times10^{-6}$ ($k=2$)
+for the $m=2$, $\lambda=1000$ star and $9.4\times10^{-6}$ ($k=2$) for the $m=3$, $\lambda=3000$ star, an $e$-folding time of order $10^5/\mu$. They agree
+with the radiated flux to $4\%$ and do not change with resolution. For $m=1$, $\lambda=1000$ all even-parity $k=2$ and $k=3$ modes resolved have positive
+energy and are damped; the only negative-energy mode found is a $k=1$ one at $\chi=-0.0135$, whose rate is below what we can resolve
+($|\mathrm{Im}\,\chi|<10^{-8}$).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/quartic_quench.pdf}
+\caption{(a) Largest growth rate over all sectors in the weak-field limit, against $\lambda M^2$. Points are computed couplings;
+couplings with a purely real spectrum are not drawn, which leaves the gaps. (b) $m=2$ stars at $\omega=0.92\mu$ in full general
+relativity (filled: growing mode; open: none found) and the weak-field prediction at the same $\lambda M^2$ (lines).}\label{fig:quench}
+\end{figure}
+
 
 \subsection{Solitonic stars, $\sigma_0=0.05$}\label{sec:solitonic}
 
@@ -1202,7 +1258,8 @@ $3\times10^{-6}$ are drawn at that floor.}
 \begin{itemize}
 \item \emph{Mini:} $k\neq0$ below $\omega\approx0.61$; $k=1$ of $m=1$ near $M_{\max}$; undamped sixth-order runs of the oscillatory $k=0$
   modes; canonical energy of these modes across onset. The $m=1$ spiral beyond the mass minimum is being extended.
-\item \emph{Quartic:} sixth-order re-trace of the $k=0$ fundamentals; all sectors other than $k=2$.
+\item \emph{Quartic:} sixth-order re-trace of the $k=0$ fundamentals; all sectors other than $k=2$ at $\lambda=100$; how far the strongly
+  coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, including $\chi^2=0$ at $M_{\max}$ (a resolution ladder for $m=2$ is queued on
   CSD3); $m=6$; $k=2$ for $m=4$, $5$ below $\omega=0.70$; all other sectors.
 \item \emph{Proca:} branch ordering at $m=3$, $4$; $k=0$ for $m=2$ at $\omega\le0.50$ and $m=6$ at $\le0.55$; compact $m\ge4$ stars at
@@ -2765,10 +2822,10 @@ unstable branch, $R=20$, $b=8$ near $M_{\min}$. Each sector starts at $\omega=0.
 placed just above the predicted mode (offset $0.7\,\mathrm{Im}\,\chi$ or $0.1|\chi|$), which keeps the cluster of
 damped modes near $\mathrm{Im}\,\chi\approx-0.013$ away from the shift and cuts a solve from up to 1000\,s to 10--90\,s;
 (ii) near $\omega_{\min}$ several other growing $k=2$ modes, and a ladder of real $k=3$ modes, sit within $0.01$--$0.03$ of
-the tracked one, so neighbouring stars are matched by the overlap of the eigenvectors on the same grid (it is
-$\ge0.99$ along each branch) and, where $\omega$ turns, the prediction extrapolates in step number instead of $\omega$.
+the tracked one, so neighbouring stars are matched by the overlap of the eigenvectors on the same grid (mostly
+$\ge0.99$; for $k=3$, 4 it falls to $0.95$--$0.98$ at some stars, and to $0.84$ at the last $k=3$ ones) and, where $\omega$ turns, the prediction extrapolates in step number instead of $\omega$.
 The fundamental of $k=1$ and $k=2$ is the growing mode continued from the diffuse end (the most unstable mode there);
-for $k=3$ and 4, where no mode grows, it is the clean mode with the smallest $|\chi|$ at $\omega=0.80$.
+for $k=3$ and 4, where no growing mode was found, it is the clean mode with the smallest $|\chi|$ at $\omega=0.80$.
 Table: \texttt{data/m1\_highres/k\_m1\_fundamentals.csv} (column \texttt{flag}); figure~\ref{fig:m1ksec}.
 
 \paragraph{Checks.} At $\omega=0.80$, $N_s=80$ and 120 and $N_\theta=12$ and 16 agree to $10^{-6}$; on the diffuse leg
@@ -2791,11 +2848,13 @@ $0.044$ at $\omega=0.826$. $|\mathrm{Re}\,\chi|$ grows steadily along the branch
 traces). Past $M_{\min}$ the $k=1$ growth rate keeps falling (about $0.02$ at $\omega=0.913$), but the second-arm values
 differ by $\sim10\%$ between grids and rest on the older 300$\times$41 backgrounds, so they are flagged.
 \item $k=3$ and $k=4$: the fundamental is real throughout ($|\mathrm{Im}\,\chi|<2\times10^{-4}$, at the level of the grid
-ripples), so these sectors stay stable. Its frequency passes through zero, at $\omega=0.873$ ($k=3$) and $0.755$ ($k=4$),
+ripples). Only this mode was followed, so other growing modes in these sectors are not excluded away from $\omega=0.80$, where a
+limited search found none. Its frequency passes through zero, at $\omega=0.873$ ($k=3$) and $0.755$ ($k=4$),
 and then becomes strongly negative ($\chi^{(3)}=-0.586$, $\chi^{(4)}=-0.453$ near $\omega_{\min}$).
 \item Where the traces stop: $k=2$ at $\omega=0.826$ on the unstable branch, $k=3$ and 4 at $\omega_{\min}$. In each case the
 mode runs into a band of closely spaced modes with large gauge violation ($\sim10^{-2}$--$10^{-1}$; at
-$\mathrm{Re}\,\chi\approx-1.36$, $-0.60$ and $-0.48$), present on every grid tried, and could not be separated from it.
+$\mathrm{Re}\,\chi\approx-1.36$, $-0.60$ and $-0.48$) and could not be separated from it. For $k=2$ the band is there on both grids tried; for
+$k=3$ and 4 only one grid ($R=40$, $b=6$, $N_s=160$) was used, so there it may be a resolution effect.
 \end{itemize}
 
 \begin{figure}[h]\centering
@@ -2805,6 +2864,60 @@ left to right from the Newtonian end through $M_{\max}$ and $\omega_{\min}$, dot
 $\mathrm{Im}\,\chi$ for $k=1,2$ ($k=3,4$ stay real).}
 \label{fig:m1ksec}
 \end{figure}
+
+\subsubsection{Strongly self-interacting quartic stars (23 December)}\label{sec:h_quench}
+
+\paragraph{Weak-field problem.} For $1-\omega\ll1$ the equations reduce to $i\pd_t\psi=-\tfrac12\nabla^2\psi+V\psi+g|\psi|^2\psi$,
+$\nabla^2V=4\pi|\psi|^2$, $\int|\psi|^2=1$, in units where lengths scale with $1/M$, with
+$g=\lambda M^2/2$ for the potential $\mu^2|\varphi|^2+\lambda|\varphi|^4$, $\omega\simeq1+M^2E$ and $\chi=-M^2\chi_{\rm N}$ in real part. Writing
+$\delta\psi=e^{-iEt+im\phi}(u\,e^{i(k\phi-\chi_{\rm N}t)}+\bar v\,e^{-i(k\phi-\bar\chi_{\rm N}t)})$ gives $\chi_{\rm N}\,\sigma_3 w=Hw$ with $H$
+real symmetric, where $H$ includes the perturbed potential. We discretise with Gauss--Lobatto points in $r$ and associated Legendre
+functions in $\theta$ ($N_r\times N_\ell=44\times12$ to $60\times18$) and diagonalise the full matrix in each sector and equatorial
+parity. A complex $\chi_{\rm N}$ needs a mode with $w^\dagger Hw<0$ to meet one with $w^\dagger Hw>0$. Code: \texttt{tools/quartic\_quench/weak\_field/}.
+
+\paragraph{Checks.} At $g=0$ the solver returns $E=-0.05708$, $-0.03063$, $-0.01961$ for $m=1,2,3$. For $m=1$, $k=1$ and $k=2$ stabilise at
+$\lambda M^2=138$ and $167$, against $140$ and $168$ from the couplings published in arXiv:2609.06954. Growth rates near the $m=2$, $4$ and $6$ thresholds
+are unchanged at higher resolution (e.g.\ $m=6$, $\lambda M^2=8.7\times10^4$: $4.00\times10^{-5}$ with $48\times13$ and $60\times18$). One star per $m=2$--$6$ above
+threshold was solved at high resolution in all sectors to $k=2m+3$: no growing mode, except in $m=5$ a $k=3$ window with $3\times10^{-6}$.
+
+\paragraph{Weak-field results.} Couplings $\lambda M^2$ at which the main band of each sector closes:
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+$m$ & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$ & $k=6$\\
+\midrule
+1 & 138 & 167 & & & &\\
+2 & 700 & 1990 & 240 & & &\\
+3 & 1940 & 9060 & 2300 & 180 & &\\
+4 & 4400 & $2.78\times10^4$ & 6300 & 4100 & &\\
+5 & 8800 & $6.7\times10^4$ & $1.34\times10^4$ & $1.57\times10^4$ & 1250 &\\
+6 & $1.58\times10^4$ & $1.3\times10^5$ & $2.8\times10^4$ & $2.4\times10^4$ & 6900 & 1450\\
+\bottomrule
+\end{tabular}
+\end{center}
+These come from extrapolating $(\mathrm{Im}\,\chi)^2$ to zero between scanned couplings and hold to a few per cent. A second scan above the last
+threshold, with a cut at $10^{-8}$, gives a purely real spectrum at 46 of 55 couplings for $m=2$, 28 of 42 for $m=3$, 15 of 27 for $m=4$, 7 of 17 for
+$m=5$ and 6 of 12 for $m=6$. This scan covered $k\le m+1$, so weak windows at higher $k$ would lower these counts. Odd equatorial parity contributes only weak windows, never a main band.
+The windows are the analogue of those known for multiply quantised vortices in trapped condensates.
+
+\paragraph{Full general relativity.} Backgrounds are solver stars on $300\times31$ grids, continued in $\lambda$ at $\omega=0.92$ ($m=2$) or $0.90$. In each
+sector the undamped sixth-order operator is searched with Krylov sweeps at two or three shifts, which return the 20--50 modes nearest
+the star's low-frequency band, and any growing one is polished. The search covers $-0.045\lesssim\mathrm{Re}\,\chi\lesssim0.025$, where the weak-field
+negative-energy modes lie; it is not a proof for higher frequencies. Two spurious objects were discarded: a pair at $\chi\approx\pm0.001i$ in
+the odd $k=0$ and even $k=1$ sectors. In the $k=0$ case it is a pure coordinate displacement (gauge misfit below $0.005$); the $k=1$ pair has the same frequency to 1\% and is taken to be the horizontal translation.
+The narrow windows are found here too: $m=2$, $\lambda=3000$ has $\chi=-0.01825+3.6\times10^{-4}i$ in odd-parity $k=2$, and for $m=4$ the stars with
+$\lambda=3000$, 4500, 5000, 5500, 6000, 7500 and 10000 each have a growing mode with $\mathrm{Im}\,\chi=5\times10^{-5}$--$4\times10^{-4}$, mostly in $k=3$; only
+$\lambda=4000$ came out clean ($\lambda=3500$ and $8500$ were not searched to the end). The $\lambda=6000$ rate, $5.36\times10^{-5}$, is the same on two grids and comes with its complex-conjugate partner, as
+expected of a resonance between two modes and not of radiation. The $m=2$ stars with $\lambda=1500$ and $2000$ are also clean ($k=1$--$3$). In the even $k=1$ sector the
+translation pair spoils the convergence estimate of the eigenvalue sweep; for $m\ge4$ the frequencies there were taken from a sweep centred on the one
+negative-energy mode ($-0.0071$, $-0.0044$, $-0.0045$ for $m=4,5,6$), which matches the weak-field ordering and is real to $10^{-6}$. The $k=0$ fundamentals are oscillatory; they
+carry $|\mathrm{Im}\,\chi|\lesssim6\times10^{-6}$ of either sign that we have not traced to a cause, below the detection limit used here.
+Data: \texttt{data/quartic\_quench/}.
+
+\paragraph{Canonical energy.} The sign of the canonical energy and the radiated flux were computed for each resolved mode. Modes that grow slowly are those of
+negative energy: at $m=2$, $\lambda=1000$, $\chi=-0.00735+2.7\times10^{-6}i$ and $-0.02465+3.8\times10^{-6}i$, which are the two weak-field
+negative-energy modes ($-0.0040$ and $-0.0181$) shifted by the rotation of the frame, while $-0.01517-1.9\times10^{-5}i$, of positive energy, is damped. The
+third weak-field mode, at $+0.0020$, is dragged to $-0.0008$ and so acquires negative energy in the relativistic star.
 
 \subsubsection{Spot-check of stored frequencies (21 December)}\label{sec:spotcheck}
 Twenty-two stored values were recomputed on the corrected grid (spectral, ORD 6, $\beta=0.05$, damping 0.5, $N_s=160$,
