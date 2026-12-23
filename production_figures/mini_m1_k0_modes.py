@@ -80,7 +80,7 @@ branches = [(c3, np.zeros(len(A), int)), (lower, n_lo), (upper, n_up)]
 
 cols = ['#1f5fa8', '#c0392b', '#2e8b57']   # fundamental, overtones
 MARK = {0: 'o', 1: '^'}
-LAB = [r'$\chi_0^2$', r'$\chi_1^2$', r'$\chi_2^2$']
+LAB = [r'$\big(\chi^{(0)}_%d\big)^2$' % n for n in range(3)]   # superscript: k = 0 sector
 
 
 def draw(ax, sx, sy, xr=None, err=None):
@@ -112,8 +112,14 @@ draw(ax, 1e2, 1e2)
 for Ax, lab in ((A_Mmax, r'$M_{\max}$'), (A_Mmin, r'$M_{\min}$')):
     ax.axvline(Ax * 1e2, color='k', ls=':', lw=1)
     ax.text(Ax * 1e2 - 0.15, 5.9, lab, ha='right', va='top', fontsize=12, color='0.3')
+# where the overtone branches exchange node count
+y_swap = np.interp(A_cross, A[np.isfinite(lower) & np.isfinite(upper)],
+                   (0.5 * (lower + upper))[np.isfinite(lower) & np.isfinite(upper)])
+ax.annotate('Overtones swap\n' + r'$\theta$ node', xy=(A_cross * 1e2, y_swap * 1e2 + 0.12), xytext=(1.75, 3.1),
+            fontsize=12, ha='center', va='bottom',
+            arrowprops=dict(arrowstyle='-|>', color='k', lw=1.1, shrinkA=2, shrinkB=2))
 ax.set_xlabel(r'$|\varphi|_{\max}\ (10^{-2})$')
-ax.set_ylabel(r'$\chi^2/\mu^2\ (10^{-2})$')
+ax.set_ylabel(r'$\big(\chi^{(0)}\big)^2/\mu^2\ (10^{-2})$')
 ax.set_xlim(0, 14)
 ax.set_ylim(-1.7, 6.1)
 h = [Line2D([], [], color=c, lw=1.2, label=l) for c, l in zip(cols, LAB)]
@@ -133,7 +139,7 @@ z1.text(A_Mmax * 1e2 + 0.05, 3.2, r'$M_{\max}$', fontsize=12, color='0.3')
 z1.set_xlim(xr[0] * 1e2, xr[1] * 1e2)
 z1.set_ylim(-5, 4.5)
 z1.set_xlabel(r'$|\varphi|_{\max}\ (10^{-2})$')
-z1.set_ylabel(r'$\chi^2/\mu^2\ (10^{-4})$')
+z1.set_ylabel(r'$\big(\chi^{(0)}\big)^2/\mu^2\ (10^{-4})$')
 
 # zoom 2: second branch through M_min, with the resolution-study error bars
 rows = list(csv.DictReader(open(os.path.join(D, 'k0_m1_late_spiral.csv'))))
