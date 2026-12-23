@@ -114,7 +114,9 @@ def main():
                     fa.write('%s k%d w %s target %.5f%+.5fi chi %+.6f %+.6fi gv %.1e res %.0e ov %.4f\n' % (name, k, key, s0.real, s0.imag, s.real, s.imag, gv, res, ov if vprev is not None else np.nan))
             fa.flush()
             c = max(cand, key=lambda x: x[0])
-            if c[3] < RTOL:
+            stalled = it >= 1 and c[3] < 3e-3 and abs(c[1] - cprev) < 1e-6  # residual floor of the factorisation, chi converged
+            cprev = c[1]
+            if c[3] < RTOL or stalled:
                 best = (c[0], c[1], c[4], gauge_violation(P, P.to_physical(c[2]), c[1], rmax=30), c[0] if vprev is not None else np.nan, c[2])
                 break
             fa.write('%s k%d w %s it %d best-overlap Ritz %.6f%+.6fi res %.0e ov %.3f\n' % (name, k, key, it, c[1].real, c[1].imag, c[3], c[0]))

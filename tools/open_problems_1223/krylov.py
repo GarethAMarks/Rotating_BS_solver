@@ -30,6 +30,11 @@ class Shifted:
             v = self.op(rng.standard_normal(2 * n) + 1j * rng.standard_normal(2 * n))
         else:
             v = np.concatenate([v0, chi0 * v0])
+            # a start vector that is already an eigenvector to round-off breaks the recursion down and returns noisy Ritz
+            # vectors: mix in 1% of a filtered random vector
+            rng = np.random.default_rng(seed)
+            u = self.op(rng.standard_normal(2 * n) + 1j * rng.standard_normal(2 * n))
+            v = v / np.linalg.norm(v) + 0.01 * u / np.linalg.norm(u)
         V = np.zeros((nk + 1, 2 * n), complex)
         H = np.zeros((nk + 1, nk), complex)
         V[0] = v / np.linalg.norm(v)
