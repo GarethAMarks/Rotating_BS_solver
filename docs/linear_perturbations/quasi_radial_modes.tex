@@ -1403,11 +1403,11 @@ $3\times10^{-6}$ are drawn at that floor.}
   known to be gauge modes; $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$ and beyond; $m=5$, $6$ at $N_\theta\ge20$.
 \item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
-\item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the growing modes that are not clearly gauge (Sec.~\ref{sec:solitonic_csd3}) and
+\item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $m=6$; $k=2$ for $m=5$ at $\omega\le0.60$; $k=1$, $k\ge3$ beyond the single stars searched.
 \item \emph{Proca:} $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
 \item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).
-\item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$ and of solitonic stars past the light ring.
+\item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$ and for the $k\ne0$ modes of solitonic stars past the light ring.
 \end{itemize}
 
 
@@ -3264,7 +3264,12 @@ $m=2$, $\omega=0.15$ the strongest is converged, $0.0278+0.0095i$ at $(300,32)$ 
 alone has $0.0280+0.0072i$, and the eigenvectors at $m=2$, $\omega=0.175$ and $m=3$, $\omega=0.17$, $0.22$ are within 7--23\% of a pure coordinate
 transformation (a physical fundamental: 48\% and 77\%). These are mostly gauge. Three weaker ones do not fit a gauge mode and
 persist on a second grid: $m=4$, $\omega=0.19$: $0.0424+0.0059i$ ($0.0410+0.0042i$ at $N_\theta=32$); $m=2$, $0.175$: $0.0752+0.0007i$;
-$m=3$, $0.17$: $0.0687+0.0010i$. Their origin is open.
+$m=3$, $0.17$: $0.0687+0.0010i$. They are numerical: with constraint damping
+$0.05$ and $0.1$ they stop growing, at $0.0430+0.0000i$ and $0.0444-0.0004i$ ($m=4$), $0.0763-0.0006i$ and $0.0765-0.0005i$ ($m=2$), and
+$0.0683-0.0001i$ and $0.0685-0.0004i$ ($m=3$). What still grows then is the gauge mode (misfit 8--20\% at damping $0.05$; $0.0329+0.0032i$ at $m=2$,
+$0.0252+0.0060i$ at $m=3$) and one mode below $\mathrm{Re}\,\chi\approx0.02$ per star, absent without damping, whose growth rate rises
+with the damping. No physical growing $k=0$ mode is therefore established in any of these stars
+(\texttt{data/solitonic\_1223\_k0\_damping.csv}).
 \paragraph{Stars with no growing mode found.} $m=1$, $\omega=0.24$; $m=2$, $0.22$; $m=3$, $0.25$; $m=4$, $0.25$. On two grids each ($m=1$: one)
 nothing with $\mathrm{Re}\,\chi<0.12$ grows faster than $\mathrm{Im}\,\chi\approx5\times10^{-4}$, except one $m=4$ mode ($0.0887+0.0018i$ at
 $(90,28)$) that is absent at $(100,30)$. The odd equatorial sector is unresolved for $m=3,4$. The PARDISO solve can be inaccurate for these
