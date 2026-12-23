@@ -766,10 +766,39 @@ What remains is a pair at $\pm0.0018i$, $\pm0.0015i$ and $\pm0.0016i$ on grids w
 $|\chi^2|\approx3\times10^{-6}$ against $1.3\times10^{-4}$ for the fundamental. We read it as the zero mode of the family (a change of phase and of $\omega$ along the sequence), which has $\chi=0$ in the
 continuum and is split by truncation error, and not as an instability.
 
-\paragraph{Relation to the evolutions.} The growth seen in the 2DChombo evolutions of the mini $m=3$ stars at $\omega=0.6287$ and $0.5032$ has no counterpart
-among the linear $k=0$ modes known at present. The similar rate at $\omega=0.6287$ ($\approx0.013$ against $0.0103$ for the gauge mode) is not a
-confirmation: the evolution uses a different gauge, and its diagnostic, the difference of $\max|\varphi|$ between runs perturbed with opposite signs, is unchanged
-to linear order by a coordinate transformation. Whether that growth is a physical mode missed by the searches here, a nonlinear effect or truncation error is open.
+\paragraph{Relation to the evolutions: a constraint-violating mode.}\label{par:constraint_mode} The 2DChombo evolutions of the mini $m=3$ stars at $\omega=0.6287$ and
+$0.5032$ were earlier read as unstable. Neither star shows a physical $k=0$ instability. The pair difference at $\omega=0.6287$ is the first half of an
+oscillation with $\chi\approx0.019$--$0.021$, the frequency of the stable fundamental ($0.0208$, interpolated). The growth at $\omega=0.5032$ is
+exponential and linear in the kick, but it belongs to the constraint violation of the free evolution. The divergence of the Z4 equations with damping $\kappa_1$
+(covariant form, $\kappa_1\to\kappa_1/\alpha$, $\kappa_2=0$) gives
+\begin{equation}\label{eq:constraint_mode}
+  \Box Z_b+R_b{}^cZ_c-\nabla^a\left(u_aZ_b+u_bZ_a\right)=0,\qquad u_a=\frac{\kappa_1}{\alpha}\,n_a=-\kappa_1\nabla_at .
+\end{equation}
+For $\kappa_1=0$ this is Eq.~\eqref{eq:residual}, so a star with growing residual gauge modes also has growing constraint violation unless the damping
+removes it. Its least stable $k=0$ solutions on the $\omega=0.5032$ star are
+\begin{center}\small
+\begin{tabular}{lccccccc}
+\toprule
+$\kappa_1/\mu$ & 0 & 0.02 & 0.04 & 0.05 & 0.1 & 0.2 & 0.5\\
+\midrule
+$|\mathrm{Re}\,\chi|$ & 0.0421 & 0.0364 & 0.0251 & 0 & 0 & 0 & 0.0243\\
+$\mathrm{Im}\,\chi$ & $0.0272$ & $0.0134$ & $0.0014$ & $-0.0001$ & $0.0188$ & $0.0172$ & $0.0217$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The evolutions used $\kappa_1=0.1$, where $\|\mathcal H\|_2$ grows at the rate $0.0190$ over $120<\mu t<200$ against the predicted $0.0188$
+(Fig.~\ref{fig:constraint_mode}), and the stars collapse near $\mu t=300$. With $\kappa_1=0.05$, where Eq.~\eqref{eq:constraint_mode} has no growing
+solution, and $dx=1/32$, the constraint violation decreases, $\min\chi_{\rm c}$ (the conformal factor) stays within $0.5\%$ of its initial value up to $\mu t=256$, and the
+pair difference turns over at $\mu t\approx216$. Less than one period is covered, so the frequency is not yet measured: single-frequency fits give $0.017$--$0.022$, above the $0.0119$ of the linear fundamental, and the slowly decaying solution of Eq.~\eqref{eq:constraint_mode} may contaminate them. At $dx=1/16$ and $\kappa_1=0.05$ a slow drift driven by truncation error remains, and the
+star is lost only near $\mu t=450$. More damping is therefore not safer on compact stars: the solutions for $\kappa_1\ge0.07$ grow again. At $\kappa_1=0.5$ and $1$
+the evolutions also grow, but their rates were not matched to single solutions of Eq.~\eqref{eq:constraint_mode}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/constraint_mode_m3.pdf}
+\caption{2DChombo evolutions of the mini $m=3$ star at $\omega=0.5032$. Left: relative difference of the minimum of the conformal factor between runs with the scalar field
+rescaled by $1\pm\epsilon$, $\epsilon=10^{-4}$, divided by $\epsilon$; $dx=1/16$ unless stated. Right: $L^2$ norm of the Hamiltonian constraint. The dashed line has the growth rate predicted by
+Eq.~\eqref{eq:constraint_mode} for $\kappa_1=0.1$.}\label{fig:constraint_mode}
+\end{figure}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/gauge_k0.pdf}
@@ -1399,8 +1428,8 @@ $3\times10^{-6}$ are drawn at that floor.}
 \FloatBarrier
 \section{Open problems}\label{sec:open}
 \begin{itemize}
-\item \emph{Mini:} the cause of the growth of compact $m=3$ stars in the 2DChombo evolutions, now that the oscillatory $k=0$ modes are
-  known to be gauge modes; $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$ and beyond; $m=5$, $6$ at $N_\theta\ge20$.
+\item \emph{Mini:} evolutions of compact $m\ge3$ stars that used $\kappa_1=0.1$, which excites a constraint-violating mode on the $\omega=0.5032$, $m=3$ star
+  (Sec.~\ref{sec:osc}), should be repeated with a damping for which Eq.~\eqref{eq:constraint_mode} has no growing solution; $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$ and beyond; $m=5$, $6$ at $N_\theta\ge20$.
 \item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
@@ -1709,6 +1738,9 @@ stars), $0.85,0.75,0.68,0.61$ ($m=3$) and $0.90,0.80,0.70,0.62$ ($m=4$--$6$). Va
 \end{itemize}
 
 \subsubsection{The axisymmetric ($k=0$) instability of compact $m=3$ mini stars}
+
+\emph{Update (23 Dec.): the conclusions of this subsection are withdrawn. The modes in the table are residual gauge modes, and the growth in the evolutions is an
+oscillation of the stable fundamental at $\omega=0.6287$ and a constraint-violating mode at $\omega=0.5032$ (Sec.~\ref{sec:osc}).}
 
 The 2DChombo $\pm0.1\%$ pairs of the m=3 audit found the $\bar\varphi_{\max}=0.065$ star
 ($\omega=0.5032$) unstable, with e-folding time 20--30, and judged the $\bar\varphi_{\max}=0.045$

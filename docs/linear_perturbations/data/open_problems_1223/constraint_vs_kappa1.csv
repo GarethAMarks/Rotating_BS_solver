@@ -1,0 +1,27 @@
+# k=0 growing solutions of the damped constraint-violation equation (constraint_modes.py), mini m=3, omega=0.50316 (phi_max 0.065); grid Ns120 Nth12 R60 6th order
+# fine = Ns160 Nth16; R120 = Ns160 Nth14 R120. Only Re chi >= 0 listed; least damped solution where none grows
+kappa1,re_chi,im_chi,grid
+0,0.042138,0.027192,base
+0,0.134735,0.020418,base
+0,0.088165,0.004775,base
+0.02,0.036383,0.013448,base
+0.02,0.132688,0.006032,base
+0.03,0.031607,0.007253,base
+0.03,0.131118,-0.000801,base
+0.04,0.025111,0.001352,base
+0.05,0,-0.000097,base
+0.05,0,-0.000097,fine
+0.07,0,0.012518,base
+0.1,0,0.018785,base
+0.1,0,0.018777,fine
+0.1,0,0.002138,base
+0.1,0,0.002136,fine
+0.2,0,0.017214,base
+0.2,0,0.013316,base
+0.2,0,0.003540,base
+0.5,0.024262,0.021701,base
+0.5,0.010110,0.005500,base
+0.5,0,0.003334,base
+1.0,0.039976,0.029631,base
+1.0,0.041883,0.017158,base
+1.0,0.031800,0.015524,base
