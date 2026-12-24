@@ -1,0 +1,338 @@
+# l9
+NTH=12 bash run2.sh ga 120 60 5 0.2020+.0025j 30 48
+NTH=12 bash run2.sh gb 160 80 5.5 0.2020+.0025j 30 48
+NTH=12 bash run2.sh ga 120 60 5 0.2122+.0025j 30 50
+NTH=12 bash run2.sh gb 160 80 5.5 0.2122+.0025j 30 50
+NTH=12 bash run2.sh ga 120 60 5 0.2173+.0025j 30 51
+NTH=12 bash run2.sh gb 160 80 5.5 0.2173+.0025j 30 51
+NTH=12 bash run2.sh ga 120 60 5 0.2222+.0025j 30 52
+NTH=12 bash run2.sh gb 160 80 5.5 0.2222+.0025j 30 52
+NTH=12 bash run2.sh ga 120 60 5 0.2271+.0025j 30 53
+NTH=12 bash run2.sh gb 160 80 5.5 0.2271+.0025j 30 53
+NTH=12 bash run2.sh ga 120 60 5 0.2316+.0025j 30 54
+NTH=12 bash run2.sh gb 160 80 5.5 0.2316+.0025j 30 54
+NTH=12 bash run2.sh ga 120 60 5 0.2362+.0025j 30 55
+NTH=12 bash run2.sh gb 160 80 5.5 0.2362+.0025j 30 55
+NTH=12 bash run2.sh ga 120 60 5 0.2399+.0025j 30 56
+NTH=12 bash run2.sh gb 160 80 5.5 0.2399+.0025j 30 56
+NTH=12 bash run2.sh ga 120 60 5 0.2437+.0025j 30 57
+NTH=12 bash run2.sh gb 160 80 5.5 0.2437+.0025j 30 57
+NTH=12 bash run2.sh ga 120 60 5 0.2465+.0025j 30 58
+NTH=12 bash run2.sh gb 160 80 5.5 0.2465+.0025j 30 58
+NTH=12 bash run2.sh ga 120 60 5 0.2494+.0025j 30 59
+NTH=12 bash run2.sh gb 160 80 5.5 0.2494+.0025j 30 59
+NTH=12 bash run2.sh ga 120 60 5 0.2535+.0025j 30 61
+NTH=12 bash run2.sh gb 160 80 5.5 0.2535+.0025j 30 61
+NTH=12 bash run2.sh ga 120 60 5 0.2563+.0025j 30 63
+NTH=12 bash run2.sh gb 160 80 5.5 0.2563+.0025j 30 63
+NTH=12 bash run2.sh ga 120 60 5 0.2579+.0025j 30 65
+NTH=12 bash run2.sh gb 160 80 5.5 0.2579+.0025j 30 65
+NTH=12 bash run2.sh ga 120 60 5 0.2582+.0025j 30 67
+NTH=12 bash run2.sh gb 160 80 5.5 0.2582+.0025j 30 67
+NTH=12 bash run2.sh ga 120 60 5 0.2574+.0025j 30 69
+NTH=12 bash run2.sh gb 160 80 5.5 0.2574+.0025j 30 69
+NTH=12 bash run2.sh ga 120 60 5 0.2555+.0025j 30 71
+NTH=12 bash run2.sh gb 160 80 5.5 0.2555+.0025j 30 71
+NTH=12 bash run2.sh ga 120 60 5 0.2527+.0025j 30 73
+NTH=12 bash run2.sh gb 160 80 5.5 0.2527+.0025j 30 73
+NTH=12 bash run2.sh ga 120 60 5 0.2486+.0025j 30 75
+NTH=12 bash run2.sh gb 160 80 5.5 0.2486+.0025j 30 75
+NTH=10 bash run2.sh gc 160 40 6 0.2446+.0025j 30 77
+NTH=10 bash run2.sh gd 200 60 7 0.2446+.0025j 30 77
+NTH=10 bash run2.sh gc 160 40 6 0.2394+.0025j 30 79
+NTH=10 bash run2.sh gd 200 60 7 0.2394+.0025j 30 79
+NTH=10 bash run2.sh gc 160 40 6 0.2342+.0025j 30 81
+NTH=10 bash run2.sh gd 200 60 7 0.2342+.0025j 30 81
+NTH=10 bash run2.sh gc 160 40 6 0.2281+.0025j 30 83
+NTH=10 bash run2.sh gd 200 60 7 0.2281+.0025j 30 83
+NTH=10 bash run2.sh gc 160 40 6 0.2220+.0025j 30 85
+NTH=10 bash run2.sh gd 200 60 7 0.2220+.0025j 30 85
+NTH=10 bash run2.sh gc 160 40 6 0.2153+.0025j 30 87
+NTH=10 bash run2.sh gd 200 60 7 0.2153+.0025j 30 87
+NTH=10 bash run2.sh gc 160 40 6 0.2086+.0025j 30 89
+NTH=10 bash run2.sh gd 200 60 7 0.2086+.0025j 30 89
+NTH=10 bash run2.sh gc 160 40 6 0.2012+.0025j 30 91
+NTH=10 bash run2.sh gd 200 60 7 0.2012+.0025j 30 91
+NTH=10 bash run2.sh gc 160 40 6 0.1938+.0025j 30 93
+NTH=10 bash run2.sh gd 200 60 7 0.1938+.0025j 30 93
+NTH=10 bash run2.sh gc 160 40 6 0.1851+.0025j 30 95
+NTH=10 bash run2.sh gd 200 60 7 0.1851+.0025j 30 95
+NTH=10 bash run2.sh gc 160 40 6 0.1765+.0025j 30 97
+NTH=10 bash run2.sh gd 200 60 7 0.1765+.0025j 30 97
+NTH=10 bash run2.sh gc 160 40 6 0.1678+.0025j 30 99
+NTH=10 bash run2.sh gd 200 60 7 0.1678+.0025j 30 99
+NTH=10 bash run2.sh gc 160 40 6 0.1590+.0025j 30 101
+NTH=10 bash run2.sh gd 200 60 7 0.1590+.0025j 30 101
+NTH=10 bash run2.sh gc 160 40 6 0.1495+.0025j 30 103
+NTH=10 bash run2.sh gd 200 60 7 0.1495+.0025j 30 103
+NTH=10 bash run2.sh gc 160 40 6 0.1400+.0025j 30 105
+NTH=10 bash run2.sh gd 200 60 7 0.1400+.0025j 30 105
+NTH=10 bash run2.sh gc 160 40 6 0.1308+.0025j 30 107
+NTH=10 bash run2.sh gd 200 60 7 0.1308+.0025j 30 107
+NTH=10 bash run2.sh gc 160 40 6 0.1215+.0025j 30 109
+NTH=10 bash run2.sh gd 200 60 7 0.1215+.0025j 30 109
+NTH=10 bash run2.sh gc 160 40 6 0.1134+.0025j 30 111
+NTH=10 bash run2.sh gd 200 60 7 0.1134+.0025j 30 111
+# l10
+ha 200 40 7 .1+.003j 40 109 109
+ha 200 40 7 .1+.003j 40 111 111
+ha 200 40 7 .09+.003j 40 113 113
+ha 200 40 7 .09+.003j 40 115 115
+ha 200 40 7 .07+.003j 40 117 117
+ha 200 40 7 .07+.003j 40 119 119
+ha 200 40 7 .07+.003j 40 121 121
+ha 200 40 7 .07+.003j 40 123 123
+ha 200 40 7 .055+.003j 40 125 125
+ha 200 40 7 .055+.003j 40 127 127
+ha 200 40 7 .055+.003j 40 128 /home/user/work/m1hr/bgres/f00128/bs2d.dat
+ha 200 40 7 .055+.003j 40 130 /home/user/work/m1hr/bgres/f00130/bs2d.dat
+ha 200 40 7 .055+.003j 40 132 /home/user/work/m1hr/bgres/f00132/bs2d.dat
+ha 200 40 7 .055+.003j 40 134 /home/user/work/m1hr/bgres/f00134/bs2d.dat
+ha 200 40 7 .055+.003j 40 136 /home/user/work/m1hr/bgres/f00136/bs2d.dat
+hb 240 60 7.5 .1+.003j 40 109 109
+hb 240 60 7.5 .1+.003j 40 111 111
+hb 240 60 7.5 .09+.003j 40 113 113
+hb 240 60 7.5 .09+.003j 40 115 115
+hb 240 60 7.5 .07+.003j 40 117 117
+hb 240 60 7.5 .07+.003j 40 119 119
+hb 240 60 7.5 .07+.003j 40 121 121
+hb 240 60 7.5 .07+.003j 40 123 123
+hb 240 60 7.5 .055+.003j 40 125 125
+hb 240 60 7.5 .055+.003j 40 127 127
+hb 240 60 7.5 .055+.003j 40 128 /home/user/work/m1hr/bgres/f00128/bs2d.dat
+hb 240 60 7.5 .055+.003j 40 130 /home/user/work/m1hr/bgres/f00130/bs2d.dat
+hb 240 60 7.5 .055+.003j 40 132 /home/user/work/m1hr/bgres/f00132/bs2d.dat
+hb 240 60 7.5 .055+.003j 40 134 /home/user/work/m1hr/bgres/f00134/bs2d.dat
+hb 240 60 7.5 .055+.003j 40 136 /home/user/work/m1hr/bgres/f00136/bs2d.dat
+hc 200 30 6.5 .1+.003j 40 109 109
+hc 200 30 6.5 .1+.003j 40 111 111
+hc 200 30 6.5 .09+.003j 40 113 113
+hc 200 30 6.5 .09+.003j 40 115 115
+hc 200 30 6.5 .07+.003j 40 117 117
+hc 200 30 6.5 .07+.003j 40 119 119
+hc 200 30 6.5 .07+.003j 40 121 121
+hc 200 30 6.5 .07+.003j 40 123 123
+hc 200 30 6.5 .055+.003j 40 125 125
+hc 200 30 6.5 .055+.003j 40 127 127
+hc 200 30 6.5 .055+.003j 40 128 /home/user/work/m1hr/bgres/f00128/bs2d.dat
+hc 200 30 6.5 .055+.003j 40 130 /home/user/work/m1hr/bgres/f00130/bs2d.dat
+hc 200 30 6.5 .055+.003j 40 132 /home/user/work/m1hr/bgres/f00132/bs2d.dat
+hc 200 30 6.5 .055+.003j 40 134 /home/user/work/m1hr/bgres/f00134/bs2d.dat
+hc 200 30 6.5 .055+.003j 40 136 /home/user/work/m1hr/bgres/f00136/bs2d.dat
+# l13
+ha 200 40 7 .0855+.004j 30 117a /home/user/work/m1q/bgc/117a/bs2d.dat
+ha 200 40 7 .0650+.004j 30 121a /home/user/work/m1q/bgc/121a/bs2d.dat
+ha 200 40 7 .0560+.004j 30 125a /home/user/work/m1q/bgc/125a/bs2d.dat
+ha 200 40 7 .0500+.004j 30 130r /home/user/work/m1q/bgc/130r/bs2d.dat
+ha 200 40 7 .0500+.004j 30 130t /home/user/work/m1q/bgc/130t/bs2d.dat
+g1 200 40 7 .0100+.004j 24 121a /home/user/work/m1q/bgc/121a/bs2d.dat
+g1 200 40 7 .0371+.004j 24 117a /home/user/work/m1q/bgc/117a/bs2d.dat
+g1 200 40 7 .0005+.0250j 24 125a /home/user/work/m1q/bgc/125a/bs2d.dat
+g1 200 40 7 .0005+.0250j 24 125 125
+g1 200 40 7 .0005+.0350j 24 130r /home/user/work/m1q/bgc/130r/bs2d.dat
+g1 200 40 7 .0005+.0350j 24 130t /home/user/work/m1q/bgc/130t/bs2d.dat
+g1 200 40 7 .0005+.0350j 24 130 /home/user/work/m1hr/bgres/f00130/bs2d.dat
+# l14
+ha 200 40 7 .0480+.003j 24 130u /home/user/work/m1q/bgc/130u/bs2d.dat
+ha 200 40 7 .0480+.003j 24 130v /home/user/work/m1q/bgc/130v/bs2d.dat
+ha 200 40 7 .0650+.003j 24 121u /home/user/work/m1q/bgc/121u/bs2d.dat
+hc 200 30 6.5 .0480+.003j 24 130u /home/user/work/m1q/bgc/130u/bs2d.dat
+hc 200 30 6.5 .0480+.003j 24 130v /home/user/work/m1q/bgc/130v/bs2d.dat
+he 220 45 7 .0480+.003j 24 130u /home/user/work/m1q/bgc/130u/bs2d.dat
+# l16
+110 /home/user/work/m1hr/down/profiles/bs2d_00110.dat 0.0739+.003j,0.1174+.003j
+111 /home/user/work/m1hr/down/profiles/bs2d_00111.dat 0.0689+.003j,0.1125+.003j
+112 /home/user/work/m1hr/down/profiles/bs2d_00112.dat 0.0636+.003j,0.1085+.003j
+113 /home/user/work/m1hr/down/profiles/bs2d_00113.dat 0.0584+.003j,0.1045+.003j
+114 /home/user/work/m1hr/down/profiles/bs2d_00114.dat 0.0531+.003j,0.0948+.003j
+115 /home/user/work/m1hr/down/profiles/bs2d_00115.dat 0.0475+.003j,0.0851+.003j
+116 /home/user/work/m1hr/down/profiles/bs2d_00116.dat 0.0422+.003j,0.0800+.003j
+117 /home/user/work/m1hr/down/profiles/bs2d_00117.dat 0.0370+.003j,0.0749+.003j
+118 /home/user/work/m1hr/down/profiles/bs2d_00118.dat 0.0310+.003j,0.0698+.003j
+119 /home/user/work/m1hr/down/profiles/bs2d_00119.dat 0.0249+.003j,0.0658+.003j
+120 /home/user/work/m1hr/down/profiles/bs2d_00120.dat 0.0184+.003j,0.0618+.003j
+121 /home/user/work/m1hr/down/profiles/bs2d_00121.dat 0.0101+.003j,0.0578+.003j
+122 /home/user/work/m1hr/down/profiles/bs2d_00122.dat .0005+0.0118j,0.0558+.003j
+123 /home/user/work/m1hr/down/profiles/bs2d_00123.dat .0005+0.0186j,0.0539+.003j
+124 /home/user/work/m1hr/down/profiles/bs2d_00124.dat .0005+0.0228j,0.0520+.003j
+125 /home/user/work/m1hr/down/profiles/bs2d_00125.dat .0005+0.0259j,0.0500+.003j
+126 /home/user/work/m1hr/down/profiles/bs2d_00126.dat .0005+0.0291j,0.0489+.003j
+127 /home/user/work/m1hr/down/profiles/bs2d_00127.dat .0005+0.0316j,0.0478+.003j
+114.5 /home/user/work/m1q/mid/bs_114/bs2d.dat 0.0503+.003j,0.0900+.003j
+115.5 /home/user/work/m1q/mid/bs_115/bs2d.dat 0.0449+.003j,0.0825+.003j
+116.5 /home/user/work/m1q/mid/bs_116/bs2d.dat 0.0396+.003j,0.0774+.003j
+117.5 /home/user/work/m1q/mid/bs_117/bs2d.dat 0.0340+.003j,0.0723+.003j
+118.5 /home/user/work/m1q/mid/bs_118/bs2d.dat 0.0279+.003j,0.0678+.003j
+119.5 /home/user/work/m1q/mid/bs_119/bs2d.dat 0.0216+.003j,0.0638+.003j
+120.5 /home/user/work/m1q/mid/bs_120/bs2d.dat 0.0142+.003j,0.0598+.003j
+121.5 /home/user/work/m1q/mid/bs_121/bs2d.dat 0.0025+.003j,0.0568+.003j
+128 /home/user/work/m1hr/bgres/f00128/bs2d.dat .0005+0.0320j,0.0468+.003j
+130 /home/user/work/m1hr/bgres/f00130/bs2d.dat .0005+0.0359j,0.0446+.003j
+132 /home/user/work/m1hr/bgres/f00132/bs2d.dat .0005+0.0385j,0.0437+.003j
+134 /home/user/work/m1hr/bgres/f00134/bs2d.dat .0005+0.0400j,0.0429+.003j
+136 /home/user/work/m1hr/bgres/f00136/bs2d.dat .0005+0.0420j,0.0420+.003j
+109 /home/user/work/m1hr/down/profiles/bs2d_00109.dat 0.0789+.003j,0.1224+.003j
+107 /home/user/work/m1hr/down/profiles/bs2d_00107.dat 0.0883+.003j,0.1312+.003j
+105 /home/user/work/m1hr/down/profiles/bs2d_00105.dat 0.0974+.003j,0.1400+.003j
+103 /home/user/work/m1hr/down/profiles/bs2d_00103.dat 0.1045+.003j,0.1496+.003j
+101 /home/user/work/m1hr/down/profiles/bs2d_00101.dat 0.1116+.003j,0.1591+.003j
+99 /home/user/work/m1hr/down/profiles/bs2d_00099.dat 0.1187+.003j,0.1679+.003j
+97 /home/user/work/m1hr/down/profiles/bs2d_00097.dat 0.1258+.003j,0.1767+.003j
+95 /home/user/work/m1hr/down/profiles/bs2d_00095.dat 0.1329+.003j,0.1849+.003j
+93 /home/user/work/m1hr/down/profiles/bs2d_00093.dat 0.1400+.003j,0.1930+.003j
+# l17
+v1 160 40 7 .0003+.103j 24 110 /home/user/work/m1q/bgc/110u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 111 /home/user/work/m1q/bgc/111u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 112 /home/user/work/m1q/bgc/112u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 113 /home/user/work/m1q/bgc/113u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 114 /home/user/work/m1q/bgc/114u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 115 /home/user/work/m1q/bgc/115u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 116 /home/user/work/m1q/bgc/116u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 117 /home/user/work/m1q/bgc/117u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 118 /home/user/work/m1q/bgc/118u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 119 /home/user/work/m1q/bgc/119u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 120 /home/user/work/m1q/bgc/120u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 121 /home/user/work/m1q/bgc/121u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 114.5 /home/user/work/m1q/bgc/114.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 115.5 /home/user/work/m1q/bgc/115.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 116.5 /home/user/work/m1q/bgc/116.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 117.5 /home/user/work/m1q/bgc/117.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 118.5 /home/user/work/m1q/bgc/118.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 119.5 /home/user/work/m1q/bgc/119.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 120.5 /home/user/work/m1q/bgc/120.5u/bs2d.dat
+v1 160 40 7 .0003+.103j 24 121.5 /home/user/work/m1q/bgc/121.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 110 /home/user/work/m1q/bgc/110u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 111 /home/user/work/m1q/bgc/111u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 112 /home/user/work/m1q/bgc/112u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 113 /home/user/work/m1q/bgc/113u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 114 /home/user/work/m1q/bgc/114u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 115 /home/user/work/m1q/bgc/115u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 116 /home/user/work/m1q/bgc/116u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 117 /home/user/work/m1q/bgc/117u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 118 /home/user/work/m1q/bgc/118u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 119 /home/user/work/m1q/bgc/119u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 120 /home/user/work/m1q/bgc/120u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 121 /home/user/work/m1q/bgc/121u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 114.5 /home/user/work/m1q/bgc/114.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 115.5 /home/user/work/m1q/bgc/115.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 116.5 /home/user/work/m1q/bgc/116.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 117.5 /home/user/work/m1q/bgc/117.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 118.5 /home/user/work/m1q/bgc/118.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 119.5 /home/user/work/m1q/bgc/119.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 120.5 /home/user/work/m1q/bgc/120.5u/bs2d.dat
+v2 200 60 7.5 .0003+.103j 24 121.5 /home/user/work/m1q/bgc/121.5u/bs2d.dat
+# l18
+u3 240 30 7 .0005+0.0228j,0.0502+.003j 24 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+u3 240 30 7 .0005+0.0284j,0.0475+.003j 24 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+u3 240 30 7 .0005+0.0325j,0.0457+.003j 24 128 /home/user/work/m1q/bgc/128u/bs2d.dat
+u3 240 30 7 .0005+0.0360j,0.0447+.003j 24 130 /home/user/work/m1q/bgc/130u/bs2d.dat
+u3 240 30 7 .0005+0.0390j,0.0440+.003j 24 132 /home/user/work/m1q/bgc/132u/bs2d.dat
+u3 240 30 7 .0005+0.0415j,0.0435+.003j 24 134 /home/user/work/m1q/bgc/134u/bs2d.dat
+u3 240 30 7 .0005+0.0435j,0.0430+.003j 24 136 /home/user/work/m1q/bgc/136u/bs2d.dat
+# l19
+v3 200 25 7 .0003+0.1125j 12 110 /home/user/work/m1q/bgc/110u/bs2d.dat
+v3 200 25 7 .0003+0.1119j 12 111 /home/user/work/m1q/bgc/111u/bs2d.dat
+v3 200 25 7 .0003+0.1112j 12 112 /home/user/work/m1q/bgc/112u/bs2d.dat
+v3 200 25 7 .0003+0.1106j 12 113 /home/user/work/m1q/bgc/113u/bs2d.dat
+v3 200 25 7 .0003+0.1098j 12 114 /home/user/work/m1q/bgc/114u/bs2d.dat
+v3 200 25 7 .0003+0.1090j 12 115 /home/user/work/m1q/bgc/115u/bs2d.dat
+v3 200 25 7 .0003+0.1082j 12 116 /home/user/work/m1q/bgc/116u/bs2d.dat
+v3 200 25 7 .0003+0.1072j 12 117 /home/user/work/m1q/bgc/117u/bs2d.dat
+v3 200 25 7 .0003+0.1062j 12 118 /home/user/work/m1q/bgc/118u/bs2d.dat
+v3 200 25 7 .0003+0.1050j 12 119 /home/user/work/m1q/bgc/119u/bs2d.dat
+v3 200 25 7 .0003+0.1038j 12 120 /home/user/work/m1q/bgc/120u/bs2d.dat
+v3 200 25 7 .0003+0.1024j 12 121 /home/user/work/m1q/bgc/121u/bs2d.dat
+v3 200 25 7 .0003+0.1010j 12 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+v3 200 25 7 .0003+0.0995j 12 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+v3 200 25 7 .0003+0.0980j 12 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+v3 200 25 7 .0003+0.0964j 12 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+v3 200 25 7 .0003+0.0948j 12 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+v3 200 25 7 .0003+0.0933j 12 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+v3 200 25 7 .0003+0.1094j 12 114.5 /home/user/work/m1q/bgc/114.5u/bs2d.dat
+v3 200 25 7 .0003+0.1086j 12 115.5 /home/user/work/m1q/bgc/115.5u/bs2d.dat
+v3 200 25 7 .0003+0.1077j 12 116.5 /home/user/work/m1q/bgc/116.5u/bs2d.dat
+v3 200 25 7 .0003+0.1067j 12 117.5 /home/user/work/m1q/bgc/117.5u/bs2d.dat
+v3 200 25 7 .0003+0.1056j 12 118.5 /home/user/work/m1q/bgc/118.5u/bs2d.dat
+v3 200 25 7 .0003+0.1044j 12 119.5 /home/user/work/m1q/bgc/119.5u/bs2d.dat
+v3 200 25 7 .0003+0.1031j 12 120.5 /home/user/work/m1q/bgc/120.5u/bs2d.dat
+v3 200 25 7 .0003+0.1017j 12 121.5 /home/user/work/m1q/bgc/121.5u/bs2d.dat
+v4 240 30 7 .0003+0.1125j 12 110 /home/user/work/m1q/bgc/110u/bs2d.dat
+v4 240 30 7 .0003+0.1119j 12 111 /home/user/work/m1q/bgc/111u/bs2d.dat
+v4 240 30 7 .0003+0.1112j 12 112 /home/user/work/m1q/bgc/112u/bs2d.dat
+v4 240 30 7 .0003+0.1106j 12 113 /home/user/work/m1q/bgc/113u/bs2d.dat
+v4 240 30 7 .0003+0.1098j 12 114 /home/user/work/m1q/bgc/114u/bs2d.dat
+v4 240 30 7 .0003+0.1090j 12 115 /home/user/work/m1q/bgc/115u/bs2d.dat
+v4 240 30 7 .0003+0.1082j 12 116 /home/user/work/m1q/bgc/116u/bs2d.dat
+v4 240 30 7 .0003+0.1072j 12 117 /home/user/work/m1q/bgc/117u/bs2d.dat
+v4 240 30 7 .0003+0.1062j 12 118 /home/user/work/m1q/bgc/118u/bs2d.dat
+v4 240 30 7 .0003+0.1050j 12 119 /home/user/work/m1q/bgc/119u/bs2d.dat
+v4 240 30 7 .0003+0.1038j 12 120 /home/user/work/m1q/bgc/120u/bs2d.dat
+v4 240 30 7 .0003+0.1024j 12 121 /home/user/work/m1q/bgc/121u/bs2d.dat
+v4 240 30 7 .0003+0.1010j 12 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+v4 240 30 7 .0003+0.0995j 12 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+v4 240 30 7 .0003+0.0980j 12 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+v4 240 30 7 .0003+0.0964j 12 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+v4 240 30 7 .0003+0.0948j 12 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+v4 240 30 7 .0003+0.0933j 12 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+v4 240 30 7 .0003+0.1094j 12 114.5 /home/user/work/m1q/bgc/114.5u/bs2d.dat
+v4 240 30 7 .0003+0.1086j 12 115.5 /home/user/work/m1q/bgc/115.5u/bs2d.dat
+v4 240 30 7 .0003+0.1077j 12 116.5 /home/user/work/m1q/bgc/116.5u/bs2d.dat
+v4 240 30 7 .0003+0.1067j 12 117.5 /home/user/work/m1q/bgc/117.5u/bs2d.dat
+v4 240 30 7 .0003+0.1056j 12 118.5 /home/user/work/m1q/bgc/118.5u/bs2d.dat
+v4 240 30 7 .0003+0.1044j 12 119.5 /home/user/work/m1q/bgc/119.5u/bs2d.dat
+v4 240 30 7 .0003+0.1031j 12 120.5 /home/user/work/m1q/bgc/120.5u/bs2d.dat
+v4 240 30 7 .0003+0.1017j 12 121.5 /home/user/work/m1q/bgc/121.5u/bs2d.dat
+# l20
+w1 200 20 8 .0105+.002j 16 121 /home/user/work/m1q/bgc/121u/bs2d.dat
+w1 200 20 8 .0028+.002j 16 121.5 /home/user/work/m1q/bgc/121.5u/bs2d.dat
+w1 200 20 8 .0005+.0098j 16 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+w1 200 20 8 .0005+.0166j 16 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+w1 200 20 8 .0005+.0208j 16 124 /home/user/work/m1q/bgc/124u/bs2d.dat
+w1 200 20 8 .0005+.0238j 16 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+w1 200 20 8 .0005+.0263j 16 126 /home/user/work/m1q/bgc/126u/bs2d.dat
+w1 200 20 8 .0005+.0283j 16 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+w1 200 20 8 .0005+.0302j 16 128 /home/user/work/m1q/bgc/128u/bs2d.dat
+w1 200 20 8 .0005+.033j 16 130 /home/user/work/m1q/bgc/130u/bs2d.dat
+u3 240 30 7 .0005+.0098j 24 122 /home/user/work/m1q/bgc/122u/bs2d.dat
+u3 240 30 7 .0005+.0166j 24 123 /home/user/work/m1q/bgc/123u/bs2d.dat
+u3 240 30 7 .0005+.0238j 24 125 /home/user/work/m1q/bgc/125u/bs2d.dat
+u3 240 30 7 .0005+.0283j 24 127 /home/user/work/m1q/bgc/127u/bs2d.dat
+w1 200 20 8 .0445+.002j 16 132 /home/user/work/m1q/bgc/132u/bs2d.dat
+w1 200 20 8 .0438+.002j 16 134 /home/user/work/m1q/bgc/134u/bs2d.dat
+w1 200 20 8 .0435+.002j 16 136 /home/user/work/m1q/bgc/136u/bs2d.dat
+# l21
+w2 200 20 8 .0005+.0899j,.0005+.0302j 14 128 /home/user/work/m1q/bgc/128u/bs2d.dat
+w3 240 20 7.5 .0005+.0899j,.0005+.0302j 14 128 /home/user/work/m1q/bgc/128u/bs2d.dat
+w2 200 20 8 .0005+.0872j,.0005+.0330j 14 130 /home/user/work/m1q/bgc/130u/bs2d.dat
+w3 240 20 7.5 .0005+.0872j,.0005+.0330j 14 130 /home/user/work/m1q/bgc/130u/bs2d.dat
+w2 200 20 8 .0005+.0842j,.0005+.0353j 14 132 /home/user/work/m1q/bgc/132u/bs2d.dat
+w3 240 20 7.5 .0005+.0842j,.0005+.0353j 14 132 /home/user/work/m1q/bgc/132u/bs2d.dat
+w2 200 20 8 .0005+.0815j,.0005+.0379j 14 134 /home/user/work/m1q/bgc/134u/bs2d.dat
+w3 240 20 7.5 .0005+.0815j,.0005+.0379j 14 134 /home/user/work/m1q/bgc/134u/bs2d.dat
+w2 200 20 8 .0005+.079j,.0005+.040j 14 136 /home/user/work/m1q/bgc/136u/bs2d.dat
+w3 240 20 7.5 .0005+.079j,.0005+.040j 14 136 /home/user/work/m1q/bgc/136u/bs2d.dat
+# l22
+r1 120 60 5 .0004+0.0495j,0.1711+.001j 16 48 48
+r2 160 80 5.5 .0004+0.0495j,0.1711+.001j 16 48 48
+r1 120 60 5 .0004+0.0552j,0.1762+.001j 16 50 50
+r2 160 80 5.5 .0004+0.0552j,0.1762+.001j 16 50 50
+r1 120 60 5 .0004+0.0609j,0.1808+.001j 16 52 52
+r2 160 80 5.5 .0004+0.0609j,0.1808+.001j 16 52 52
+r1 120 60 5 .0004+0.0665j,0.1850+.001j 16 54 54
+r2 160 80 5.5 .0004+0.0665j,0.1850+.001j 16 54 54
+r1 120 60 5 .0004+0.0720j,0.1886+.001j 16 56 56
+r2 160 80 5.5 .0004+0.0720j,0.1886+.001j 16 56 56
+r1 120 60 5 .0004+0.0774j,0.1916+.001j 16 58 58
+r2 160 80 5.5 .0004+0.0774j,0.1916+.001j 16 58 58
