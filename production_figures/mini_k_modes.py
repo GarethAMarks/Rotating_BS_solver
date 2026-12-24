@@ -1,11 +1,11 @@
 """Non-axisymmetric mode frequencies of the mini families against |varphi|_max.
 
-Top row: k = 2 (bar) modes for m = 1-6; dashed with open markers = second, slower-growing (m = 3) or
-only partly traced (m = 2) k = 2 branch. Bottom row: every k computed for m = 5.
-The m = 1 curve runs on
-beyond the plotted range. Left: |Re chi|/mu (Re chi < 0 for every k != 0 mode here, in the convention
-exp(i(k phi - chi t)); k = 0 modes come in pairs +-chi). Right: growth rate Im chi/mu, > 0 grows,
-zero for k = 0. One marker per computed star; lines join them.
+Top row: k = 2 (bar) modes for m = 1-6. m = 2 and 3 have two growing branches: solid = the one that
+grows faster in compact stars (bar2), dashed = the other (bar1). Bottom row: every k computed for m = 5.
+The m = 1 and m = 2 curves run on beyond the plotted range.
+Left: |Re chi|/mu (Re chi < 0 for every k != 0 mode here, in the convention exp(i(k phi - chi t));
+k = 0 modes come in pairs +-chi). Right: growth rate Im chi/mu, > 0 grows, zero for k = 0.
+One marker per computed star.
 Reads data/mini_ksectors/ and data/mini_k0_m1to6/ (|varphi|_max(omega) and the k = 0 modes); see README.md.
 """
 import csv
@@ -41,28 +41,13 @@ def rows(name):
         return list(csv.DictReader(line for line in f if not line.startswith('#')))
 
 
-k0 = {m: np.genfromtxt(os.path.join(D0, f'k0_mini_m{m}_fundamental.dat')) for m in range(2, 7)}
-
-
-def amplitude(m, w):
-    """|varphi|_max at omega = w, on the leg between omega = 1 and the smallest omega (m = 2-6)."""
-    d = k0[m][:np.argmin(k0[m][:, 0]) + 1][::-1]
-    assert d[0, 0] <= w <= d[-1, 0]
-    return np.interp(w, d[:, 0], d[:, 1])
-
+k0 = np.genfromtxt(os.path.join(D0, 'k0_mini_m5_fundamental.dat'))   # omega, |varphi|_max, M, J, chi^2
 
 pts = {}   # (m, k, branch) -> list of (amplitude, Re chi, Im chi)
-for r in rows('current_modes_mini_knonzero.csv'):
-    m, k, w = int(r['m']), int(r['k']), float(r['omega'])
-    if m == 1:
-        continue               # the dense m = 1 trace below supersedes these
-    branch = 2 if r['branch'] == 'bar2' else 1
-    if m == 3 and k == 2:      # the faster-growing branch is 'bar2' there, except the star at omega = .85
-        branch = 1 if (branch == 2 or w > 0.84) else 2
-    pts.setdefault((m, k, branch), []).append((amplitude(m, w), float(r['chi_re']), float(r['chi_im'])))
-for r in rows('m3_bar_branches.csv'):
-    pts[3, 2, 1 if r['branch'] == 'strong' else 2].append(
-        (amplitude(3, float(r['omega'])), float(r['chi_re']), float(r['chi_im'])))
+for r in rows('mini_k_branches.csv'):
+    m, k = int(r['m']), int(r['k'])
+    branch = 2 if m in (2, 3) and r['branch'] == 'bar1' else 1
+    pts.setdefault((m, k, branch), []).append((float(r['phi_max']), float(r['chi_re']), float(r['chi_im'])))
 pts[1, 2, 1] = [(float(r['phi_max']), float(r['re_chi']), float(r['im_chi']))
                 for r in rows('k_m1_fundamentals.csv') if r['k'] == '2' and r['flag'] == 'ok']
 pts = {key: np.array(sorted(v)) for key, v in pts.items()}
@@ -78,17 +63,18 @@ ck = plt.cm.plasma(np.linspace(0, 0.88, 7))    # one colour per k
 
 
 def draw(row, a, c, second=False):
-    ms = 2.2 if len(a) > 60 else 5
     for ax, y in zip(axs[row], (np.abs(a[:, 1]), a[:, 2])):
-        ax.plot(a[:, 0], y, color=c, lw=1.3, ls='--' if second else '-', marker='o', ms=ms,
-                mew=1.1 if second else 0, mfc='white' if second else c)
+        if second:
+            ax.plot(a[:, 0], y, color=c, lw=1.6, ls='--')
+        else:
+            ax.plot(a[:, 0], y, color=c, lw=1.2, ls='-', marker='o', ms=2.6, mew=0)
 
 
 for m in range(1, 7):
     for b in (1, 2):
         if (m, 2, b) in pts:
             draw(0, pts[m, 2, b], cm[m - 1], second=(b == 2))
-draw(1, np.column_stack([k0[5][:, 1], np.sqrt(k0[5][:, 4]), 0 * k0[5][:, 1]]), ck[0])
+draw(1, np.column_stack([k0[:, 1], np.sqrt(k0[:, 4]), 0 * k0[:, 1]]), ck[0])
 for k in range(1, 7):
     draw(1, pts[5, k, 1], ck[k])
 
@@ -115,7 +101,7 @@ axs[1, 0].text(0.04, 0.93, r'$m=5$', transform=axs[1, 0].transAxes, ha='left', v
 
 fig.subplots_adjust(left=0.085, right=0.985, top=0.985, bottom=0.125, hspace=0.42, wspace=0.24)
 h = [Line2D([], [], color=c, marker='o', ms=5, lw=1.5, label=f'$m={i + 1}$') for i, c in enumerate(cm)]
-h.append(Line2D([], [], color='0.3', marker='o', mfc='white', ms=5, lw=1.3, ls='--', label='second branch'))
+h.append(Line2D([], [], color='0.3', lw=1.6, ls='--', label='second branch'))
 fig.legend(handles=h, loc='upper center', ncol=7, frameon=False, bbox_to_anchor=(0.53, axs[0, 0].get_position().y0 - 0.055),
            columnspacing=1.4, handletextpad=0.5)
 h = [Line2D([], [], color=c, marker='o', ms=5, lw=1.5, label=f'$k={i}$') for i, c in enumerate(ck)]
