@@ -712,24 +712,47 @@ lines: $M_{\max}$ and $M_{\min}$. (c) The zero of $\chi_0^2$ at $M_{\max}$ and (
 \label{fig:m1overtone}
 \end{figure}
 
-\paragraph{$m=2$--$6$.}
+\paragraph{$m=2$--$6$.} These families are sampled as densely as $m=1$: $237$, $206$, $206$, $206$, $212$ stars for $m=2,\dots,6$, from $\omega\simeq0.997$ to
+$\omega=0.50$ for $m\ge3$ and through $\omega_{\min}=0.5123$ for $m=2$ (Fig.~\ref{fig:k0dense}). Selected values, interpolated between neighbouring stars:
 \begin{center}\small
-\begin{tabular}{l>{\raggedright\arraybackslash}p{0.86\textwidth}}
+\begin{tabular}{cccccc}
 \toprule
-$m$ & $\omega$: $\chi$\\
+$\omega$ & $m=2$ & $m=3$ & $m=4$ & $m=5$ & $m=6$\\
 \midrule
-2 & 0.90:~0.01515; 0.80:~0.02253; 0.72:~0.02129; 0.70:~0.01970; 0.67:~0.01597; 0.66:~0.01423; 0.65:~0.01212; 0.645:~0.01086; 0.64:~0.00940; 0.63:~0.00529; 0.6275:~0.00355; 0.625:~0.00026; 0.62:~$0.00581i$\\[2pt]
-3 & 0.85:~0.01615; 0.75:~0.02103; 0.70:~0.02173; 0.65:~0.02130; 0.60:~0.01970; 0.55:~0.01676\\[2pt]
-4 & 0.90:~0.00979; 0.85:~0.01343; 0.80:~0.01625; 0.75:~0.01827; 0.70:~0.01948; 0.65:~0.01987; 0.60:~0.01933; 0.55:~0.01768\\[2pt]
-5 & 0.90:~0.00827; 0.85:~0.01144; 0.80:~0.01397; 0.75:~0.01590; 0.70:~0.01717; 0.65:~0.01774; 0.60:~0.01752; 0.55:~0.01637\\[2pt]
-6 & 0.90:~0.00715; 0.85:~0.00994; 0.80:~0.01221; 0.75:~0.01400; 0.70:~0.01521; 0.65:~0.01581; 0.60:~0.01571; 0.55:~0.01473\\[2pt]
+0.980 & $0.00356$ & $0.00274$ & $0.00222$ & $0.00186$ & $0.00160$\\
+0.950 & $0.00843$ & $0.00653$ & $0.00531$ & $0.00446$ & $0.00385$\\
+0.900 & $0.01515$ & $0.01193$ & $0.00979$ & $0.00828$ & $0.00717$\\
+0.850 & $0.01994$ & $0.01615$ & $0.01344$ & $0.01145$ & $0.00997$\\
+0.800 & $0.02254$ & $0.01919$ & $0.01626$ & $0.01400$ & $0.01225$\\
+0.750 & $0.02263$ & $0.02103$ & $0.01827$ & $0.01590$ & $0.01400$\\
+0.700 & $0.01970$ & $0.02173$ & $0.01948$ & $0.01717$ & $0.01521$\\
+0.650 & $0.01212$ & $0.02130$ & $0.01987$ & $0.01774$ & $0.01582$\\
+0.600 & $0.01255i$ & $0.01970$ & $0.01933$ & $0.01752$ & $0.01574$\\
+0.550 & $0.02000i$ & $0.01676$ & $0.01768$ & $0.01636$ & $0.01484$\\
+0.525 & $0.01967i$ & $0.01466$ & $0.01635$ & $0.01536$ & $0.01404$\\
+0.500 & --- & $0.01203$ & $0.01462$ & $0.01403$ & $0.01296$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Entries at $\omega\le0.75$ are the undamped sixth-order re-trace and do not change with $N_\theta$ or the radial map. Those at
-$\omega\ge0.80$ are fourth-order finite-difference values, low by at most about $0.5\%$. For $m=2$, $\chi^2=0$ at $\omega=0.6250$ against
-$M_{\max}$ at $0.6255$. For $m\ge3$ there is no mass maximum in the range covered and the fundamental stays real, for $m=3$ down to
-$\omega=0.50$ ($0.01676$, $0.01595$, $0.01507$, $0.01408$, $0.01292$ and $0.01143$ at $\omega=0.55$ to $0.50$ in steps of $0.01$).
+Full tables: \texttt{data/k0\_dense\_1224/k0\_mini\_m*\_fundamental.dat} (columns $\omega$, $\varphi_{\max}$, $M$, $J$, $\chi^2$). $\chi^2$ is largest at $\omega=0.77$, $0.69$, $0.66$, $0.64$ and $0.63$ for
+$m=2,\dots,6$, with $\chi=0.02293$, $0.02174$, $0.01987$, $0.01776$ and $0.01587$.
+For $m=2$, $\chi^2=0$ at $\omega=0.62546$, where the backgrounds have $M_{\max}$ (parabola through three masses: $0.62545$). On the unstable branch the
+growth rate rises to 0.02041 at $\omega=0.539$, then \emph{falls}, to $0.0122$ at $\omega_{\min}$, where $J/M^2\to1$. For $m\ge3$ there is no mass maximum in the range covered and the fundamental
+is real throughout. Its $\chi^2$ also decreases toward the compact end.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/k0_dense_m1to6.pdf}
+\caption{$\chi^2$ of the $k=0$ fundamental along the mini families $m=1$--$6$, against $\omega$ and against the maximal field amplitude. Each point is one star. Negative values are growing modes.}
+\label{fig:k0dense}
+\end{figure}
+
+\paragraph{Accuracy for $m=2$--$6$.} Undamped sixth-order runs. For $\omega\ge0.70$ nine stars recomputed with another box, radial map and angular basis change by at most $4\times10^{-4}$ (relative). Below $\omega=0.62$ the
+angular basis is truncated at $l\le l_{\max}$ ($26$--$38$) with projection, because square collocation converges slowly there: for $m=6$, $\omega=0.5025$, $\chi=0.01052$, $0.01195$, $0.01275$ and $0.01297$
+at $l_{\max}=20$, $24$, $28$ and $34$. The radial spacing near the ring matters as much ($m=3$, $\omega=0.5025$: $0.01193$, $0.01213$, $0.01231$ and $0.01232$ at central spacings $0.092$, $0.082$, $0.053$ and $0.040$), so these stars use $N_s=140$--$150$, $R=90$, $b=5$.
+Remaining errors are about $10^{-3}$ at $\omega=0.55$ and a few times $10^{-3}$ at $0.50$. For $m=2$ they grow to 1--2\% at $\omega_{\min}$, and values beyond $\omega=0.5125$ on the far side are not given because the grids disagree.
+Earlier values were low by up to $5\%$ at the compact end ($m=3$, $\omega=0.50$: $0.01143$).
+Within $\Delta\omega\approx0.002$ of the zero, the mode mixes with the static mode of the family, which truncation error moves off $\chi=0$. The two solutions obey $x^2(x^2-\chi^2)=\mathrm{const}$, so the tables give $\chi^2$ as the sum of their squares.
+Script: \texttt{tools/k0\_dense/}.
 
 \paragraph{Comparison with evolutions.} The difference of 2DChombo evolutions perturbed by $\pm0.5\%$ oscillates at the same
 frequencies to 0.1--0.4\%: $0.01174$, $0.0203$ and $0.02425$ for $m=1$ at $\omega=0.95$, $0.90$ and $0.85$; $0.01514$ and $0.02251$ for $m=2$ at $0.90$
@@ -1483,7 +1506,7 @@ $3\times10^{-6}$ are drawn at that floor.}
 \section{Open problems}\label{sec:open}
 \begin{itemize}
 \item \emph{Mini:} evolutions of compact $m\ge3$ stars that used $\kappa_1=0.1$, which excites a constraint-violating mode on the $\omega=0.5032$, $m=3$ star
-  (Sec.~\ref{sec:osc}), should be repeated with a damping for which Eq.~\eqref{eq:constraint_mode} has no growing solution; $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$ and beyond; $m=5$, $6$ at $N_\theta\ge20$.
+  (Sec.~\ref{sec:osc}), should be repeated with a damping for which Eq.~\eqref{eq:constraint_mode} has no growing solution; $k\ne0$ for $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$, and all sectors beyond it; $k=0$ for $m\ge3$ below $\omega=0.50$; $k\ne0$ for $m=5$, $6$ at $N_\theta\ge20$.
 \item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and

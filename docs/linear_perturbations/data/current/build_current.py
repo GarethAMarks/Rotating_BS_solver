@@ -31,23 +31,25 @@ FUND = 'fundamental'
 # ---------------------------------------------------------------- scalar, k = 0
 # mini m = 1: high-resolution arclength family (omega is not monotonic: segment u = past M_max)
 s3 = [[float(x) for x in l.split()] for l in open(os.path.join(D, 'm1_highres/k0_m1_three_modes.dat')) if l[0] != '#']
-for w, a, c1, c2, c3, nt in s3:
+for w, a, c1, c2, c3, n2, n3 in s3:
     seg = 'u' if a > 0.041378 else ''
-    for c, b in ((c1, FUND), (c2 if nt == 0 else c3, 'overtone')):      # nt = theta nodes of the mode in column 4
+    for c, b in ((c1, FUND), (c2 if n2 == 0 else c3 if n3 == 0 else float('nan'), 'overtone')):  # n2, n3 = theta nodes of columns 4, 5
         if c == c:
             put('scalar', 'mini', 1, 0, 1, b, w, max(c, 0) ** .5, max(-c, 0) ** .5, 'm1_highres/k0_m1_three_modes.dat',
                 seg, 'A_max=%.6f' % a)
 re_ = rd('retrace_1221/retrace_modes.csv')
 new = [r for r in rd(OPEN) if r['status'] == 'ok']      # undamped sixth-order traces of 23 December
 q6 = {(r['m'], '%.4f' % float(r['omega'])) for r in new if r['potential'] == 'quartic' and r['k'] == '0'}
-for r in re_:
-    if r['family'] == 'mini':
-        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], *cplx(r['chi_new']), 'retrace_1221/retrace_modes.csv')
+# mini m = 2..6: dense families of 24 December, replacing the re-trace, the 23 December trace and the older tables
+for r in rd('k0_dense_1224/k0_mini_dense.csv'):
+    q = float(r['chi2'])
+    put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], max(q, 0) ** .5, max(-q, 0) ** .5, 'k0_dense_1224/k0_mini_dense.csv',
+        'u' if q < 0 else '', 'phi_max=%.6f' % float(r['phi_max']))
 for r in rd('k0_branches.csv'):
     if r['kind'] == FUND and r['chi_re'] and r['family'][:4] in ('mini', 'quar'):
         m, w = int(r['m']), float(r['omega'])
-        if r['family'][:4] == 'mini' and (m == 1 or w < 0.76):
-            continue                                    # superseded by the high-resolution family / the re-trace
+        if r['family'][:4] == 'mini':
+            continue                                    # superseded by the dense families
         if r['family'][:4] == 'quar' and (('%d' % m, '%.4f' % w) in q6 or (w < 0.76 and any(x[0] == '%d' % m for x in q6))):
             continue                                    # fourth order; replaced by the sixth-order trace below
         put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', m, 0, 1, FUND, w,
@@ -56,8 +58,6 @@ for r in rd('k0_branches.csv'):
 for r in new:
     if r['potential'] == 'quartic' and r['k'] == '0':
         put('scalar', 'quartic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0. if float(r['chi_re']) > 0 else r['chi_im'], OPEN)
-    if r['file'] == 'm3fund' and float(r['omega']) < .55:
-        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0., OPEN)
 # solitonic
 for r in rd('solitonic_campaign_modes.csv'):
     m, k, w = int(r['m']), int(r['k']), float(r['omega'])

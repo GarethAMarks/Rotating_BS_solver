@@ -30,7 +30,7 @@ def sel(matter, pot, m, k, branch, eq='1'):
     out = [(float(r['omega']), float(r['chi_re']), float(r['chi_im']), r['segment']) for r in rows
            if (r['matter'], r['potential'], r['m'], r['k'], r['branch'], r['eq_sector']) == (matter, pot, m, str(k), branch, eq)]
     # along the family: stable branch from large omega down, then the unstable segment
-    if (matter, pot, m) == ('scalar', 'mini', '1') and k == 0:
+    if (matter, pot) == ('scalar', 'mini') and k == 0:      # file order = family order
         return np.array([o[:3] for o in out])
     turn = matter == 'scalar' and pot == 'solitonic'
     out.sort(key=lambda o: (o[3] == 'u', o[0] if (o[3] == 'u' and turn) else -o[0]))
