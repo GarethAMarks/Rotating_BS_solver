@@ -1,11 +1,12 @@
 """Overplot the k=0 fundamental and first overtone of the mini m=1 family.
 
-usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_quadrupole.csv out.pdf [k0_m1_late_spiral.csv]
+usage: python plot_m1_overtone.py k0_m1_highres.csv k0_m1_overtone.csv k0_m1_quadrupole.csv out.pdf [k0_m1_late_spiral.csv [k0_m1_third_branch.csv]]
 (a) chi^2 against omega; (b) chi^2 against phi_max (monotonic along the family, so the spiral unwinds);
 (c) the fundamental's zero crossing at M_max, with error bars; (d) the overtone's zero crossing at M_min (needs the late-spiral table,
 whose down-leg values from profile 87 on fill the gaps of the main tables). Stars of the dense omega march around M_max (leg 'dense') are merged
 into the down leg by phi_max.
-Green: the lowest one-theta-node (quadrupole-like) k=0 mode, which has an avoided crossing with the overtone near omega .81.
+Green: the lowest one-theta-node (quadrupole-like) k=0 mode, which has an avoided crossing with the overtone near omega .81; with the
+third-branch table its continuous branch goes on past the second avoided crossing (open symbols: no theta node there).
 """
 import sys
 import numpy as np, pandas as pd
@@ -38,8 +39,11 @@ def order(D):
     return pd.concat([up, dn])
 
 
-def main(fund, ot, quad, out, late=None):
-    F = pd.read_csv(fund); O = pd.read_csv(ot); P = order(pd.read_csv(quad)); L = None
+def main(fund, ot, quad, out, late=None, third=None):
+    F = pd.read_csv(fund); O = pd.read_csv(ot); P = pd.read_csv(quad); P['theta_nodes'] = 1; L = None
+    if third is not None:
+        T = pd.read_csv(third); T['leg'] = 'down'; P = pd.concat([P[~((P.leg == 'down') & P.profile.isin(T.profile))], T])
+    P = order(P)
     if late is not None:
         L = pd.read_csv(late)
         lf = L[L.chi0_2.notna()].rename(columns={'chi0_2': 'chi2', 'chi0_2_err': 'chi2_err'})
@@ -55,18 +59,19 @@ def main(fund, ot, quad, out, late=None):
         sc = 1e2 if x == 'phi_max' else 1
         a.plot(F[x] * sc, F.chi2 * 1e2, 'o-', ms=2.5, lw=0.8, color=C0, label=r'fundamental $\chi_0^2$')
         a.plot(O[x] * sc, O.chi2 * 1e2, 's-', ms=2.5, lw=0.8, color=C1, label=r'first overtone $\chi_1^2$ (no $\theta$ node)')
-        a.plot(P[x] * sc, P.chi2 * 1e2, '^-', ms=2.5, lw=0.8, color=CP, label=r'lowest one-$\theta$-node mode')
+        a.plot(P[x] * sc, P.chi2 * 1e2, '^-', ms=2.5, lw=0.8, color=CP, label=r'third branch (one $\theta$ node; open: none)')
+        w = P[P.theta_nodes == 0]; a.plot(w[x] * sc, w.chi2 * 1e2, '^', ms=2.5, mfc='w', mew=0.5, color=CP)
         a.axhline(0, color='k', lw=0.6)
         a.grid(color='gainsboro', alpha=0.7)
         a.set_ylabel(r'$\chi^2\ (10^{-2})$')
     if phi_mmax is not None:
         ax[1].axvline(phi_mmax * 1e2, color='0.3', lw=0.7, ls=':')
-        ax[1].text(phi_mmax * 1e2 + 0.15, 4.6, r'$M_{\max}$', color='0.3', fontsize=12)
+        ax[1].text(phi_mmax * 1e2 + 0.15, 6.3, r'$M_{\max}$', color='0.3', fontsize=12)
     dn = pd.read_csv(fund); dn = dn[(dn.leg == 'down') & (dn.profile > 100)].sort_values('phi_max')
     i = dn.M.values.argmin(); cf = np.polyfit(dn.phi_max.values[i - 2:i + 3], dn.M.values[i - 2:i + 3], 2)
     phi_mmin = -cf[1] / (2 * cf[0])          # parabola through the five models around the mass minimum
     ax[1].axvline(phi_mmin * 1e2, color='0.3', lw=0.7, ls=':')
-    ax[1].text(phi_mmin * 1e2 - 0.15, 4.6, r'$M_{\min}$', color='0.3', fontsize=12, ha='right')
+    ax[1].text(phi_mmin * 1e2 - 0.15, 6.3, r'$M_{\min}$', color='0.3', fontsize=12, ha='right')
     z = F[(F.leg != 'up') & F.phi_max.between(0.034, 0.049)]
     ins = ax[2]
     ins.errorbar(z.phi_max * 1e2, z.chi2 * 1e4, yerr=z.chi2_err * 1e4, fmt='o-', ms=3, lw=0.8, color=C0, elinewidth=0.7)
@@ -91,4 +96,4 @@ def main(fund, ot, quad, out, late=None):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])
