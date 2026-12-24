@@ -552,13 +552,6 @@ scalar,solitonic,2,2,1,bar,0.4,,-0.105212,0.034065,solitonic_campaign_modes.csv,
 scalar,solitonic,2,2,1,bar,0.35,,-0.090002,0.026116,solitonic_campaign_modes.csv,Nth16
 scalar,solitonic,2,2,1,bar,0.3,,-0.075088,0.017718,solitonic_campaign_modes.csv,Nth16; LR
 scalar,solitonic,2,2,1,bar,0.25,,-0.061003,0.009813,solitonic_campaign_modes.csv,Nth16; past LR
-scalar,solitonic,3,2,1,bar,0.7,,-0.241714,0.058215,solitonic_campaign_modes.csv,Nth16
-scalar,solitonic,3,2,1,bar,0.65,,-0.183945,0.012939,solitonic_campaign_modes.csv,Nth16
-scalar,solitonic,3,2,1,bar,0.6,,-0.152451,0.021904,solitonic_campaign_modes.csv,Nth16
-scalar,solitonic,3,2,1,bar,0.55,,-0.136838,0.022915,solitonic_campaign_modes.csv,Nth16
-scalar,solitonic,3,2,1,bar,0.5,,-0.118650,0.025733,solitonic_campaign_modes.csv,Nth16 (Nth20 in check col; Im +-5%); damping-invariant
-scalar,solitonic,3,2,1,bar,0.45,,-0.099771,0.026797,solitonic_campaign_modes.csv,Nth16; +-5%
-scalar,solitonic,4,2,1,bar,0.7,,-0.188245,0.057647,solitonic_campaign_modes.csv,Nth20 (Nth24 in check col)
 scalar,solitonic,1,2,1,compact_growing,0.163084,,0.052251,0.000325,solitonic_campaign_modes.csv,growing
 scalar,solitonic,1,2,1,compact_growing,0.153835,,0.047705,0.000376,solitonic_campaign_modes.csv,growing
 scalar,solitonic,1,2,1,compact_growing,0.145462,,0.045164,0.000809,solitonic_campaign_modes.csv,growing
@@ -572,11 +565,63 @@ scalar,solitonic,1,2,1,compact_growing,0.14043,u,0.025662,0.000357,solitonic_cam
 scalar,solitonic,1,2,1,compact_growing,0.148128,u,0.018207,0.016487,solitonic_campaign_modes.csv,unstable branch; growing strong; unstable branch
 scalar,solitonic,1,2,1,compact_growing,0.155129,u,0.010324,0.016911,solitonic_campaign_modes.csv,unstable branch; growing strong; unstable branch
 scalar,solitonic,1,2,1,compact_growing,0.162788,u,0.001169,0.017474,solitonic_campaign_modes.csv,unstable branch; growing strong; unstable branch
-scalar,solitonic,5,2,1,bar,0.7,,-0.152465,0.050438,solitonic_campaign_modes.csv,Nth32 Ns60 R30; supersedes Nth28 row (Im +-.001)
-scalar,solitonic,4,2,1,bar,0.6,,-0.141371,0.005030,open_problems_1223/open_problem_modes.csv,
-scalar,solitonic,4,2,1,bar,0.5,,-0.106763,0.021434,open_problems_1223/open_problem_modes.csv,
-scalar,solitonic,4,2,1,bar,0.45,,-0.098162,-0.012547,open_problems_1223/open_problem_modes.csv,
-scalar,solitonic,5,2,1,bar_tentative,0.6,,-0.113371,0.046743,open_problems_1223/open_problem_modes.csv,
+scalar,solitonic,2,2,1,bar,0.2,,-0.043078,0.009173,solitonic_1223_k2.csv,
+scalar,solitonic,2,2,1,bar2,0.2,,-0.031809,0.001800,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.8,,-0.228159,0.141662,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.75,,-0.244749,0.105104,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.7,,-0.241791,0.058564,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.65,,-0.185783,0.011981,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.6,,-0.151891,0.022910,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.55,,-0.133864,0.025255,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.5,,-0.118687,0.024694,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.45,,-0.104639,0.022973,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.4,,-0.091803,0.019153,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.35,,-0.078576,0.017629,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.3,,-0.066159,0.014593,solitonic_1223_k2.csv,
+scalar,solitonic,3,2,1,bar,0.25,,-0.057350,0.011905,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.8,,-0.178474,0.112632,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.75,,-0.190276,0.085962,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.7,,-0.188466,0.057298,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.65,,-0.177820,0.025313,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.6,,-0.138697,0.007069,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.55,,-0.117598,0.007515,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.5,,-0.100912,0.009881,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.45,,-0.090993,0.006567,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.4,,-0.078176,0.013572,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.35,,-0.070365,0.004147,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar2,0.35,,-0.030527,0.002552,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar2,0.3,,-0.035307,0.038077,solitonic_1223_k2.csv,
+scalar,solitonic,4,2,1,bar,0.25,,-0.051513,0.012338,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.8,,-0.145737,0.092259,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.75,,-0.154214,0.071324,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.7,,-0.152586,0.050384,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.65,,-0.145393,0.030475,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.6,,-0.129417,0.007964,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.55,,-0.106061,0.004017,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar_tentative,0.5,,-0.090989,0.003822,solitonic_1223_k2.csv,Im chi changes by 0.21 between angular grids
+scalar,solitonic,5,2,1,bar,0.45,,-0.079557,0.004291,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.4,,-0.075173,0.002472,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.35,,-0.059784,0.002621,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar2,0.35,,-0.031527,0.022034,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar_tentative,0.3,,-0.071222,0.011749,solitonic_1223_k2.csv,Im chi changes by 0.52 between angular grids
+scalar,solitonic,5,2,1,bar2,0.3,,-0.030265,0.040675,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar,0.25,,-0.066611,0.002789,solitonic_1223_k2.csv,
+scalar,solitonic,5,2,1,bar2,0.25,,-0.029209,0.040285,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.8,,-0.122767,0.077602,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.75,,-0.129026,0.060796,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.7,,-0.127823,0.043989,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.65,,-0.122109,0.028961,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.6,,-0.113482,0.014758,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.55,,-0.094906,0.003366,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar,0.5,,-0.082518,0.002732,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar_tentative,0.45,,-0.079020,0.002432,solitonic_1223_k2.csv,Im chi changes by 0.66 between angular grids
+scalar,solitonic,6,2,1,bar2,0.45,,-0.029295,0.017147,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar_tentative,0.4,,-0.078999,0.016112,solitonic_1223_k2.csv,Im chi changes by 0.52 between angular grids
+scalar,solitonic,6,2,1,bar2,0.4,,-0.028536,0.030697,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar_tentative,0.35,,-0.069177,0.014683,solitonic_1223_k2.csv,Im chi changes by 0.83 between angular grids
+scalar,solitonic,6,2,1,bar2,0.35,,-0.027435,0.034663,solitonic_1223_k2.csv,
+scalar,solitonic,6,2,1,bar_tentative,0.3,,-0.048498,0.013033,solitonic_1223_k2.csv,Im chi changes by 0.79 between angular grids
+scalar,solitonic,6,2,1,bar,0.25,,-0.049752,0.009312,solitonic_1223_k2.csv,
 scalar,solitonic,2,0,1,fundamental,0.2,,0.039249,0.000981,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.15,,0.020354,-0.000862,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.12885,,0.006817,-0.000077,solitonic_1223_k0_candidates.csv,

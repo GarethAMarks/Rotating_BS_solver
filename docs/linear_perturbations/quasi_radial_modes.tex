@@ -470,6 +470,9 @@ own (Secs.~\ref{sec:proca} and \ref{sec:dirac}), as does the odd-parity sector (
 \item \textbf{Pure-gauge test}: $h=\mathcal L_\xi g$, $\delta\varphi=\mathcal L_\xi\varphi_0$ with
   Gaussian $\xi$ must solve the unreduced equations. For $m=0$ all components converge
   (order $\approx4$ for $h_{tt}$, $\approx2$ for $h_{xx},h_{zz}$, not yet understood).
+  Repeated on 12-23 with the spectral angular basis and 6th-order radial stencils ($m=0$, $\omega=0.875$): the relative $L^2$ residual of all
+  components is $1.1\times10^{-3}$, $1.1\times10^{-4}$, $2.1\times10^{-5}$ for $N_s=40,60,80$ (order $5.6$--$5.8$), then a few $10^{-6}$
+  (\texttt{data/full\_equation\_checks\_1223/}). The $m=1$ test was not repeated.
   For $m=1$ the metric rows converge, but the scalar rows are dominated by points next to the
   axis and do not yet converge in the max norm (open item; the $m=1$ eigenvalues below converge and
   agree with evolutions, so the issue is likely in the test or the norm near the axis).
@@ -610,9 +613,10 @@ quartic $m=3$ & 0.5807 & none (gauge) & $k=1$--$4$ (1--5)\\
 quartic $m=4$; $5$, $6$ & none for $\omega\ge0.52$ & none (gauge) & $k=1$--$5$ (1--5); $k=2$ (2)\\
 quartic, strong coupling & not reached & none seen & none or $\lesssim10^{-4}$ (Table~\ref{tab:quench})\\
 solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$, and near $M_{\max}$ (1--3)\\
-solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\ge0.25$; $k=3$ at 0.50 (1--3)\\
-solitonic $m=3$ & 0.1174 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\ge0.45$ (2)\\
-solitonic $m=4$; $5$ & 0.1045 ($\chi\to0$); not checked & mostly gauge & $k=2$: $\omega\ge0.50$, $\ge0.60$ (2)\\
+solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\ge0.20$; $k=3$ at 0.50 (1--3)\\
+solitonic $m=3$ & 0.1174 ($\chi\to0$) & mostly gauge & $k=2$: all, $\omega\ge0.25$ (2)\\
+solitonic $m=4$; $5$ & 0.1045 ($\chi\to0$); not checked & mostly gauge & $k=2$: all, $\omega\ge0.25$ (2)\\
+solitonic $m=6$ & not checked & not computed & $k=2$: all, $\omega\ge0.25$ (2)\\
 Proca $m=1$ & 0.5500 & none & --- (1--4)\\
 Proca $m=2$ & none for $\omega\ge0.50$ & none & $k=1,2$ (1--4)\\
 Proca $m=3$ & none for $\omega\ge0.40$ & not confirmed & $k=1,3$ (1--4)\\
@@ -1034,26 +1038,39 @@ $m$ & $\omega$: $\chi$\\
 \item \emph{$m=6$}: no clean mode.
 \end{itemize}
 
-\paragraph{$k=2$.} Diffuse solitonic stars have the strongest bar instability of all families:
+\paragraph{$k=2$.} All six families have a growing bar mode, and diffuse solitonic stars have the strongest bar instability of all families:
 \begin{center}\small
 \begin{tabular}{l>{\raggedright\arraybackslash}p{0.86\textwidth}}
 \toprule
 $m$ & $\omega$: $\chi^{(2)}$\\
 \midrule
 1 & 0.779:~\mbox{$-0.2590+0.2224i$}; 0.70:~\mbox{$-0.2093+0.1604i$}; 0.672:~\mbox{$-0.1933+0.1393i$}; 0.60:~\mbox{$-0.1581+0.0896i$}; 0.572:~\mbox{$-0.1455+0.0707i$}; 0.516:~\mbox{$-0.1220+0.0292i$}; 0.50:~\mbox{$-0.1126+0.0057i$}; 0.499:~\mbox{$-0.1099+0.0031i$}\\[2pt]
-2 & 0.70:~\mbox{$-0.2456+0.0608i$}; 0.60:~\mbox{$-0.1821+0.0604i$}; 0.50:~\mbox{$-0.1412+0.0482i$}; 0.45:~\mbox{$-0.1231+0.0411i$}; 0.40:~\mbox{$-0.1052+0.0341i$}; 0.35:~\mbox{$-0.0900+0.0261i$}; 0.30:~\mbox{$-0.0751+0.0177i$}; 0.25:~\mbox{$-0.0610+0.0098i$}\\[2pt]
-3 & 0.70:~\mbox{$-0.2417+0.0582i$}; 0.65:~\mbox{$-0.1839+0.0129i$}; 0.60:~\mbox{$-0.1525+0.0219i$}; 0.55:~\mbox{$-0.1368+0.0229i$}; 0.50:~\mbox{$-0.1187+0.0257i$}; 0.45:~\mbox{$-0.0998+0.0268i$}\\[2pt]
-4 & 0.70:~\mbox{$-0.1884+0.0572i$}; 0.60:~\mbox{$-0.1414+0.0050i$}; 0.50:~\mbox{$-0.1068+0.0214i$}\\[2pt]
-5 & 0.70:~\mbox{$-0.1525+0.0504i$}\\[2pt]
+2 & 0.70:~\mbox{$-0.2456+0.0608i$}; 0.60:~\mbox{$-0.1821+0.0604i$}; 0.50:~\mbox{$-0.1412+0.0482i$}; 0.45:~\mbox{$-0.1231+0.0411i$}; 0.40:~\mbox{$-0.1052+0.0341i$}; 0.35:~\mbox{$-0.0900+0.0261i$}; 0.30:~\mbox{$-0.0751+0.0177i$}; 0.25:~\mbox{$-0.0610+0.0098i$}; 0.20:~\mbox{$-0.0431+0.0092i$}\\[2pt]
+3 & 0.80:~\mbox{$-0.2282+0.1417i$}; 0.75:~\mbox{$-0.2447+0.1051i$}; 0.70:~\mbox{$-0.2418+0.0586i$}; 0.65:~\mbox{$-0.1858+0.0120i$}; 0.60:~\mbox{$-0.1519+0.0229i$}; 0.55:~\mbox{$-0.1339+0.0253i$}; 0.50:~\mbox{$-0.1187+0.0247i$}; 0.45:~\mbox{$-0.1046+0.0230i$}; 0.40:~\mbox{$-0.0918+0.0192i$}; 0.35:~\mbox{$-0.0786+0.0176i$}; 0.30:~\mbox{$-0.0662+0.0146i$}; 0.25:~\mbox{$-0.0573+0.0119i$}\\[2pt]
+4 & 0.80:~\mbox{$-0.1785+0.1126i$}; 0.75:~\mbox{$-0.1903+0.0860i$}; 0.70:~\mbox{$-0.1885+0.0573i$}; 0.65:~\mbox{$-0.1778+0.0253i$}; 0.60:~\mbox{$-0.1387+0.0071i$}; 0.55:~\mbox{$-0.1176+0.0075i$}; 0.50:~\mbox{$-0.1009+0.0099i$}; 0.45:~\mbox{$-0.0910+0.0066i$}; 0.40:~\mbox{$-0.0782+0.0136i$}; 0.35:~\mbox{$-0.0704+0.0041i$}; 0.25:~\mbox{$-0.0515+0.0123i$}\\[2pt]
+5 & 0.80:~\mbox{$-0.1457+0.0923i$}; 0.75:~\mbox{$-0.1542+0.0713i$}; 0.70:~\mbox{$-0.1526+0.0504i$}; 0.65:~\mbox{$-0.1454+0.0305i$}; 0.60:~\mbox{$-0.1294+0.0080i$}; 0.55:~\mbox{$-0.1061+0.0040i$}; 0.50:~\mbox{$-0.0910+0.0038i$}$^\ast$; 0.45:~\mbox{$-0.0796+0.0043i$}; 0.40:~\mbox{$-0.0752+0.0025i$}; 0.35:~\mbox{$-0.0598+0.0026i$}; 0.30:~\mbox{$-0.0712+0.0117i$}$^\ast$; 0.25:~\mbox{$-0.0666+0.0028i$}\\[2pt]
+6 & 0.80:~\mbox{$-0.1228+0.0776i$}; 0.75:~\mbox{$-0.1290+0.0608i$}; 0.70:~\mbox{$-0.1278+0.0440i$}; 0.65:~\mbox{$-0.1221+0.0290i$}; 0.60:~\mbox{$-0.1135+0.0148i$}; 0.55:~\mbox{$-0.0949+0.0034i$}; 0.50:~\mbox{$-0.0825+0.0027i$}; 0.45:~\mbox{$-0.0790+0.0024i$}$^\ast$; 0.40:~\mbox{$-0.0790+0.0161i$}$^\ast$; 0.35:~\mbox{$-0.0692+0.0147i$}$^\ast$; 0.30:~\mbox{$-0.0485+0.0130i$}$^\ast$; 0.25:~\mbox{$-0.0498+0.0093i$}\\[2pt]
+\midrule
+\multicolumn{2}{l}{second branch}\\
+4 & 0.35:~\mbox{$-0.0305+0.0026i$}; 0.30:~\mbox{$-0.0353+0.0381i$}\\[2pt]
+5 & 0.35:~\mbox{$-0.0315+0.0220i$}; 0.30:~\mbox{$-0.0303+0.0407i$}; 0.25:~\mbox{$-0.0292+0.0403i$}\\[2pt]
+6 & 0.45:~\mbox{$-0.0293+0.0171i$}; 0.40:~\mbox{$-0.0285+0.0307i$}; 0.35:~\mbox{$-0.0274+0.0347i$}\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
-The band ends at $\omega\approx0.49$ for $m=1$, between $0.25$ and $0.20$ for $m=2$, and between $0.45$ and $0.40$ for $m=3$, so the compact
-end is bar-stable for $m=2$, $3$. For $m=4$ the branch was followed at $N_\theta=24$ with the repaired linear solver (Sec.~\ref{sec:h_open1223}): it grows down to $\omega=0.50$ and
-is damped at $0.45$ ($-0.0982-0.0125i$). These values replace the earlier tentative ones at $0.60$ and $0.50$. For $m=5$ the growing branch is still present at $\omega=0.60$ ($-0.113+0.047i$, gauge violation $5\times10^{-2}$, tentative) and is lost at $0.50$; at $\omega=0.70$, $N_\theta=24$ gives $-0.1488+0.0562i$, which bounds the
-error of the tabulated value at about 10\%.
-$m=6$ is unresolved. The growth rate of $m=3$ dips at $\omega=0.65$, and that of $m=4$ at $0.60$; the overlap across the dip is low ($0.76$ for $m=4$), so each dip may be the avoided crossing of two branches. The $m=3$ value at $0.65$ falls below
-its neighbours and may belong to another branch. $\mathrm{Im}\,\chi$ is good to about 5\% for $m=3$ at $\omega\le0.50$ and to $0.001$ for $m=5$.
+An asterisk marks a growth rate that changes by more than 20\% between the two finest angular grids; such a mode is present on both, but only the order of magnitude of its rate is known.
+The rates of the other $m\ge4$ stars at $\omega\le0.60$ move by at most 20\% between $N_\theta=36$ and $44$, most of them by less than 10\% (Sec.~\ref{sec:solitonic_bar_v4}).
+\begin{itemize}
+\item \emph{Where the bar mode grows.} For $m=1$ the band ends at $\omega\approx0.49$. For $m\ge2$ it does not end in the range searched: every star down to $\omega=0.20$ ($m=2$) and
+  $0.25$ ($m=3$--$6$) has a growing mode. The earlier statement that compact $m=2$ and $3$ stars are bar-stable came from runs that followed a damped mode, and is withdrawn.
+\item \emph{Two regimes.} At $\omega\gtrsim0.65$ the rate is large and falls steeply toward compact stars, from $0.142$, $0.113$, $0.092$ and $0.078$ at $\omega=0.80$ for $m=3$--$6$. Below, a slower
+  branch takes over, with rates of $0.012$--$0.025$ for $m=3$ and $0.002$--$0.014$ for $m=4$--$6$. The dip of $m=3$ at $\omega=0.65$ lies at this change of branch.
+\item \emph{Second branch.} For $m=4$--$6$ a second growing mode with $\mathrm{Re}\,\chi\approx-0.03$ appears at $\omega\approx0.35$--$0.45$ and becomes the fastest one, with $\mathrm{Im}\,\chi\approx0.03$--$0.04$. It first
+  appears below the onset of the light ring ($\omega_{\rm LR}=0.48$, $0.55$ for $m=4$, $5$).
+\item \emph{Irregular rates of compact stars.} Along one family the slow rates jump by factors of up to three from star to star. The bar mode there crosses many weakly damped trapped modes, and its rate may
+  depend on how close the nearest one is. This has not been tested; a trace with a finer step in $\omega$ would show it.
+\item \emph{Not a coordinate effect.} The gauge misfit of all listed modes computed on 23 December is $0.45$--$0.70$, and the rates change by at most 20\% with damping $\gamma=0.05$ at the nine stars tried, except the slow $m=6$ mode at $\omega=0.35$ (marked), which drops to $0.0012$.
+\end{itemize}
 
 Compact $m=1$ stars have a second, weak instability that is unrelated to this band: it appears near $\omega=0.16$ and
 reaches $\mathrm{Im}\,\chi\approx0.0013$ close to $M_{\max}$ ($0.0414+0.0013i$ at $0.140$, $0.0329+0.0009i$ at $0.132$; good to 15\%), without an
@@ -1434,7 +1451,8 @@ These settings give an error of about $10^{-3}$ in $\chi$. They combine a resolu
   terms. Always compare two values of $\gamma$.
 \item \emph{Lorenz cure} (\texttt{LC=1}, \texttt{LD=0.5}): essential for $m=0$ and compact Proca stars, harmless otherwise.
 \item \emph{Angular functions:} $N_\theta\ge2m+4$, and $+2$ with a light ring. For $k\neq0$ Proca: 12 and 16 for $m\le5$, 16 and 20 for
-  $m=6$. Dirac $m=\tfrac{11}2$: 16. Thin-wall solitonic: 12 ($m=1$), 20 ($m=2,3$), 28--32 ($m=4,5$).
+  $m=6$. Dirac $m=\tfrac{11}2$: 16. Thin-wall solitonic: 12 ($m=1$), 20 ($m=2,3$), 28--32 ($m=4,5$); for $k=2$ with the truncated basis below, 24--28 for $m\le3$ and $36$--$44$ for $m\ge4$ at $\omega<0.70$, where $28$ can be wrong by a factor of several although its gauge violation is only $10^{-3}$.
+\item \emph{Truncated angular basis:} for $|m+k|\gtrsim6$ keep $N_\theta-|n|/2$ functions per azimuthal number $n$ and project the equations on them (\texttt{tools/spectral\_trunc.py}, Sec.~\ref{sec:solitonic_bar_v4}).
 \item \emph{Radial points:} diffuse stars $N_s=80$--$120$ at $R=80$, $b=3$; otherwise $N_s=120$ and $160$ with Richardson
   extrapolation, which for fourth-order stencils is $\chi_\infty\simeq\chi_{160}+0.463(\chi_{160}-\chi_{120})$.
 \item \emph{Steep cores:} if the field peaks at the centre only the central spacing matters, and it should be $\lesssim0.04$: Proca
@@ -1467,7 +1485,7 @@ $3\times10^{-6}$ are drawn at that floor.}
 \item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
-  $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $m=6$; $k=2$ for $m=5$ at $\omega\le0.60$; $k=1$, $k\ge3$ beyond the single stars searched.
+  $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; $k=2$ closer to $M_{\max}$ than $\omega=0.20$--$0.25$ for $m\ge2$, and in finer steps of $\omega$ where the rates of $m\ge4$ are irregular; $k=1$, $k\ge3$ beyond the single stars searched.
 \item \emph{Proca:} $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
 \item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).
 \item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$ and for the $k\ne0$ modes of solitonic stars past the light ring.
@@ -3486,6 +3504,22 @@ indicative values ($0.0431$ at $m=3$, $0.30$; $0.0399$ at $0.25$) are superseded
 At $m=3$ and $m=4$, $\omega=0.30$ and $0.25$, no mode with $|\chi|<0.12$ grows faster than $4\times10^{-4}$ at damping $0.05$, on any grid. Undamped, the
 largest growth rates there are $9\times10^{-4}$ ($m=3$, $\omega=0.25$, at $0.106$) and $8\times10^{-4}$ ($m=4$, $\omega=0.25$, the fundamental). Table:
 \texttt{data/solitonic\_1223\_k0\_ladder.csv}.
+
+\subsubsection{Solitonic bar modes, $m=3$--$6$, with a truncated angular basis (23 December)}\label{sec:solitonic_bar_v4}
+\paragraph{Why $m=6$ had no clean mode.} With $N_\theta$ functions for every azimuthal number $n$ and collocation at $N_\theta$ angles, the basis $P_\ell^{|n|}$ is ill conditioned for large $|n|$: its condition number is
+$10^{10}$ at $|n|=m+k=8$, $N_\theta=28$. Near the axis the equations scale as $\sin^{|n|}\theta$, and errors of the background there are amplified. Every $m=6$ mode then has a gauge violation near $0.5$ at any resolution, and the
+sparse factorisation loses accuracy. \texttt{tools/spectral\_trunc.py} keeps $N_\theta-\lceil|n|/2\rceil$ functions, that is the same $\ell_{\max}$ for all $n$, combines the equations to definite helicity and projects them on the
+same functions with the quadrature weights of the angles. At $m=6$, $\omega=0.70$ the gauge violation falls from $0.5$ to $3\times10^{-4}$, and the relative residual of the linear solves to $10^{-13}$. The same cure was
+found independently for strongly coupled quartic stars (\texttt{tools/quartic\_quench/gr/sweepL.py}).
+
+\paragraph{Runs.} Undamped, sixth order, $R=30$ ($40$ for $\omega\ge0.75$, $36$ for part of the $\omega=0.25$ runs), radial points clustered at the wall (\texttt{BSTR=1}, \texttt{RC} at the maximum of $\varphi$, \texttt{RW=.12}, \texttt{RA=.6}), $(N_s,N_\theta)=(60,28)$ for all stars
+and $(48,36)$, $(48,44)$ for $m\ge4$ below $\omega=0.70$. New backgrounds at $\omega=0.80$, $0.75$, $0.65$ and $0.55$. One shift at $\mathrm{Re}\,\chi\approx-0.2\omega$ lists the 15--20 nearest modes, which covers the growing half plane to a distance of about
+$0.15$ from the shift; a growing mode at larger $\mathrm{Re}\,\chi>0$ would be missed.
+
+\paragraph{Resolution.} At $N_\theta=28$ the $m=5$, $6$ rates below $\omega=0.60$ are wrong by up to a factor of ten ($m=5$, $\omega=0.40$: $0.0242$ at $28$, against $0.0025$ at both $36$ and $44$) although the gauge violation is only $3\times10^{-3}$. Gauge
+violation alone is therefore not a sufficient test here. A finer radial grid, $(64,36)$, gives $0.0046i$ against $0.0038i$ at $(48,44)$ for $m=5$, $\omega=0.50$. The old tentative value $-0.113+0.047i$ for $m=5$ at $\omega=0.60$ and the damped $m=4$ mode at $0.45$ are replaced.
+Growing modes with $\mathrm{Re}\,\chi>0$ found at $\omega=0.25$ (rates $0.006$--$0.016$, gauge misfit $0.2$--$0.5$) are in the table of raw values but not adopted, since they may be mostly gauge (Sec.~\ref{sec:solitonic}).
+Values: \texttt{data/solitonic\_1223\_k2.csv}, every growing mode on every grid; scan script \texttt{tools/solitonic\_1223\_k2/scan\_truncated.py}, logs in \texttt{data/raw/solitonic\_1223\_k2/}.
 
 \subsubsection{The open-problem list, taken in order (23 December)}\label{sec:h_open1223}
 

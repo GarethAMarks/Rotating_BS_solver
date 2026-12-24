@@ -68,15 +68,17 @@ for r in rd('solitonic_campaign_modes.csv'):
         bad = 'indicative' in n or 'unresolved' in n
         put('scalar', 'solitonic', m, 0, 1, FUND + ('_indicative' if bad else ''), w, r['chi_re'], r['chi_im'],
             'solitonic_campaign_modes.csv', note=n)
-    if r['kind'] == 'bar_v3' and 'NOT converged' not in n and not (m == 4 and w < .65):     # m = 4 below .70: OPEN
+    if r['kind'] == 'bar_v3' and 'NOT converged' not in n and m <= 2:                     # m >= 3: scans of 23 December below
         put('scalar', 'solitonic', m, 2, 1, 'bar' + ('_tentative' if 'tentative' in n else ''), w, r['chi_re'],
             r['chi_im'], 'solitonic_campaign_modes.csv', note=n)
     if r['kind'] == 'k2_compact_v3' and 'growing' in n:
         put('scalar', 'solitonic', 1, 2, 1, 'compact_growing', w, r['chi_re'], r['chi_im'],
             'solitonic_campaign_modes.csv', 'u' if 'unstable' in n else '', n)
-for r in new:
-    if r['potential'] == 'solitonic' and float(r['omega']) < .65:
-        put('scalar', 'solitonic', r['m'], 2, 1, 'bar' + ('_tentative' if r['m'] == '5' else ''), r['omega'], r['chi_re'], r['chi_im'], OPEN)
+for r in rd('solitonic_1223_k2.csv'):                   # truncated angular basis; replaces every older k = 2 value for m >= 3
+    if r['adopted'] == '1' and r['branch'] != 'positive' and (int(r['m']) > 2 or (r['m'], r['omega']) == ('2', '0.20')):
+        moves = float(r['spread'] or (1 if float(r['omega']) < .5 and int(r['m']) > 3 else 0)) > .2
+        put('scalar', 'solitonic', r['m'], 2, 1, r['branch'] + ('_tentative' if moves else ''), r['omega'], r['chi_re'], r['chi_im'],
+            'solitonic_1223_k2.csv', note='Im chi changes by %s between angular grids' % (r['spread'] or 'more than 0.2') if moves else '')
 for r in rd('solitonic_1223_k0_candidates.csv'):        # CSD3 ladder, m = 2 past the light ring
     if 'fundamental' in r['class'] and float(r['omega']) < .21:
         put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1223_k0_candidates.csv')
