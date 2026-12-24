@@ -30,7 +30,7 @@ def sel(matter, pot, m, k, branch, eq='1'):
     out = [(float(r['omega']), float(r['chi_re']), float(r['chi_im']), r['segment']) for r in rows
            if (r['matter'], r['potential'], r['m'], r['k'], r['branch'], r['eq_sector']) == (matter, pot, m, str(k), branch, eq)]
     # along the family: stable branch from large omega down, then the unstable segment
-    if (matter, pot) == ('scalar', 'mini') and k == 0:      # file order = family order
+    if k == 0 and matter == 'scalar' and (pot == 'mini' or m == '1'):      # dense families: file order = family order
         return np.array([o[:3] for o in out])
     turn = matter == 'scalar' and pot == 'solitonic'
     out.sort(key=lambda o: (o[3] == 'u', o[0] if (o[3] == 'u' and turn) else -o[0]))
@@ -69,7 +69,7 @@ def legends(fig):
 
 # ------------------------------------------------------------------ figure 1: k = 0 fundamentals
 fig, axs = plt.subplots(2, 3, figsize=(14, 8.2))
-YL = [(-12, 7), (-12, 7), (-15, 230), (-3, 36), (-3.5, 16), (-6, 7)]
+YL = [(-12, 7), (-12, 7), (-80, 730), (-3, 36), (-3.5, 16), (-6, 7)]
 for ax, (t, mat, pot, ms), yl in zip(axs.flat, PAN, YL):
     for c, m in zip(C, ms):
         d = sel(mat, pot, m, 0, 'fundamental')
