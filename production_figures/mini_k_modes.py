@@ -2,10 +2,10 @@
 
 Top row: k = 2 (bar) modes for m = 1-6; dashed with open markers = second, slower-growing (m = 3) or
 only partly traced (m = 2) k = 2 branch. Bottom row: every k computed for m = 5.
-The m = 1 curve runs on below the plotted range (Re chi to -1.35); its Im chi scatter past
-|varphi|_max ~ .12 is numerical. Left: Re chi/mu; right: growth rate Im chi/mu. One marker per computed star; lines join them.
-Convention exp(i(k phi - chi t)), Im chi > 0 grows. k = 0 modes come in pairs +-chi: the negative one
-is drawn, and Im chi = 0 for it.
+The m = 1 curve runs on
+beyond the plotted range. Left: |Re chi|/mu (Re chi < 0 for every k != 0 mode here, in the convention
+exp(i(k phi - chi t)); k = 0 modes come in pairs +-chi). Right: growth rate Im chi/mu, > 0 grows,
+zero for k = 0. One marker per computed star; lines join them.
 Reads data/mini_ksectors/ and data/mini_k0_m1to6/ (|varphi|_max(omega) and the k = 0 modes); see README.md.
 """
 import csv
@@ -79,7 +79,7 @@ ck = plt.cm.plasma(np.linspace(0, 0.88, 7))    # one colour per k
 
 def draw(row, a, c, second=False):
     ms = 2.2 if len(a) > 60 else 5
-    for ax, y in zip(axs[row], (a[:, 1], a[:, 2])):
+    for ax, y in zip(axs[row], (np.abs(a[:, 1]), a[:, 2])):
         ax.plot(a[:, 0], y, color=c, lw=1.3, ls='--' if second else '-', marker='o', ms=ms,
                 mew=1.1 if second else 0, mfc='white' if second else c)
 
@@ -88,20 +88,20 @@ for m in range(1, 7):
     for b in (1, 2):
         if (m, 2, b) in pts:
             draw(0, pts[m, 2, b], cm[m - 1], second=(b == 2))
-draw(1, np.column_stack([k0[5][:, 1], -np.sqrt(k0[5][:, 4]), 0 * k0[5][:, 1]]), ck[0])
+draw(1, np.column_stack([k0[5][:, 1], np.sqrt(k0[5][:, 4]), 0 * k0[5][:, 1]]), ck[0])
 for k in range(1, 7):
     draw(1, pts[5, k, 1], ck[k])
 
-axs[0, 0].set_ylabel(r'$\mathrm{Re}\,\chi^{(2)}/\mu$')
+axs[0, 0].set_ylabel(r'$|\mathrm{Re}\,\chi^{(2)}|/\mu$')
 axs[0, 1].set_ylabel(r'$\mathrm{Im}\,\chi^{(2)}/\mu$')
-axs[1, 0].set_ylabel(r'$\mathrm{Re}\,\chi^{(k)}/\mu$')
+axs[1, 0].set_ylabel(r'$|\mathrm{Re}\,\chi^{(k)}|/\mu$')
 axs[1, 1].set_ylabel(r'$\mathrm{Im}\,\chi^{(k)}/\mu$')
-axs[0, 0].set_ylim(-0.4, 0.015)
-axs[1, 0].set_ylim(-0.35, 0.015)
+axs[0, 0].set_ylim(-0.015, 0.42)
+axs[1, 0].set_ylim(-0.012, 0.35)
 axs[0, 1].set_ylim(-0.002, 0.06)
 axs[1, 1].set_ylim(-0.002, 0.04)
 for ax in axs[0]:
-    ax.set_xlim(0, 0.14)
+    ax.set_xlim(0, 0.08)
 for ax in axs[1]:
     ax.set_xlim(0, 0.055)
 for ax in axs.flat:
@@ -110,8 +110,8 @@ for ax in axs.flat:
     ax.grid(color='gainsboro', alpha=0.7)
     ax.set_axisbelow(True)
 box = dict(boxstyle='round,pad=0.3', fc='white', ec='0.6', lw=0.8)
-axs[0, 0].text(0.96, 0.93, r'$k=2$', transform=axs[0, 0].transAxes, ha='right', va='top', bbox=box)
-axs[1, 0].text(0.04, 0.07, r'$m=5$', transform=axs[1, 0].transAxes, ha='left', va='bottom', bbox=box)
+axs[0, 0].text(0.04, 0.93, r'$k=2$', transform=axs[0, 0].transAxes, ha='left', va='top', bbox=box)
+axs[1, 0].text(0.04, 0.93, r'$m=5$', transform=axs[1, 0].transAxes, ha='left', va='top', bbox=box)
 
 fig.subplots_adjust(left=0.085, right=0.985, top=0.985, bottom=0.125, hspace=0.42, wspace=0.24)
 h = [Line2D([], [], color=c, marker='o', ms=5, lw=1.5, label=f'$m={i + 1}$') for i, c in enumerate(cm)]
