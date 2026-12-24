@@ -1,0 +1,12 @@
+# k=0 fundamentals of compact solitonic (sigma0=.05) m=3,4 stars, CSD3 ladder 23 Dec 2026; R=30 b=3 order 6, verified solves; raw: data/raw/solitonic_1223_k0/csd3_m34. unc: spread over the two finest N_theta and damping 0/.05
+m,omega,chi_re,chi_im,unc,Ns,Nth,gauge_viol,chi_re_damp0.05,chi_im_damp0.05,status
+3,0.30,0.0463,-0.0001,0.0003,300,40,6.5e-3,0.0461,0.0001,resolved
+3,0.25,0.0371,0.0001,0.0005,300,40,1.0e-2,0.0372,0.0003,resolved
+3,0.20,0.0292,,0.0015,300,40,4.4e-3,0.0293,-0.0000,tentative: two modes .0291/.0293 at damping .05
+3,0.143137,0.0153,-0.0001,0.0010,300,40,6.1e-3,0.0149,-0.0022,resolved undamped
+3,0.117395,0.0062,-0.0007,0.0005,300,40,1.4e-3,0.0057,-0.0003,at M_max
+4,0.30,0.0341,0.0002,0.0010,300,44,1.0e-2,0.0347,0.0001,resolved
+4,0.25,0.0274,0.0008,0.0010,300,44,1.2e-2,0.0283,0.0000,resolved
+4,0.20,0.0230,,0.0025,300,44,8.8e-3,0.0233,0.0012,tentative: near-degenerate modes .0233/.0246 at damping .05
+4,0.148155,,,,300,44,,,,unresolved: candidates .0126-.0166
+4,0.104536,0.0051,0.0004,0.0010,400,36,8.6e-4,0.0059,-0.0003,tentative: dense spectrum at M_max; damped value on 300x36

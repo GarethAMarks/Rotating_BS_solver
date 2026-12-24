@@ -78,8 +78,14 @@ for r in new:
     if r['potential'] == 'solitonic' and float(r['omega']) < .65:
         put('scalar', 'solitonic', r['m'], 2, 1, 'bar' + ('_tentative' if r['m'] == '5' else ''), r['omega'], r['chi_re'], r['chi_im'], OPEN)
 for r in rd('solitonic_1223_k0_candidates.csv'):        # CSD3 ladder, m = 2 past the light ring
-    if 'fundamental' in r['class'] and float(r['omega']) < .16:
+    if 'fundamental' in r['class'] and float(r['omega']) < .21:
         put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1223_k0_candidates.csv')
+for r in rd('solitonic_1223_k0_ladder.csv'):            # CSD3 ladder, m = 3, 4 past the light ring
+    if r['chi_re']:
+        put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'] or 0., 'solitonic_1223_k0_ladder.csv',
+            note='+-%s; %s' % (r['unc'], r['status']))
+ladder = {(str(q['m']), q['omega']) for q in rows if '1223_k0' in q['source']}
+rows = [q for q in rows if not (q['branch'] == FUND + '_indicative' and (str(q['m']), q['omega']) in ladder)]
 for r in rd('open_problems_1223/scan_modes.csv'):       # sector searches at single stars
     if r['status'] == 'ok':
         put(r['matter'], r['potential'], r['m'], r['k'], 1, 'scan%d' % (1 + sum(q['matter'] == r['matter'] and q['potential'] == r['potential']
