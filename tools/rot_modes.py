@@ -125,6 +125,15 @@ class Grid:
             self.rofs = lambda s: a * ru(s)
             self.drds = lambda s: a * (np.cosh(b * s) - beta1 * (G(s - s0) + G(s + s0)))
             self.d2rds = lambda s: a * (b * np.sinh(b * s) + beta1 * (2 * (s - s0) / wv ** 2 * G(s - s0) + 2 * (s + s0) / wv ** 2 * G(s + s0)))
+        rl = float(os.environ.get('RLIN', '0'))
+        if rl > 0:
+            # nearly uniform spacing RLIN / Ns over the star, stretched outside it: r = RLIN (s + g s^(p+1) / (p+1)), p = RPOW even
+            # (for large thin-walled stars that need a distant outer boundary)
+            p = int(os.environ.get('RPOW', '10'))
+            g = (R / rl - 1) * (p + 1)
+            self.rofs = lambda s: rl * (s + g * s ** (p + 1) / (p + 1))
+            self.drds = lambda s: rl * (1 + g * s ** p)
+            self.d2rds = lambda s: rl * g * p * s ** (p - 1)
         self.r1 = self.rofs(self.s)
         dth = 0.5 * np.pi / Nth
         self.th1 = (np.arange(Nth) + 0.5) * dth
