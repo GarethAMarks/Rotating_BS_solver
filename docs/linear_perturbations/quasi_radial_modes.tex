@@ -1121,18 +1121,38 @@ $5\times10^{-5}$ and $5\times10^{-6}$ at $\omega=0.30$, $0.25$, $0.22$, $0.20$, 
 \begin{itemize}
 \item \emph{$\sigma_0=0.05$, $\omega=0.16$, $k=0$--$5$.} Every mode that grows faster than $10^{-4}$ is either a coordinate change (gauge misfit $0.003$--$0.1$; physical modes of this star have $0.6$) or becomes damped when the
   outer boundary moves from $R=150$ to $240$. What remains is slow: $k=2$, $\chi=-0.0236+1.4\times10^{-5}i$ and $-0.0423+5\times10^{-6}i$, and $k=1$, $-0.0262+3\times10^{-6}i$.
-\item \emph{$\sigma_0=0.02$, $\omega=0.15$, $k=0$--$6$} ($M=5.23$, $J/M^2=1.87$). The slow $k=2$ mode has crossed zero and is damped, $0.0018-1.2\times10^{-5}i$, after growing at $1.2\times10^{-5}$ at $\omega=0.17$ and $10^{-6}$ at $0.16$.
+\item \emph{$\sigma_0=0.02$, $\omega=0.15$, $k=0$--$6$} ($M=5.23$, $J/M^2=1.87$). The slow $k=2$ mode has crossed zero, at $\omega\approx0.162$: $\mathrm{Re}\,\chi=-0.0020$, $+0.0006$ and $+0.0034$ at $\omega=0.17$, $0.16$ and $0.15$. It then has positive energy and is damped. This needs a radial spacing of $0.3$ or less
+  across the outer wall ($r\approx30$--$45$); coarser grids move $\mathrm{Re}\,\chi$ by up to $0.004$ and can reverse its sign.
   The $k=1$ negative-energy mode, $\mathrm{Re}\,\chi=-0.0141$, shows no growth above the numerical error of $10^{-5}$--$10^{-4}$. The only solutions left with a larger rate are zero modes split by truncation error: the $k=0$ phase mode,
   which stops growing at $N_s\ge180$, and the rigid shift in $k=1$ ($|\chi|\approx0.01$), whose scalar part overlaps with $(\partial_x+i\partial_y)\Phi$ to $0.96$--$0.98$.
 \end{itemize}
 At $\omega=0.20$ the sectors $k=1$, $3$, $4$ ($\sigma_0=0.05$) and $k=0$, $1$, $3$ (even parity, $\sigma_0=0.02$) are also free of strong growth.
 
-Small $\sigma_0$ is thus not needed to remove the strong instabilities, since $\sigma_0=0.05$ already loses them below $\omega\approx0.20$. What it adds is the disappearance of the slow $k=2$ growth. Stability in the strict
-sense is not established: the $k=1$ negative-energy mode should still grow by gravitational radiation, at a rate below what these runs resolve, unless its frequency also crosses zero at smaller $\omega$. Sectors $k\ge7$ were searched only
+Small $\sigma_0$ is thus not needed to remove the strong instabilities, since $\sigma_0=0.05$ already loses them below $\omega\approx0.20$. What it adds is the disappearance of the slow $k=2$ growth. Strict stability is
+not reached: the $k=1$ negative-energy mode should still grow by gravitational radiation, at a rate below what these runs resolve, unless its frequency also crosses zero at smaller $\omega$. Sectors $k\ge7$ were searched only
 without gravity.
 
+\paragraph{Are the slow modes ergoregion instabilities?} They are not. The largest $g_{tt}$ of every star in this section is negative: $-0.065$ for $\sigma_0=0.05$, $\omega=0.16$ and $-0.65$ for $\sigma_0=0.02$, $\omega=0.15$; at
+$\sigma_0=0.05$ an ergoregion forms only below $\omega=0.143$. To see what an ergoregion adds, the slow modes ($|\mathrm{Re}\,\chi|\lesssim0.03$) of six $\sigma_0=0.05$ stars, three without ($\omega=0.20$, $0.16$, $0.15$) and three with an ergoregion
+($0.1415$, $0.1336$, $0.1289$), were computed at $R=300$ with their canonical energy and radiated flux (Fig.~\ref{fig:ergo_modes}). A mode with negative energy grows by radiating; its rate was accepted if it agrees with the flux. Two kinds appear.
+\begin{itemize}
+\item \emph{Matter modes.} Gravity holds at most a quarter of their energy, and in most cases below 5\%. They have negative energy with or without an ergoregion, and their fastest rates do not change systematically at its onset: $4\times10^{-6}$ to $2\times10^{-5}$ for $k=2$, $3\times10^{-10}$ to $2\times10^{-8}$ for $k=3$,
+  $10^{-13}$ to $3\times10^{-11}$ for $k=4$, and nothing above the round-off level of $10^{-13}$ for $k=5$, $6$. These are the slow modes found above. The mechanism is that of Chandrasekhar, Friedman and Schutz: the pattern moves backwards in the frame of the star and is dragged
+  forwards by its rotation. Their $k=1$ and $k=2$ members already have negative energy in the flat limit $\sigma_0\to0$.
+\item \emph{Trapped gravitational modes.} Here gravity holds most of the energy. Their frequency falls as the star becomes more compact and passes zero only in stars with an ergoregion, at large $k$ first: no mode with $k\le5$ has crossed at $\omega=0.1415$, just past the onset, those with
+  $k\ge5$ have at $0.1336$, and those with $k\ge2$ have at $0.1289$. These are the true ergoregion instabilities. They are far slower: the fastest is $k=2$, $\chi=-0.0021+2\times10^{-10}i$ at $\omega=0.1289$, an $e$-folding time of $5\times10^9/\mu$.
+\end{itemize}
+Growing and damped pairs with rates of $2$--$3\times10^{-4}$ in the ergoregion stars are gauge modes (misfit $0.01$--$0.03$ for $k=4$). For $k=1$ one matter mode has negative energy in all four stars tested, but the rates disagree with the flux at the level of $10^{-5}$--$10^{-4}$, so neither its growth
+rate nor that quoted above ($3\times10^{-6}$) is reliable. The same mode at $\sigma_0=0.02$, $\omega=0.15$ ($\mathrm{Re}\,\chi=-0.0145$) also has negative energy, so that star should still have one slow instability in $k=1$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/solitonic_ergoregion_modes.pdf}
+\caption{Slow modes of $m=2$ solitonic stars, $\sigma_0=0.05$, across the onset of the ergoregion. Left: growth rate of the fastest matter mode and, at $\omega=0.1289$, of the fastest trapped gravitational mode in each sector. Right: frequencies of the trapped gravitational modes in the
+three stars with an ergoregion; below zero they have negative energy.}\label{fig:ergo_modes}
+\end{figure}
+
 \paragraph{Numerical requirements.} A low-frequency outer boundary in the near zone ($R=30$--$60$) can turn weakly damped modes into growing ones with rates of $10^{-5}$ to $10^{-2}$, so $R\ge150$ is needed to trust $\mathrm{Im}\,\chi\lesssim10^{-2}$ for
-compact stars. The slow rates quoted for $\sigma_0\le0.03$ were computed at $R\le68$ and are orders of magnitude. The large thin-walled stars at $\omega\le0.17$ need 46--50 angular functions and backgrounds with 121 angular points.
+compact stars. The slow rates at $\sigma_0\le0.03$, $\omega\ge0.18$ in Fig.~\ref{fig:small_sigma} were computed at $R\le60$ and are upper estimates; at $\sigma_0=0.02$, $\omega=0.17$ the rate fell from $1.2\times10^{-5}$ to below $10^{-6}$ on the better grid. The large thin-walled stars at $\omega\le0.17$ need 46--50 angular functions and backgrounds with 121 angular points.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/solitonic_small_sigma.pdf}

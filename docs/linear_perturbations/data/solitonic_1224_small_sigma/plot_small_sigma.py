@@ -38,7 +38,7 @@ for i, s in enumerate(('0.05', '0.03', '0.02', '0.01')):
 x = F[(F[:, 1] == 2) & (F[:, 0] < .31) & (F[:, 2] > 1e-5)]
 x = x[np.argsort(x[:, 0])]
 b.semilogy(x[:, 0], x[:, 2], 'k--', lw=1.3, label=r'$\sigma_0\to0$')
-b.set_xlim(.145, .31); b.set_ylim(8e-7, 4e-2)
+b.set_xlim(.145, .31); b.set_ylim(3e-7, 4e-2)
 b.set_title(r'$k=2$, with gravity', fontsize=fs)
 b.legend(fontsize=12, frameon=False, loc='lower right')
 for q in (a, b):

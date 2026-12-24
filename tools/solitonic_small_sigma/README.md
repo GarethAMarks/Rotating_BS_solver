@@ -13,3 +13,7 @@ Settings that matter
 - NMET = 14 angular functions for the metric; 24-30 angular functions at sigma_0 = 0.05, 46-50 for the large stars at sigma_0 <= 0.03 and omega <= 0.17.
 - Backgrounds with 121 angular points for those stars: 61 points create growing k=1 modes.
 - FIT=1 tests every growing mode against a coordinate change (misfit 0.003-0.1 gauge, 0.5-0.7 physical).
+
+`slow_modes_energy.py NAME bg.dat K +- SHIFTS` (env NS NTH NMET RMAX RLIN NK RAD SIGMA) lists the slow modes with canonical energy sign, the rate implied by the
+radiated flux, and the radii that hold 10, 50 and 90% of the energy. RMAX=300, NS=130, NTH=24, RLIN=28 for sigma_0 = 0.05. `max_gtt.py bs2d.dat ...` checks for an ergoregion.
+For sigma_0 = 0.02, omega <= 0.17 use RLIN=75 RPOW=14 NS=240 NTH=50 NMET=10 RMAX=200: the outer wall needs a spacing of 0.3, otherwise slow frequencies are off by up to 0.004.
