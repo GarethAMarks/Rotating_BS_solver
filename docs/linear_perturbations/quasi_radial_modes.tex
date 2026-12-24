@@ -607,12 +607,12 @@ family & turning point & other $k=0$ & growing $k\neq0$ (sectors searched)\\
 mini $m=1$ & 0.7726 & none seen & $k=1,2$ (1--4)\\
 mini $m=2$ & 0.6255 & none at 0.63 & $k=1$--$3$ (1--4)\\
 mini $m=3$--$6$ & none for $\omega\ge0.50$ & none (gauge) & $1\le k\le m+1$ (1 to $m+2$)\\
-quartic $m=1$ & 0.7828 & not searched & $k=1$; $k=2$, weak below $\omega=0.9$ (1--3)\\
+quartic $m=1$ & 0.7827 & not searched & $k=1$; $k=2$, weak below $\omega=0.9$ (1--3)\\
 quartic $m=2$ & 0.7018 & not searched & $k=1$--$3$ (1--4)\\
 quartic $m=3$ & 0.5807 & none (gauge) & $k=1$--$4$ (1--5)\\
 quartic $m=4$; $5$, $6$ & none for $\omega\ge0.52$ & none (gauge) & $k=1$--$5$ (1--5); $k=2$ (2)\\
 quartic, strong coupling & not reached & none seen & none or $\lesssim10^{-4}$ (Table~\ref{tab:quench})\\
-solitonic $m=1$ & 0.1309 & none seen & $k=2$: $\omega\ge0.50$ (1--3)\\
+solitonic $m=1$ & 0.9856, 0.8725; 0.1308 (bracketed) & none seen & $k=2$: $\omega\ge0.50$ (1--3)\\
 solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\gtrsim0.20$; $k=3$ at 0.50 (1--5)\\
 solitonic $m=3$ & 0.1174 ($\chi\to0$) & mostly gauge & $k=2$: all, $\omega\ge0.20$ (2)\\
 solitonic $m=4$; $5$ & 0.1045 ($\chi\to0$); not checked & mostly gauge & $k=2$: all, $\omega\ge0.25$ (2)\\
@@ -929,7 +929,7 @@ Values are for $\lambda=100$ unless stated; stronger coupling is treated at the 
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-1 & 0.90:~0.02050; 0.86:~0.02409; 0.82:~0.02241; 0.80:~0.01737; 0.79:~0.01200; 0.78:~$0.00781i$; 0.77:~$0.01794i$; 0.76:~$0.02548i$; 0.75:~$0.03250i$; 0.73:~$0.04682i$; 0.71:~$0.06345i$\\[2pt]
+1 & 0.9502:~0.01177; 0.8962:~0.02100; 0.8596:~0.02411; 0.8189:~0.02223; 0.8007:~0.01763; 0.7908:~0.01261; 0.7802:~$0.00751i$; 0.7601:~$0.02541i$; 0.7393:~$0.04001i$; 0.7203:~$0.05445i$; 0.6997:~$0.07431i$; 0.7005:~$0.12121i$; 0.7498:~$0.13311i$; 0.8019:~$0.13410i$; 0.8518:~$0.13054i$; 0.9008:~$0.11964i$\\[2pt]
 2 & 0.90:~0.01509; 0.86:~0.01879; 0.82:~0.02073; 0.80:~0.02088; 0.78:~0.02035; 0.76:~0.01900; 0.74:~0.01651; 0.72:~0.01212; 0.70:~$0.00402i$; 0.68:~$0.01467i$; 0.66:~$0.02107i$; 0.64:~$0.02630i$; 0.62:~$0.03061i$; 0.60:~$0.03374i$; 0.58:~$0.03501i$\\[2pt]
 3 & 0.90:~0.01185; 0.85:~0.01577; 0.80:~0.01812; 0.75:~0.01872; 0.70:~0.01738; 0.66:~0.01472; 0.62:~0.01033; 0.60:~0.00709; 0.59:~0.00484; 0.58:~$0.00153i$; 0.57:~$0.00497i$; 0.56:~$0.00670i$; 0.54:~$0.00869i$; 0.52:~$0.01033i$; 0.50:~$0.03286i$\\[2pt]
 4 & 0.90:~0.00971; 0.85:~0.01314; 0.80:~0.01552; 0.75:~0.01682; 0.70:~0.01703; 0.65:~0.01621; 0.60:~0.01444; 0.55:~0.01178; 0.52:~0.00974; 0.50:~0.00804\\[2pt]
@@ -938,8 +938,14 @@ $m$ & $\omega$: $\chi$\\
 \bottomrule
 \end{tabular}
 \end{center}
-These are undamped sixth-order values ($N_s=110$--$120$, $N_\theta=12$--$16$, $R=60$); entries at $\omega\ge0.80$ that were not repeated are fourth-order ones.
-$\chi^2=0$ at $\omega=0.7830$, $0.7020$ and $0.5809$ for $m=1,2,3$, against $M_{\max}$ at $0.7828$, $0.7018$ and $0.5807$. For $m=4$--$6$ there
+For $m=1$ the row is an extract from a dense family of 297 stars, listed in the order of the family (Fig.~\ref{fig:k0dense_m1}, table \texttt{data/k0\_dense\_1224/k0\_quartic\_m1\_fundamental.dat}), from $\omega=0.9984$ through $M_{\max}$, the minimum frequency
+$\omega_{\min}=0.687$ and the mass minimum ($M=0.6160$ at $\omega=0.9026$, $\varphi_{\max}=0.1231$) to $\omega=0.890$ on the second arm of the spiral ($\varphi_{\max}=0.1323$).
+$\chi^2$ is largest at $\omega=0.850$ ($\chi=0.02431$) and vanishes at $\omega=0.782734$, against $M_{\max}=1.4995$ at $0.782728$. The growth rate peaks well beyond $\omega_{\min}$, at $0.1344$ for $\omega=0.782$ on the second passage
+($\varphi_{\max}=0.108$), against $0.074$ at the last star of earlier traces, and falls to $0.069$ at the last star. The fundamental does not change sign at the mass minimum, as expected: there it is the first overtone that should become unstable, as for mini stars. Eleven stars between $\omega=0.990$ and $\varphi_{\max}=0.111$
+recomputed on a second grid (box, radial map, angular basis, and difference order for compact stars) agree to $1.1\times10^{-4}$. Past $\varphi_{\max}\approx0.126$ neighbouring stars scatter by up to 2\% in $\chi$.
+
+The other rows are undamped sixth-order values ($N_s=110$--$120$, $N_\theta=12$--$16$, $R=60$); entries at $\omega\ge0.80$ that were not repeated are fourth-order ones.
+$\chi^2=0$ at $\omega=0.7827$, $0.7020$ and $0.5809$ for $m=1,2,3$, against $M_{\max}$ at $0.7827$, $0.7018$ and $0.5807$. For $m=4$--$6$ there
 is no mass maximum down to $\omega=0.52$ and the fundamental stays real.
 
 
@@ -1040,7 +1046,7 @@ of the canonical energy. Dynamical instability needs a red and a blue point of t
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-1 & 0.70:~0.25849; 0.60:~0.25143; 0.50:~0.20939; 0.40:~0.15633; 0.35:~0.12930; 0.3016:~0.10390; 0.25:~0.07857; 0.20:~0.05540; 0.1768:~0.04436; 0.1631:~0.03732; 0.1538:~0.03081; 0.1455:~0.02533; 0.1404:~0.02230; 0.1359:~0.01953; 0.1339:~0.01824; 0.1322:~0.01703; 0.1323u:~$0.01230i$; 0.1377u:~$0.02181i$; 0.1481u:~$0.02731i$; 0.1551u:~$0.02992i$; 0.1628u:~$0.03240i$; 0.1721u:~$0.03509i$\\[2pt]
+1 & 0.9949:~0.00124; 0.9891:~0.00202; 0.9698:~$0.02040i$; 0.9492:~$0.05190i$; 0.9112:~$0.07866i$; 0.8793:~$0.04395i$; 0.8592:~0.06795; 0.8203:~0.14886; 0.7793:~0.20354; 0.7400:~0.23915; 0.7009:~0.25818; 0.6508:~0.26207; 0.6029:~0.25220; 0.4967:~0.20778; 0.4021:~0.15748; 0.3539:~0.13143; 0.2987:~0.10260; 0.2475:~0.07745; 0.1999:~0.05551; 0.1785:~0.04504; 0.1612:~0.03515; 0.1392u:~$0.02371i$; 0.1489u:~$0.02784i$; 0.1577:~$0.03090i$; 0.1724:~$0.03520i$; 0.1775:~$0.03654i$; 0.1910:~$0.03959i$; 0.1981:~$0.04026i$\\[2pt]
 2 & 0.80:~0.10743; 0.70:~0.14605; 0.60:~0.14181; 0.50:~0.12162; 0.45:~0.10892; 0.40:~0.09556; 0.35:~0.08213; 0.30:~0.06793; 0.20:~0.039; 0.15:~0.020; 0.1289:~0.007\\[2pt]
 3 & 0.70:~0.09707; 0.60:~0.09392; 0.50:~0.08044; 0.45:~0.07277; 0.40:~0.06391; 0.30:~0.0463; 0.25:~0.0371; 0.20:~0.029; 0.143:~0.015; 0.1174:~0.006\\[2pt]
 4 & 0.70:~0.07223; 0.60:~0.06966; 0.50:~0.05910; 0.30:~0.034; 0.25:~0.028; 0.20:~0.023; 0.1045:~0.005\\[2pt]
@@ -1049,11 +1055,16 @@ $m$ & $\omega$: $\chi$\\
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item \emph{$m=1$}: these are damped runs with $\beta=0.05$ and $|\mathrm{Im}\,\chi|\lesssim2\times10^{-3}$, not shown, which is not
-  converged to zero. A fit of $\chi^2$ against $\varphi_{\max}$ vanishes at
-  $\varphi_{\max}=0.036742$, against $0.036722$ at $M_{\max}=7.635$ ($\omega=0.1309$), and the mode is purely growing on the
-  other side. Within about $0.003$ in $\omega$ of $M_{\max}$ it is mixed with constraint modes, and the nearest entries on either
-  side are uncertain by about 10\%.
+\item \emph{$m=1$}: extract from a dense family of 309 stars, in the order of the family (Fig.~\ref{fig:k0dense_m1}, table \texttt{data/k0\_dense\_1224/k0\_solitonic\_m1\_fundamental.dat}). The mass has four extrema before the end of the family, and the stability of
+  the fundamental changes at the first two, as the turning-point argument requires. The dilute stars are stable up to a local maximum $M=0.3371$ ($\omega=0.98558$), where $\chi^2=0$ at $\omega=0.98564$. The stars from there to the local minimum $M=0.1706$ ($\omega=0.87247$, $\chi^2=0$ at $0.87249$) are
+  unstable, with a growth rate of up to $0.0787$ at $\omega=0.911$. The stable compact branch then runs to $M_{\max}=7.637$ at $\omega=0.1308$. $\chi$ has its maximum $0.2628$ at $\omega=0.666$. Past $M_{\max}$ the growth rate rises to $0.0404$ at $\omega=0.197$, near the mass minimum of the unstable branch
+  ($M=3.92$, $\omega=0.198$), and falls to $0.031$ at the last star, $\omega=0.181$.
+\item \emph{$m=1$, radiation}: a scalar perturbation escapes when $|\mathrm{Re}\,\chi|>1-\omega$. The fundamental stays below this threshold everywhere but comes within $7$--$10\%$ of it at $\omega=0.72$--$0.79$. There the outer condition $\delta\Phi=0$ is not adequate, and the matter variables obey
+  $W'+(1/r-ip)W=0$ with $p^2=(\omega\pm\chi)^2-1$, linearised in $\chi$ and iterated (\texttt{tools/k0\_dense/trackR.py}). The mode is weakly damped, $\mathrm{Im}\,\chi=-10^{-5}$ at $\omega=0.84$, $-5\times10^{-4}$ at $0.70$, $-1.1\times10^{-3}$ at $0.46$ and $-7\times10^{-5}$ at $0.20$. For $\omega>0.6$ the rate holds within about 10\% between boxes of
+  $R=40$ and $60$, so it is probably gravitational radiation, but the flux was not checked.
+\item \emph{$m=1$, accuracy}: twelve stars with $\omega\ge0.60$ on a second grid agree to $6\times10^{-4}$. Below $\omega=0.60$ the runs use $\gamma=0.2$, $l_{\max}=28$--$34$ and radial points concentrated at the surface; at $\omega=0.20$, $\chi=0.0571$, $0.0560$, $0.0557$, $0.0555$ for $l_{\max}=22$, $28$, $36$, $44$.
+  The spread between grids is $1\%$ at $\omega=0.20$ and $0.19$, $2\%$ at $0.17$ and $5\%$ at $0.154$. Between $\omega=0.154$ and $M_{\max}$, and on the unstable branch up to $\omega=0.139$, constraint modes mix with the fundamental and the grids disagree by up to 30\%, so no values are given. The
+  sign change at $M_{\max}$ is therefore bracketed, not resolved. $\gamma=0$ gives a false growing mode near $0.02i$ at low $l_{\max}$ even on the stable side, and $\gamma\ge0.5$ adds growing constraint modes. Further along the unstable branch the errors are $1\%$ at $0.139$ and below $10^{-3}$ for $\omega\ge0.158$. The earlier value $0.0123i$ at $0.1323$u is superseded.
 \item \emph{$m\ge2$}: undamped runs. Uncertainties are $\pm0.001$ for $m=4$ at $0.50$, and $\pm0.0006$ and $\pm0.0015$ for $m=5$ at $0.70$
   and $0.60$. Past the light ring ($\omega_{\rm LR}=0.30$, $0.40$, $0.48$, $0.55$ for $m=2$--$5$) trapped modes crowd the spectrum and the
   fundamental needs $N_s=300$--$400$, $N_\theta=24$--$32$. For $m=2$ this gives $0.0392$ ($\omega=0.20$), $0.0204$ ($0.15$, $\pm0.0015$ between backgrounds)
@@ -1061,6 +1072,12 @@ $m$ & $\omega$: $\chi$\\
   $\chi\approx0.006$ and $0.005$ at $M_{\max}$. Entries with three decimals are uncertain by $0.0005$--$0.0025$.
 \item \emph{$m=6$}: no clean mode.
 \end{itemize}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/k0_dense_m1_quartic_solitonic.pdf}
+\caption{Mass (top) and $\chi^2$ of the $k=0$ fundamental (bottom) along the $m=1$ quartic and solitonic families. Each point is one star. Crosses and dotted lines mark the mass extrema; the inset is the dilute end of the solitonic family. Solitonic stars around $M_{\max}$ ($\omega=0.1308$) are left out because constraint modes contaminate the fundamental there.}
+\label{fig:k0dense_m1}
+\end{figure}
 
 \paragraph{$k=2$.} All six families have a growing bar mode, and diffuse solitonic stars have the strongest bar instability of all families:
 \begin{center}\small
@@ -1520,7 +1537,7 @@ These settings give an error of about $10^{-3}$ in $\chi$. They combine a resolu
 \begin{itemize}
 \item \emph{Stencils:} sixth-order radial differences (\texttt{ORD=6}) for all compact stars.
 \item \emph{Gauge source and damping:} run mini, Dirac and solitonic stars undamped. With $\beta=0.05$ and $\gamma=0.5$ a constraint mode sits at
-  $|\chi|\approx0.01$--$0.02$ and pulls compact fundamentals by up to $6\%$. Proca stars and the solitonic $m=1$ fundamental need both
+  $|\chi|\approx0.01$--$0.02$ and pulls compact fundamentals by up to $6\%$. Proca stars need both
   terms. Always compare two values of $\gamma$.
 \item \emph{Lorenz cure} (\texttt{LC=1}, \texttt{LD=0.5}): essential for $m=0$ and compact Proca stars, harmless otherwise.
 \item \emph{Angular functions:} $N_\theta\ge2m+4$, and $+2$ with a light ring. For $k\neq0$ Proca: 12 and 16 for $m\le5$, 16 and 20 for
@@ -1557,7 +1574,7 @@ $3\times10^{-6}$ are drawn at that floor.}
   (Sec.~\ref{sec:osc}), should be repeated with a damping for which Eq.~\eqref{eq:constraint_mode} has no growing solution; $k\ne0$ for $m=2$ between $\omega=0.54$ and $\omega_{\min}=0.512$, and all sectors beyond it; $k=0$ for $m\ge3$ below $\omega=0.50$; $k\ne0$ for $m=5$, $6$ at $N_\theta\ge20$.
 \item \emph{Quartic:} at $\lambda=100$, traces of the sectors other than $k=0$, $2$, and those sectors for $m=5$, $6$; how far the strongly
   coupled stable stars extend toward $M_{\max}$.
-\item \emph{Solitonic:} $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
+\item \emph{Solitonic:} the $m=1$ fundamental between $\omega=0.154$ and $M_{\max}$, which needs a constraint-preserving outer boundary or much larger grids; $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; $k=2$ closer to $M_{\max}$ than $\omega=0.20$--$0.25$ for $m\ge3$, where a stable window like that of $m=2$ may open; $k=1$, $k\ge3$ for $m\ge3$; for $m=2$, whether the slow $k=1$ mode crosses zero at small $\sigma_0$ (Sec.~\ref{sec:small_sigma}).
 \item \emph{Proca:} $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
 \item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).

@@ -45,10 +45,15 @@ for r in rd('k0_dense_1224/k0_mini_dense.csv'):
     q = float(r['chi2'])
     put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], max(q, 0) ** .5, max(-q, 0) ** .5, 'k0_dense_1224/k0_mini_dense.csv',
         'u' if q < 0 else '', 'phi_max=%.6f' % float(r['phi_max']))
+# quartic and solitonic m = 1: dense families of 24 December, replacing the older tables below
+for r in rd('k0_dense_1224/k0_m1_dense.csv'):
+    q = float(r['chi2'])
+    put('scalar', r['potential'], 1, 0, 1, FUND, r['omega'], max(q, 0) ** .5, max(-q, 0) ** .5 if q < 0 else r['chi_im'], 'k0_dense_1224/k0_m1_dense.csv',
+        'u' if q < 0 else '', 'phi_max=%.6f' % float(r['phi_max']))
 for r in rd('k0_branches.csv'):
     if r['kind'] == FUND and r['chi_re'] and r['family'][:4] in ('mini', 'quar'):
         m, w = int(r['m']), float(r['omega'])
-        if r['family'][:4] == 'mini':
+        if r['family'][:4] == 'mini' or m == 1:
             continue                                    # superseded by the dense families
         if r['family'][:4] == 'quar' and (('%d' % m, '%.4f' % w) in q6 or (w < 0.76 and any(x[0] == '%d' % m for x in q6))):
             continue                                    # fourth order; replaced by the sixth-order trace below
@@ -56,14 +61,12 @@ for r in rd('k0_branches.csv'):
             abs(float(r['chi_re'])), abs(float(r['chi_im'])) if float(r['chi2']) < 0 else r['chi_im'], 'k0_branches.csv')
     # kind 'growing' (oscillatory k = 0) is left out: residual gauge modes, notes sec:osc
 for r in new:
-    if r['potential'] == 'quartic' and r['k'] == '0':
+    if r['potential'] == 'quartic' and r['k'] == '0' and r['m'] != '1':
         put('scalar', 'quartic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0. if float(r['chi_re']) > 0 else r['chi_im'], OPEN)
 # solitonic
 for r in rd('solitonic_campaign_modes.csv'):
     m, k, w = int(r['m']), int(r['k']), float(r['omega'])
     n = r['confirmed'] or ''
-    if k == 0 and m == 1 and r['kind'] == FUND and abs(w - .3) > 1e-6:
-        put('scalar', 'solitonic', 1, 0, 1, FUND, w, r['chi_re'], r['chi_im'], 'solitonic_campaign_modes.csv', note='damped')
     if r['kind'] == 'fundamental_v3':
         bad = 'indicative' in n or 'unresolved' in n
         put('scalar', 'solitonic', m, 0, 1, FUND + ('_indicative' if bad else ''), w, r['chi_re'], r['chi_im'],
@@ -207,6 +210,12 @@ for r in rows:                                          # the dipolar table repe
         have.add(t)
         uniq.append(r)
 rows = uniq
+# solitonic m = 1, k = 0: the dense family replaces the damped runs, except next to M_max where it has a gap; those are indicative
+rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['m']) == '1' and str(q['k']) == '0' and 'k0_dense' not in q['source']
+                                and (q['segment'] == 'u' or float(q['omega']) > .1536))]
+for q in rows:
+    if q['potential'] == 'solitonic' and str(q['m']) == '1' and str(q['k']) == '0' and 'k0_dense' not in q['source']:
+        q['branch'] = FUND + '_indicative'
 with open(OUT, 'w', newline='') as f:
     f.write('# Adopted oscillation frequencies, one per star, sector and branch. Built by build_current.py from the tables in '
             'this folder; nothing recomputed.\n# Convention exp(i(k phi - chi t)) relative to the background phase; Im chi > 0 grows. '
