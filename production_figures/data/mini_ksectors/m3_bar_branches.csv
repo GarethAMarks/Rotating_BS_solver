@@ -1,0 +1,12 @@
+# Mini m=3, k=2: both growing bar modes at four stars (2026-12-24). Convention exp(i(k phi - chi t)); Im chi > 0 grows; mu = 1.
+# eig_spec.py (linear_perturbations), ORD=6 undamped, Ns 90 Nth 12 R 80 b 3, backgrounds data/k0_dense_1224/backgrounds/mini3.tgz. One grid only.
+# strong = the branch called bar2 in current_modes.csv, weak = bar1 there. The stored star at omega .85 (-.052667+.012963i, listed as bar1) lies on the strong branch.
+omega,branch,chi_re,chi_im,gauge_viol
+0.72,strong,-0.107448,0.028026,1.4e-06
+0.72,weak,-0.073527,0.016766,2.4e-06
+0.76,strong,-0.089657,0.023719,1.7e-06
+0.76,weak,-0.058648,0.013424,3.3e-06
+0.80,strong,-0.072724,0.019009,3.0e-06
+0.80,weak,-0.045522,0.009786,4.1e-06
+0.84,strong,-0.056575,0.014163,4.8e-06
+0.84,weak,-0.034037,0.005970,5.2e-06
