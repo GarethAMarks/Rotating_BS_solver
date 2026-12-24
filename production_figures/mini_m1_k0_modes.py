@@ -3,6 +3,7 @@
 Top: the three lowest k = 0 branches along the whole computed family (Newtonian end ->
 M_max -> just past M_min). Each colour is one continuous branch, traced by
 continuity rather than by mode character; marker shape gives the number of theta nodes.
+Middle: the stable branch, where the fundamental is positive.
 Bottom: zooms on the zero crossings of the lowest branch (at M_max) and of the second
 branch (at M_min).
 Reads data/m1_k0/ (see README.md).
@@ -87,8 +88,8 @@ def draw(ax, sx, sy, xr=None, only=None):
     ax.grid(color='gainsboro', alpha=0.7)
 
 
-fig = plt.figure(figsize=(6.5, 6.6))
-gs = fig.add_gridspec(2, 2, height_ratios=[1.7, 1.0], hspace=0.27, wspace=0.42)
+fig = plt.figure(figsize=(6.5, 8.9))
+gs = fig.add_gridspec(3, 2, height_ratios=[1.7, 0.85, 1.0], hspace=0.33, wspace=0.42)
 ax = fig.add_subplot(gs[0, :])
 draw(ax, 1e2, 1e2)
 for Ax, lab in ((A_Mmax, r'$M_{\max}$'), (A_Mmin, r'$M_{\min}$')):
@@ -109,11 +110,22 @@ h += [Line2D([], [], color='0.35', ls='none', marker=MARK[n], ms=5,
              label=(r'no $\theta$ node' if n == 0 else r'one $\theta$ node')) for n in MARK]
 blank = Line2D([], [], ls='none', label=' ')
 fig.legend(handles=[h[0], h[3], h[1], h[4], h[2], blank], frameon=False, fontsize=12,
-           loc='upper center', bbox_to_anchor=(0.5, 0.03), ncol=3, handlelength=1.6,
+           loc='upper center', bbox_to_anchor=(0.5, 0.055), ncol=3, handlelength=1.6,
            columnspacing=2.0)
 
+# stable branch: the fundamental is positive up to M_max (the overtones leave through the top)
+sb = fig.add_subplot(gs[1, :])
+draw(sb, 1e2, 1e4, (0.0, 0.0465))
+sb.axvline(A_Mmax * 1e2, color='k', ls=':', lw=1)
+sb.text(A_Mmax * 1e2 + 0.04, 7.6, r'$M_{\max}$', ha='left', va='top', fontsize=12, color='0.3')
+sb.set_xlim(0, 4.6)
+sb.set_ylim(-2, 8)
+sb.set_yticks([-2, 0, 2, 4, 6, 8])
+sb.set_xlabel(r'$|\varphi|_{\max}\ (10^{-2})$')
+sb.set_ylabel(r'$\big(\chi^{(0)}\big)^2/\mu^2\ (10^{-4})$')
+
 # zoom 1: lowest branch through M_max
-z1 = fig.add_subplot(gs[1, 0])
+z1 = fig.add_subplot(gs[2, 0])
 xr = (0.0355, 0.0475)
 draw(z1, 1e2, 1e4, xr, only=0)
 z1.axvline(A_Mmax * 1e2, color='k', ls=':', lw=1)
@@ -124,7 +136,7 @@ z1.set_xlabel(r'$|\varphi|_{\max}\ (10^{-2})$')
 z1.set_ylabel(r'$\big(\chi^{(0)}\big)^2/\mu^2\ (10^{-4})$')
 
 # zoom 2: second branch through M_min
-z2 = fig.add_subplot(gs[1, 1])
+z2 = fig.add_subplot(gs[2, 1])
 xr = (0.1341, 0.1378)
 draw(z2, 1e2, 1e4, xr, only=1)
 z2.axvline(A_Mmin * 1e2, color='k', ls=':', lw=1)
