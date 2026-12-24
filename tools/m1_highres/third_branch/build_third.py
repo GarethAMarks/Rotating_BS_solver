@@ -4,7 +4,7 @@ Reads the mode maps written by smap.py (log/<grid>_<star>.log) and writes
   k0_m1_third_branch.csv    third (continuous) branch: the one-theta-node mode up to phi_max ~ .073, no theta node beyond
   k0_m1_near_Mmin.csv       all three modes on 1000x41 backgrounds, phi_max .123 to .140
   k0_m1_added_stars.csv     the two lower modes at six stars added at phi_max .058-.078
-chi^2 is the mean of the two mode grids, err half their difference. Nothing is fitted or smoothed.
+chi^2 is the mean of the two mode grids, err half their difference (from profile 128 on: see best()). Nothing is fitted or smoothed.
 usage: build_third.py LOGDIR BGDIR OUTDIR
 """
 import csv, glob, os, re, sys
@@ -18,7 +18,8 @@ for r in csv.DictReader(open(DATA + 'k0_m1_highres.csv')):
 for r in csv.DictReader(open(DATA + 'k0_m1_late_spiral.csv')):
     if r['leg'] == 'down': stars.setdefault(float(r['profile']), (float(r['omega']), float(r['phi_max']), float(r['M'])))
 fine = {}
-for d in glob.glob(BG + '/*u'):
+for d in glob.glob(BG + '/1[0-9]*[0-9]u') + glob.glob(BG + '/9*u'):
+    if float(os.path.basename(d)[:-1]) > 136.1: continue     # the rest of the second arm: build_arm2_fine.py
     x = [l.split() for l in open(d + '/families2d.dat') if not l.startswith('#')][-1]
     fine[float(os.path.basename(d)[:-1])] = (float(x[1]), float(x[2]), float(x[3]))
 
@@ -65,17 +66,20 @@ hist = [(stars[p][1], chi[p] ** 2) for p in sorted(chi)][-2:]; hr = []; h0 = []
 for p in U:
     if not glob.glob('%s/u1_%g.log' % (LOG, p)): continue
     ph = fine[p][1]; ex = lambda h: h[-1][1] + (h[-1][1] - h[-2][1]) * (ph - h[-1][0]) / (h[-1][0] - h[-2][0])
-    v = pair(('u1', 'u2', 'u3'), p, ex(hist), .0004 if p > 122 else .004, .3, .98)
+    v = pair(('n1', 'u2') if p >= 120.5 else ('u1', 'u2'), p, ex(hist), .0004 if p > 122 else .004, .3, .98)
     row = [p, *fine[p]]
-    f = pair(('w2', 'w3') if p > 127 else ('v3', 'v4'), p, ex(h0) if len(h0) > 1 else -.0124, .0004 if h0 else .006, .9)
-    if f: h0.append((ph, summary(f)[0]))
-    row += list(summary(f)) if f else [np.nan, np.nan]
-    w = pair(('w2', 'w3') if p > 127 else ('u3', 'w1') if p > 121.5 else ('u1', 'u2'), p, ex(hr) if len(hr) > 1 else .0205 if p == U[0] else .017, .003 if len(hr) < 2 else .0012 if p < 122 else .00015, .9)
-    row += list(summary(w)) if w else [np.nan, np.nan]
+    f = pair(('q1', 'q2', 'q3') if p >= 120.5 else ('v3', 'v4'), p, ex(h0) if len(h0) > 1 else -.0124, .0004 if h0 else .006, .9)
+    def best(v):      # past the omega turnaround: tenth-order truncated-basis grid k10, half the difference from the sixth-order mean as error
+        x, e = summary(v); k = pair(('k10',), p, x, .00006, .9) if p >= 128 else []
+        return (k[0][0], abs(k[0][0] - x) / 2) if k else (x, e)
+    if f: h0.append((ph, best(f)[0]))
+    row += list(best(f)) if f else [np.nan, np.nan]
+    w = pair(('q1', 'q2', 'q3') if p >= 122 else ('u1', 'u2'), p, ex(hr) if len(hr) > 1 else .0205 if p == U[0] else .017, .003 if len(hr) < 2 else .0012 if p < 122 else .00015, .9)
+    row += list(best(w)) if w else [np.nan, np.nan]
     if w: hr.append((ph, row[-2]))
     if v:
         x, e = summary(v); hist.append((ph, x)); row += [x, e, v[0][3], v[0][2]]
-        green.append([p, *fine[p], x, e, v[0][1].real, v[0][1].imag, v[0][3], v[0][2], len(v), '1000x41', 'Ns200 R40 b7 / Ns240 R60 b7.5' + (' / Ns240 R30 b7' if len(v) > 2 else '') + ', Nth10'])
+        green.append([p, *fine[p], x, e, v[0][1].real, v[0][1].imag, v[0][3], v[0][2], len(v), '1000x41', 'Ns200 R40 b7 Nth12 / Ns240 R60 b7.5 Nth10' if p >= 120.5 else 'Ns200 R40 b7 / Ns240 R60 b7.5, Nth10'])
     else: row += [np.nan] * 4
     near.append(row + [len(f), len(w), len(v)])
 # --- the two lower modes at the even profiles added between phi_max .058 and .078

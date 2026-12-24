@@ -45,10 +45,10 @@ the branches in columns 4 and 5 are continuous; they exchange character at the a
 the third branch loses its theta node at a second avoided crossing (A_max 0.072-0.082), with the second radial overtone
 col 3 is always the fundamental (it is the smallest wherever computed); a missing mode among cols 4-5 is put in col 5
 chi^2 < 0 means unstable (chi = i * growth rate)
-A_max 0.1228-0.1400: cols 4-5 (from 0.1325 also col 3) on backgrounds with 1000 radial points; rows past 0.1401 use 400 radial
-points, which at 0.14 gave chi too small by 3% (col 3) and 6% (col 4)
-rows past A_max = 0.1383 (second spiral arm, after the omega turnaround at 0.9228): the two lowest modes are unstable; they have an
-avoided crossing near omega 0.895 and exchange character, so there col 3 is simply the more unstable mode
+A_max 0.1228-0.1400: cols 4-5 (from 0.1325 also col 3) on backgrounds with 1000 radial points
+rows past A_max = 0.1383 (second spiral arm, after the omega turnaround at 0.9228): fundamental (col 3) and overtone (col 4) are both
+unstable; they approach each other but do not cross or exchange; past A_max 0.143 col 3 is uncertain by up to 12% (nan: not resolved). Version of 24 December 2026: earlier versions had
+wrong values past A_max 0.141 (an avoided crossing near omega 0.895 that was an artefact of too coarse mode grids)
 omega  A_max  chi2_1  chi2_2  chi2_3  ntheta_2  ntheta_3'''
 np.savetxt(sys.argv[2], a, fmt=['%.10f'] + ['%.10e'] * 4 + ['%.0f'] * 2, header=h)
 f = np.isfinite(a); print(len(a), 'rows; 1/2/3 modes', [(f[:, 2:5].sum(1) == k).sum() for k in (1, 2, 3)], 'third branch to A_max', a[f[:, 4], 1].max())
