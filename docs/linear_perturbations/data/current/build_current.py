@@ -31,23 +31,25 @@ FUND = 'fundamental'
 # ---------------------------------------------------------------- scalar, k = 0
 # mini m = 1: high-resolution arclength family (omega is not monotonic: segment u = past M_max)
 s3 = [[float(x) for x in l.split()] for l in open(os.path.join(D, 'm1_highres/k0_m1_three_modes.dat')) if l[0] != '#']
-for w, a, c1, c2, c3, nt in s3:
+for w, a, c1, c2, c3, n2, n3 in s3:
     seg = 'u' if a > 0.041378 else ''
-    for c, b in ((c1, FUND), (c2 if nt == 0 else c3, 'overtone')):      # nt = theta nodes of the mode in column 4
+    for c, b in ((c1, FUND), (c2 if n2 == 0 else c3 if n3 == 0 else float('nan'), 'overtone')):  # n2, n3 = theta nodes of columns 4, 5
         if c == c:
             put('scalar', 'mini', 1, 0, 1, b, w, max(c, 0) ** .5, max(-c, 0) ** .5, 'm1_highres/k0_m1_three_modes.dat',
                 seg, 'A_max=%.6f' % a)
 re_ = rd('retrace_1221/retrace_modes.csv')
 new = [r for r in rd(OPEN) if r['status'] == 'ok']      # undamped sixth-order traces of 23 December
 q6 = {(r['m'], '%.4f' % float(r['omega'])) for r in new if r['potential'] == 'quartic' and r['k'] == '0'}
-for r in re_:
-    if r['family'] == 'mini':
-        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], *cplx(r['chi_new']), 'retrace_1221/retrace_modes.csv')
+# mini m = 2..6: dense families of 24 December, replacing the re-trace, the 23 December trace and the older tables
+for r in rd('k0_dense_1224/k0_mini_dense.csv'):
+    q = float(r['chi2'])
+    put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], max(q, 0) ** .5, max(-q, 0) ** .5, 'k0_dense_1224/k0_mini_dense.csv',
+        'u' if q < 0 else '', 'phi_max=%.6f' % float(r['phi_max']))
 for r in rd('k0_branches.csv'):
     if r['kind'] == FUND and r['chi_re'] and r['family'][:4] in ('mini', 'quar'):
         m, w = int(r['m']), float(r['omega'])
-        if r['family'][:4] == 'mini' and (m == 1 or w < 0.76):
-            continue                                    # superseded by the high-resolution family / the re-trace
+        if r['family'][:4] == 'mini':
+            continue                                    # superseded by the dense families
         if r['family'][:4] == 'quar' and (('%d' % m, '%.4f' % w) in q6 or (w < 0.76 and any(x[0] == '%d' % m for x in q6))):
             continue                                    # fourth order; replaced by the sixth-order trace below
         put('scalar', 'mini' if r['family'][:4] == 'mini' else 'quartic', m, 0, 1, FUND, w,
@@ -56,8 +58,6 @@ for r in rd('k0_branches.csv'):
 for r in new:
     if r['potential'] == 'quartic' and r['k'] == '0':
         put('scalar', 'quartic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0. if float(r['chi_re']) > 0 else r['chi_im'], OPEN)
-    if r['file'] == 'm3fund' and float(r['omega']) < .55:
-        put('scalar', 'mini', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], 0., OPEN)
 # solitonic
 for r in rd('solitonic_campaign_modes.csv'):
     m, k, w = int(r['m']), int(r['k']), float(r['omega'])
@@ -71,14 +71,17 @@ for r in rd('solitonic_campaign_modes.csv'):
     if r['kind'] == 'bar_v3' and 'NOT converged' not in n and m <= 2:                     # m >= 3: scans of 23 December below
         put('scalar', 'solitonic', m, 2, 1, 'bar' + ('_tentative' if 'tentative' in n else ''), w, r['chi_re'],
             r['chi_im'], 'solitonic_campaign_modes.csv', note=n)
-    if r['kind'] == 'k2_compact_v3' and 'growing' in n:
-        put('scalar', 'solitonic', 1, 2, 1, 'compact_growing', w, r['chi_re'], r['chi_im'],
-            'solitonic_campaign_modes.csv', 'u' if 'unstable' in n else '', n)
+    # kind k2_compact_v3 (compact m = 1, k = 2) is left out: boundary artefacts (weak) and gauge modes (strong), notes sec:solitonic
 for r in rd('solitonic_1223_k2.csv'):                   # truncated angular basis; replaces every older k = 2 value for m >= 3
     if r['adopted'] == '1' and r['branch'] != 'positive' and (int(r['m']) > 2 or (r['m'], r['omega']) == ('2', '0.20')):
         moves = float(r['spread'] or (1 if float(r['omega']) < .5 and int(r['m']) > 3 else 0)) > .2
         put('scalar', 'solitonic', r['m'], 2, 1, r['branch'] + ('_tentative' if moves else ''), r['omega'], r['chi_re'], r['chi_im'],
             'solitonic_1223_k2.csv', note='Im chi changes by %s between angular grids' % (r['spread'] or 'more than 0.2') if moves else '')
+far = [r for r in rd('solitonic_1224_far.csv') if (r['m'], r['omega']) != ('2', '0.16')]      # distant outer boundary: replaces the R = 30 rates
+stars = {(r['m'], float(r['omega'])) for r in far}
+rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['k']) == '2' and ((str(q['m']), float(q['omega'])) in stars or q['branch'].startswith('bar2')))]
+for r in far:
+    put('scalar', 'solitonic', r['m'], 2, 1, 'bar', r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1224_far.csv', note='R=%s' % r['R'])
 for r in rd('solitonic_1223_k0_candidates.csv'):        # CSD3 ladder, m = 2 past the light ring
     if 'fundamental' in r['class'] and float(r['omega']) < .21:
         put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1223_k0_candidates.csv')
