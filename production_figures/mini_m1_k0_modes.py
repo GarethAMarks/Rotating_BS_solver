@@ -50,7 +50,7 @@ A_Mmax = extremum(np.argmax(M_bg))
 A_Mmin = extremum(np.argmin(np.where((A_bg > 0.13) & (A_bg < 0.14), M_bg, np.inf)))
 
 # ---- modes: cols 3-5 the three branches (fundamental, second, third), each continuous along the
-# family; cols 6-7 the theta nodes of cols 4 and 5. Rows past 0.1401 are lower resolution: dropped.
+# family; cols 6-7 the theta nodes of cols 4 and 5. Rows past 0.1401 lie beyond the plotted range.
 d = np.genfromtxt(os.path.join(D, 'k0_m1_three_modes.dat'))
 d = d[d[:, 1] < 0.1401]
 A, c3, lower, upper = d[:, 1], d[:, 2], d[:, 3].copy(), d[:, 4].copy()
