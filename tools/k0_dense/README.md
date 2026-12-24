@@ -15,3 +15,10 @@ iterated in chi, needed where |chi| comes close to 1 - omega (solitonic, omega 0
 Grids (Ns, R, b, LMAX): quartic 120, 60-250, 4, 0-16; past omega_min 150, 30, 6, 16 with ORD=8; past the mass minimum 160, 20, 8, 18 with ORD=10.
 Solitonic: 120, 60-350, 4, 12-16 for omega > 0.7; below 0.6 use DAMP=.2, R 40, b 2.5-3, LMAX 28-34 and points clustered at the star surface (RC = radius of the surface, RW=.1, RA=.5);
 unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between omega = 0.154 and the mass maximum (0.1308) no grid tried converges.
+
+## Mini k != 0 branches (m=5 k=1, 3-6; k=2 for m=2-6, two branches for m=2 and 3)
+
+- `kbranch.py` traces one branch from a start value, on five grids (leg c, b, a towards omega = 1, d, e towards the compact end); it resumes after an interruption.
+- `m2end.py` redoes the m=2 branches below omega = 0.56, where the kbranch grid leaves the centre unresolved (growth rates off by up to a factor 2 below 0.515).
+- `assemble_k.py` joins the legs into `mini_k_branches.csv`; `plot_k_dense.py` draws the figure.
+- Branch names for m=2, 3: bar1 is the slower and bar2 the faster k=2 branch at omega near 0.6. Compact legs take 4-6 GB each: two at a time in 15 GB.

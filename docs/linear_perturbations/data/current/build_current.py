@@ -111,14 +111,24 @@ for r in rd('audit_1220/audit_modes.csv'):
     if r['k'] == '2' and float(r['chi_im']) > 1e-3:
         put('scalar', 'solitonic', 1, 2, 1, 'bar', w, r['chi_re'], r['chi_im'], 'audit_1220/audit_modes.csv')
 # ---------------------------------------------------------------- scalar, k != 0
+# dense branches of 24 December; they replace every older value of the same m and k
+KD = 'k_dense_1224/mini_k_branches.csv'
+dense = rd(KD)
+DENSE = {(r['m'], r['k']) for r in dense}
+for r in dense:
+    put('scalar', 'mini', r['m'], r['k'], 1, r['branch'], r['omega'], r['chi_re'], r['chi_im'], KD, note='phi_max=%.6f' % float(r['phi_max']))
 for r in rd('k2_branches.csv'):
+    if r['potential'] == 'mini' and (r['m'], '2') in DENSE:
+        continue
     put('scalar', 'mini' if r['potential'] == 'mini' else 'quartic', r['m'], 2, 1, 'bar' + r['branch'], r['omega'],
         r['re_chi'], r['im_chi'], 'k2_branches.csv')
 for r in rd('kscan_mini.csv'):
+    if (r['m'], r['k']) in DENSE:
+        continue
     put('scalar', 'mini', r['m'], r['k'], 1, 'main', r['omega'], r['re_chi'], r['im_chi'], 'kscan_mini.csv')
 old = {(str(r['m']), str(r['k']), '%.4f' % float(r['omega'])) for r in rows if r['potential'] == 'mini' and str(r['k']) != '0'}
 for r in new:
-    if r['potential'] == 'mini' and r['k'] != '0' and (r['branch'] == 'second' or (r['m'], r['k'], '%.4f' % float(r['omega'])) not in old):
+    if r['potential'] == 'mini' and r['k'] != '0' and (r['m'], r['k']) not in DENSE and (r['branch'] == 'second' or (r['m'], r['k'], '%.4f' % float(r['omega'])) not in old):
         b = 'bar2' if r['branch'] == 'second' else 'bar1' if r['k'] == '2' else 'main'
         put('scalar', 'mini', r['m'], r['k'], 1, b, r['omega'], r['chi_re'], r['chi_im'], OPEN)
 # ---------------------------------------------------------------- Proca
