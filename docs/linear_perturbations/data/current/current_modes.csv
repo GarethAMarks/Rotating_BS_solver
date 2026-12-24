@@ -528,15 +528,12 @@ scalar,solitonic,2,0,1,fundamental,0.4,,0.095558,-0.000148,solitonic_campaign_mo
 scalar,solitonic,2,0,1,fundamental,0.35,,0.082129,-0.000017,solitonic_campaign_modes.csv,
 scalar,solitonic,2,0,1,fundamental,0.3,,0.067927,-0.000447,solitonic_campaign_modes.csv,Nth24 (Nth20 0.068258); at LR
 scalar,solitonic,2,0,1,fundamental_indicative,0.25,,0.052770,-0.001042,solitonic_campaign_modes.csv,indicative: past LR
-scalar,solitonic,2,0,1,fundamental_indicative,0.2,,0.034276,-0.000113,solitonic_campaign_modes.csv,indicative: past LR
 scalar,solitonic,3,0,1,fundamental,0.7,,0.097071,-0.000112,solitonic_campaign_modes.csv,
 scalar,solitonic,3,0,1,fundamental,0.6,,0.093923,-0.000124,solitonic_campaign_modes.csv,
 scalar,solitonic,3,0,1,fundamental,0.5,,0.080439,-0.000264,solitonic_campaign_modes.csv,Nth28 (Nth20 0.080135)
 scalar,solitonic,3,0,1,fundamental,0.45,,0.072766,-0.000207,solitonic_campaign_modes.csv,
 scalar,solitonic,3,0,1,fundamental,0.4,,0.063910,-0.000282,solitonic_campaign_modes.csv,Nth24 (Nth20 0.063374); at LR
 scalar,solitonic,3,0,1,fundamental_indicative,0.35,,0.052400,0.000000,solitonic_campaign_modes.csv,unresolved: split pair .0519/.0529 past LR
-scalar,solitonic,3,0,1,fundamental_indicative,0.3,,0.043064,-0.000097,solitonic_campaign_modes.csv,indicative: past LR
-scalar,solitonic,3,0,1,fundamental_indicative,0.25,,0.039851,-0.001635,solitonic_campaign_modes.csv,indicative: past LR
 scalar,solitonic,4,0,1,fundamental,0.7,,0.072230,-0.000099,solitonic_campaign_modes.csv,Nth28 (Nth20 0.072306)
 scalar,solitonic,4,0,1,fundamental,0.6,,0.069662,-0.000136,solitonic_campaign_modes.csv,Nth28 (Nth20 0.069670)
 scalar,solitonic,4,0,1,fundamental,0.5,,0.059102,-0.000157,solitonic_campaign_modes.csv,Nth28 (Nth24 0.059914; Nth20 0.057519): +-1e-3
@@ -580,8 +577,18 @@ scalar,solitonic,4,2,1,bar,0.6,,-0.141371,0.005030,open_problems_1223/open_probl
 scalar,solitonic,4,2,1,bar,0.5,,-0.106763,0.021434,open_problems_1223/open_problem_modes.csv,
 scalar,solitonic,4,2,1,bar,0.45,,-0.098162,-0.012547,open_problems_1223/open_problem_modes.csv,
 scalar,solitonic,5,2,1,bar_tentative,0.6,,-0.113371,0.046743,open_problems_1223/open_problem_modes.csv,
+scalar,solitonic,2,0,1,fundamental,0.2,,0.039249,0.000981,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.15,,0.020354,-0.000862,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.12885,,0.006817,-0.000077,solitonic_1223_k0_candidates.csv,
+scalar,solitonic,3,0,1,fundamental,0.3,,0.046300,-0.000100,solitonic_1223_k0_ladder.csv,+-0.0003; resolved
+scalar,solitonic,3,0,1,fundamental,0.25,,0.037100,0.000100,solitonic_1223_k0_ladder.csv,+-0.0005; resolved
+scalar,solitonic,3,0,1,fundamental,0.2,,0.029200,0.000000,solitonic_1223_k0_ladder.csv,+-0.0015; tentative: two modes .0291/.0293 at damping .05
+scalar,solitonic,3,0,1,fundamental,0.143137,,0.015300,-0.000100,solitonic_1223_k0_ladder.csv,+-0.0010; resolved undamped
+scalar,solitonic,3,0,1,fundamental,0.117395,,0.006200,-0.000700,solitonic_1223_k0_ladder.csv,+-0.0005; at M_max
+scalar,solitonic,4,0,1,fundamental,0.3,,0.034100,0.000200,solitonic_1223_k0_ladder.csv,+-0.0010; resolved
+scalar,solitonic,4,0,1,fundamental,0.25,,0.027400,0.000800,solitonic_1223_k0_ladder.csv,+-0.0010; resolved
+scalar,solitonic,4,0,1,fundamental,0.2,,0.023000,0.000000,solitonic_1223_k0_ladder.csv,+-0.0025; tentative: near-degenerate modes .0233/.0246 at damping .05
+scalar,solitonic,4,0,1,fundamental,0.104536,,0.005100,0.000400,solitonic_1223_k0_ladder.csv,+-0.0010; tentative: dense spectrum at M_max; damped value on 300x36
 dirac,,3/2,1,1,scan1,0.75,,0.114272,0.032200,open_problems_1223/scan_modes.csv,
 dirac,,5/2,1,1,scan1,0.7,,0.090627,0.030921,open_problems_1223/scan_modes.csv,
 dirac,,5/2,3,1,scan1,0.7,,0.181170,0.032228,open_problems_1223/scan_modes.csv,
