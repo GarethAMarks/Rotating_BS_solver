@@ -1,0 +1,25 @@
+# family leg run first last ; later lines win
+proca_m1 p1_up- pU2 17 56
+proca_m1 p1_up- pU1 1 19
+proca_m1 p1_up- pU3 57 77
+proca_m1 p1_dn pD1 2 130
+proca_m1 p1_dn pD2 131 246
+proca_m1 p1_dn pE1 247 287
+proca_m1 p1_dn pF6 272 287
+proca_m1 p1_dn pF1 288 306
+proca_m1 p1_dn pF2 306 346
+proca_m1 p1_dn pF5 327 346
+proca_m1 p1_dn pF3 347 387
+proca_m1 p1_e pF4 1 4
+proca_m1 p1_e pF7 5 10
+dirac_m1half d1_up- dU2 16 55
+dirac_m1half d1_up- dU1 1 18
+dirac_m1half d1_up- dU3 56 72
+dirac_m1half d1_dn dD1 2 83
+dirac_m1half d1_dn dD2 84 115
+dirac_m1half d1_dn dD3b 116 125
+dirac_m1half d1_dn dD3 126 136
+dirac_m1half d1_c dC1 1 84
+dirac_m1half d1_c dC4 85 111
+dirac_m1half d1_c dC3 112 191
+dirac_m1half d1_c dE 192 218
