@@ -226,6 +226,18 @@ rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['m']) ==
 for q in rows:
     if q['potential'] == 'solitonic' and str(q['m']) == '1' and str(q['k']) == '0' and 'k0_dense' not in q['source']:
         q['branch'] = FUND + '_indicative'
+# Proca m = 1 and Dirac m = 1/2, k = 0: dense families of 25 December, replacing the older values
+KPD = 'k0_dense_1225_proca_dirac/k0_proca_dirac_dense.csv'
+rows = [q for q in rows if not (str(q['k']) == '0' and (q['matter'], str(q['m'])) in (('proca', '1'), ('dirac', '1/2')))]
+for r in rd(KPD):
+    q, (mat, m) = float(r['chi2']), {'proca_m1': ('proca', 1), 'dirac_m1half': ('dirac', '1/2')}[r['family']]
+    put(mat, '', m, 0, 1, FUND, r['omega'], max(q, 0) ** .5, max(-q, 0) ** .5, KPD, 'u' if q < 0 else '', 'phi_max=%.6f' % float(r['phi_max']))
+# Proca m = 2, k = 0, 1, 2: dense families of 25 December, replacing the older values (the old star labelled 0.80 has omega = 0.8136)
+KP2 = 'k_dense_1225_proca_m2/proca_m2_dense.csv'
+rows = [q for q in rows if not (q['matter'] == 'proca' and str(q['m']) == '2' and str(q['k']) in '012')]
+for r in rd(KP2):
+    k = int(r['k'])
+    put('proca', '', 2, k, 1, (FUND, 'a', 'bar')[k], r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP2, '', 'phi_max=%.6f' % float(r['phi_max']))
 with open(OUT, 'w', newline='') as f:
     f.write('# Adopted oscillation frequencies, one per star, sector and branch. Built by build_current.py from the tables in '
             'this folder; nothing recomputed.\n# Convention exp(i(k phi - chi t)) relative to the background phase; Im chi > 0 grows. '

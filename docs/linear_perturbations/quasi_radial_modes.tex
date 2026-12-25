@@ -618,12 +618,12 @@ solitonic $m=3$ & 0.1174 ($\chi\to0$) & mostly gauge & $k=2$: all, $\omega\ge0.2
 solitonic $m=4$; $5$ & 0.1045 ($\chi\to0$); not checked & mostly gauge & $k=2$: all, $\omega\ge0.25$ (2)\\
 solitonic $m=6$ & not checked & not computed & $k=2$: all, $\omega\ge0.25$ (2)\\
 Proca $m=1$ & 0.5500 & none & --- (1--4)\\
-Proca $m=2$ & none for $\omega\ge0.50$ & none & $k=1,2$ (1--4)\\
+Proca $m=2$ & none for $\omega\ge0.418$ & none & $k=1,2$ at every $\omega$ from 0.995 to 0.41 (1--4)\\
 Proca $m=3$ & none for $\omega\ge0.40$ & not confirmed & $k=1,3$ (1--4)\\
 Proca $m=4$ & none for $\omega\ge0.40$ & not confirmed & $k=2,3,4$; $k=1$ unresolved (1--5)\\
 Proca $m=5$ & none for $\omega\ge0.40$ & not confirmed & $k=1$--$5$ (1--6)\\
 Proca $m=6$ & none for $\omega\ge0.40$ & not confirmed & $k=1$; $k=2$--$4$ tentative (1--4)\\
-Dirac $m=\tfrac12$ & 0.7942 & none & --- (2)\\
+Dirac $m=\tfrac12$ & 0.7942 & none & --- (1, 2)\\
 Dirac $m=\tfrac32$ & 0.6180 & none & $k=1,2$ (1--3)\\
 Dirac $m=\tfrac52$ & none for $\omega\ge0.50$ & none seen & $k=1$--$3$ (1--4)\\
 Dirac $m=\tfrac72$, $\tfrac92$ & none for $\omega\ge0.50$ & none seen & $k=2$ (2)\\
@@ -641,7 +641,7 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
   Sec.~\ref{sec:sectors}.
 \item Non-axisymmetric instability is the rule. The only families found stable in every sector searched are the
   lowest-$m$ vector and spinor ones, Proca $m=1$ and Dirac $m=\tfrac12$, whose matter is not toroidal. (For Dirac
-  $m=\tfrac12$ only $k=2$ was searched.) Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
+  $m=\tfrac12$ only $k=1$ and $2$ were searched.) Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
   solitonic stars (Fig.~\ref{fig:current_growth}).
 \item The growing non-axisymmetric patterns rotate in the sense of the star.
 \end{itemize}
@@ -1229,8 +1229,8 @@ $\nabla^b\delta P_b=-\mu^2\delta Z$ for arbitrary smooth perturbations converges
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-1 & 0.90:~0.03528; 0.85:~0.04734; 0.80:~0.05514; 0.75:~0.05841; 0.70:~0.05624; 0.65:~0.04852; 0.62:~0.04077; 0.60:~0.03405; 0.58:~0.02570; 0.57:~0.02057; 0.56:~0.01432; 0.555:~0.01021; 0.55018:~0.00366; 0.54334:~$0.01050i$; 0.53692:~$0.01385i$\\[2pt]
-2 & 0.80:~0.03390; 0.75:~0.03873; 0.72:~0.03980; 0.70:~0.04008; 0.65:~0.03932; 0.60:~0.03640; 0.55:~0.03131; 0.50:~0.02399; 0.45:~0.01330\\[2pt]
+1 & 0.99:~0.00414; 0.95:~0.01937; 0.9:~0.03528; 0.85:~0.04734; 0.8:~0.05513; 0.75:~0.05825; 0.7:~0.05624; 0.65:~0.04852; 0.6:~0.03407; 0.58:~0.02571; 0.56:~0.01419; 0.54:~$0.01310i$; 0.52:~$0.02019i$; 0.5:~$0.02126i$; 0.48:~$0.01620i$\\[2pt]
+2 & 0.99:~0.00256; 0.95:~0.01195; 0.90:~0.02183; 0.85:~0.02959; 0.80:~0.03522; 0.75:~0.03872; 0.70:~0.04008; 0.65:~0.03931; 0.60:~0.03640; 0.55:~0.03131; 0.50:~0.02399; 0.45:~0.01429; 0.42:~0.0070\\[2pt]
 3 & 0.72:~0.02983; 0.70:~0.03028; 0.65:~0.03040; 0.60:~0.02901; 0.55:~0.02603; 0.50:~0.02143\\[2pt]
 4 & 0.72:~0.02377; 0.70:~0.02422; 0.65:~0.02457; 0.60:~0.02373; 0.55:~0.02160; 0.50:~0.01777\\[2pt]
 5 & 0.65:~0.02057; 0.60:~0.02005; 0.55:~0.01852; 0.50:~0.01600\\[2pt]
@@ -1239,9 +1239,10 @@ $m$ & $\omega$: $\chi$\\
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item \emph{$m=1$}: the zero of $\chi^2$ converges to $\omega=0.5494$ as the core is refined, against $M_{\max}=1.1239$ at
-  $\omega=0.5500$. The stars have light rings from $\omega\approx0.71$ and an ergoregion from $\approx0.61$, and
-  the fundamental remains real through both.
+\item \emph{$m=1$}: a dense family of 469 stars from $\omega=0.997$ to $0.474$ (25 December, Fig.~\ref{fig:k0dense_pd}; \texttt{data/k0\_dense\_1225\_proca\_dirac/}).
+  The frequency has its maximum $0.0583$ at $\omega=0.745$, and $\chi^2$ vanishes at $\omega=0.54993$, against $M_{\max}=1.12385$ at $\omega=0.54995$.
+  The growth rate peaks at $0.0215$ ($\omega=0.506$) and falls to $0.0124$ at $\omega=0.474$, where $J/M^2=0.9994$. The stars have light rings from $\omega\approx0.71$ and an
+  ergoregion from $\approx0.61$, and the fundamental remains real through both. Closer to $\omega_{\min}=0.4655$ the mode is lost among modes with larger gauge violation, and no value is given.
 \item \emph{$m\ge2$}: the fundamental is the lowest mode that does not move with damping, gauge source or $N_\theta$. For $m\ge3$ two clean real branches
   exist. Undamped sixth-order traces give, at $\omega=0.70$,
   \begin{center}\small
@@ -1258,20 +1259,21 @@ $m$ & $\omega$: $\chi$\\
   breathing mode that moves matter outward and inward. That of the second mode has one sign throughout, for $m=3$ and $4$. The older table
   followed the second mode for $m=4$--$6$, which is why its $m=3$ entries seemed to break the trend with $m$. The table above now lists the fundamental for every $m$;
   the second mode is in the data file (branch \texttt{nodeless}). For $m=5$ the fundamental is followed to $\omega=0.50$ (gauge violation $4\times10^{-3}$ there, good to 1--2\%). For $m=6$ it is clean only at $0.70$ and $0.65$ ($0.0173$, $0.0177$);
-  below that the gauge violation reaches $0.1$ on the largest grid that fits in memory. For $m=2$ it is $0.0240$ at $0.50$, the same with and without damping, and $0.0133$ at $0.45$ (indicative).
+  below that the gauge violation reaches $0.1$ on the largest grid that fits in memory. The dense $m=2$ family is described below.
 \item No growing $k=0$ mode is confirmed for any $m$. Candidates at $m=3$, $4$ ($\omega=0.55$) move by $5\times10^{-3}$ with
   damping, and a purely imaginary mode at $m=2$, $\omega=0.50$ disappears with the Lorenz cure.
 \end{itemize}
 
-\paragraph{$k\neq0$.} $m=1$ is stable for $k=1$--$4$, in agreement with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101
-(2019)). All higher $m$ are unstable (Fig.~\ref{fig:proca_ksectors}). Converged values:
+\paragraph{$k\neq0$.} $m=1$ is stable for $k=1$--$4$ at $\omega\ge0.70$, in agreement with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101
+(2019)). Two compact stars were searched for $k=1$ and $2$ on 25 December: $\omega=0.647$ (light ring) and $0.559$ (ergoregion, just before $M_{\max}$). Several growing solutions exist there ($\mathrm{Im}\,\chi$ up to $0.10$),
+but all of them are pure gauge (misfit $\le0.008$, Sec.~\ref{sec:lineq}), so no physical instability was found for $|\mathrm{Re}\,\chi|\lesssim0.25$. All higher $m$ are unstable (Fig.~\ref{fig:proca_ksectors}). Converged values:
 \begin{center}\small
 \begin{tabular}{ll>{\raggedright\arraybackslash}p{0.80\textwidth}}
 \toprule
 $m$ & $k$ & $\omega$: $\chi$\\
 \midrule
-2 & 1 & 0.80:~\mbox{$-0.0761+0.0188i$}; 0.70:~\mbox{$-0.1171+0.0284i$}; 0.65:~\mbox{$-0.1335+0.0311i$}; 0.60:~\mbox{$-0.1489+0.0321i$}; 0.55:~\mbox{$-0.1627+0.0311i$}; 0.50:~\mbox{$-0.1729+0.0257i$}\\[2pt]
-2 & 2 & 0.80:~\mbox{$-0.0735+0.0252i$}; 0.75:~\mbox{$-0.1090+0.0314i$}; 0.70:~\mbox{$-0.1412+0.0344i$}; 0.65:~\mbox{$-0.1774+0.0351i$}; 0.60:~\mbox{$-0.2181+0.0341i$}; 0.55:~\mbox{$-0.2622+0.0332i$}; 0.50:~\mbox{$-0.3076+0.0337i$}\\[2pt]
+2 & 1 & 0.99:~\mbox{$-0.0043+0.0009i$}; 0.95:~\mbox{$-0.0212+0.0048i$}; 0.90:~\mbox{$-0.0418+0.0100i$}; 0.85:~\mbox{$-0.0617+0.0152i$}; 0.80:~\mbox{$-0.0810+0.0202i$}; 0.75:~\mbox{$-0.0994+0.0247i$}; 0.70:~\mbox{$-0.1170+0.0285i$}; 0.65:~\mbox{$-0.1336+0.0310i$}; 0.60:~\mbox{$-0.1490+0.0318i$}; 0.55:~\mbox{$-0.1631+0.0302i$}; 0.50:~\mbox{$-0.1757+0.0254i$}; 0.45:~\mbox{$-0.1865+0.0161i$}; 0.42:~\mbox{$-0.1921+0.0075i$}\\[2pt]
+2 & 2 & 0.99:~\mbox{$-0.0029+0.0014i$}; 0.95:~\mbox{$-0.0156+0.0070i$}; 0.90:~\mbox{$-0.0341+0.0140i$}; 0.85:~\mbox{$-0.0557+0.0208i$}; 0.80:~\mbox{$-0.0806+0.0267i$}; 0.75:~\mbox{$-0.1090+0.0314i$}; 0.70:~\mbox{$-0.1412+0.0343i$}; 0.65:~\mbox{$-0.1774+0.0350i$}; 0.60:~\mbox{$-0.2180+0.0335i$}; 0.55:~\mbox{$-0.2616+0.0309i$}; 0.50:~\mbox{$-0.3058+0.0247i$}; 0.45:~\mbox{$-0.3509+0.0152i$}; 0.42:~\mbox{$-0.3766+0.0071i$}\\[2pt]
 3 & 1 & 0.76:~\mbox{$-0.0671+0.0216i$}; 0.72:~\mbox{$-0.0764+0.0240i$}; 0.70:~\mbox{$-0.0808+0.0250i$}; 0.65:~\mbox{$-0.0912+0.0266i$}; 0.60:~\mbox{$-0.1005+0.0269i$}; 0.55:~\mbox{$-0.1086+0.0256i$}; 0.50:~\mbox{$-0.1154+0.0227i$}; 0.45:~\mbox{$-0.1256+0.0225i$}\\[2pt]
 3 & 3 & 0.76:~\mbox{$-0.1156+0.0224i$}; 0.72:~\mbox{$-0.1399+0.0245i$}; 0.65:~\mbox{$-0.1856+0.0261i$}; 0.60:~\mbox{$-0.2205+0.0259i$}; 0.55:~\mbox{$-0.2561+0.0246i$}; 0.50:~\mbox{$-0.2924+0.0221i$}; 0.45:~\mbox{$-0.3264+0.0177i$}\\[2pt]
 4 & 2 & 0.75:~\mbox{$-0.0799+0.0167i$}; 0.72:~\mbox{$-0.0893+0.0185i$}; 0.70:~\mbox{$-0.0954+0.0196i$}; 0.65:~\mbox{$-0.1105+0.0215i$}; 0.60:~\mbox{$-0.1250+0.0222i$}; 0.55:~\mbox{$-0.1386+0.0214i$}; 0.50:~\mbox{$-0.1513+0.0191i$}\\[2pt]
@@ -1287,7 +1289,7 @@ $m$ & $k$ & $\omega$: $\chi$\\
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item $m=2$ at $\omega=0.50$, $k=2$ moves by $3\times10^{-3}$ under a change of damping; below that the branch is unresolved.
+\item $m=2$ is unstable to $k=1$ and $k=2$ along the whole family (Fig.~\ref{fig:proca_m2_dense} and below).
 \item $m=3$ has no growing $k=2$ or $k=4$ mode, and $m=2$ none for $k=3$, $4$.
 \item $m=4$ has two $k=2$ branches. A $k=1$ candidate ($-0.054+0.0195i$) is not converged.
 \item Of the sectors $k\ge5$ at $\omega=0.72$, $m=5$ has a growing $k=5$ mode ($-0.1442+0.0202i$, one grid) and none in $k=6$, and $m=4$ has none in $k=5$. The growing sectors found for Proca stars thus end at $k=m$.
@@ -1300,8 +1302,34 @@ $m$ & $k$ & $\omega$: $\chi$\\
 \includegraphics[width=\textwidth]{figures/proca_ksector_growth.pdf}
 \caption{Proca families: growth rates of the traced modes, one panel per $m$, coloured by sector $k$. Filled: converged; open
 circles: not converged; open triangles: tentative. At $m=2$, $\omega=0.50$ the $k=2$ point shown is a branch switch; the
-adopted value is $\mathrm{Im}\,\chi=0.0337$.}\label{fig:proca_ksectors}
+value adopted then was $\mathrm{Im}\,\chi=0.0337$. The dense family of Fig.~\ref{fig:proca_m2_dense} replaces the $m=2$ panel.}\label{fig:proca_ksectors}
 \end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/proca_m2_dense.pdf}
+\caption{Proca $m=2$ family: real parts (left) and growth rates (centre) of the $k=0$, $1$ and $2$ modes, one point per star, and the growth rates against
+$1-\omega/\mu$ (right). The $k=0$ mode does not grow.}\label{fig:proca_m2_dense}
+\end{figure}
+
+\paragraph{Dense Proca $m=2$ family, $k=0$, $1$, $2$ (25 December).} Between 268 and 292 stars per sector (\texttt{data/k\_dense\_1225\_proca\_m2/}), each solved from the eigenvector of its neighbour
+(overlap $\ge0.98$), undamped with the Lorenz cure at sixth order.
+\begin{itemize}
+\item \emph{There is no onset.} The $k=1$ and $k=2$ modes grow at every star from $\omega=0.995$ to $0.41$. Towards $\omega\to1$, $\chi/(1-\omega)$ tends to about
+  $-0.43+0.093i$ for $k=1$ and $-0.28+0.135i$ for $k=2$, and to $0.257$ for $k=0$. A growth rate proportional to $1-\omega$ is the scaling of the Newtonian (Schr\"odinger--Poisson) limit, so the
+  instability appears to persist in that limit.
+\item \emph{Maxima.} $\mathrm{Im}\,\chi$ peaks at $0.0318$ ($\omega=0.607$) for $k=1$ and at $0.0350$ ($\omega=0.662$) for $k=2$. The $k=2$ mode is the faster growing one for $\omega\gtrsim0.53$; below that the two rates are nearly equal.
+\item \emph{Compact end.} Both rates then fall steeply, to $0.0029$ ($k=1$, $\omega=0.407$) and $0.0034$ ($k=2$, $\omega=0.408$), where $J/M^2=1.001$. The mass still rises at the last background,
+  $\omega=0.404$, and the $k=0$ frequency stays real, falling from its maximum $0.0401$ ($\omega=0.695$) to $0.0064$ at $\omega=0.418$. No turning point is found. Whether the growth rates reach zero before the family ends is open.
+\item \emph{Grids} $(N_s,R,b,N_\theta)$: $\omega>0.94$: $(160,700,5,8)$; $0.89$--$0.94$: $(120,250,4,8)$; $0.80$--$0.89$: $(120,120,4,10)$; $0.60$--$0.80$: $(120,60,4,10)$; $0.434$--$0.60$: $(110,40,5,10)$; below: $(130,40,7,10)$, and from $\omega=0.457$ for $k=0$.
+  Second grids ($b=9$, $N_s=150$) change $\chi$ by $0.2\%$ at $\omega=0.418$ ($k=0$), and the growth rate by less than $0.2\%$ at $0.409$ ($k=1$, $2$); $N_\theta=12$ instead of $10$ at $\omega=0.50$ changes nothing to six digits. With $b=5$ the $k=2$ growth rate turns round
+  below $\omega\approx0.42$ and rises to $0.1$, which is false.
+\item \emph{Other growing modes.} At $\omega=0.951$ a search of $k=1$ and $2$ found no other. Solutions at $|\mathrm{Re}\,\chi|\approx0.06>1-\omega$ grow there too, but their growth rate goes from $0.0065$ to $0.0245$
+  when the box shrinks from $R=250$ to $150$: they belong to the outer boundary. At $\omega=0.50$, $k=1$ has gauge modes and one unresolved solution, $-0.248+0.005i$ (gauge violation $2\times10^{-3}$, misfit $0.1$); $k=2$ has a second, weakly growing mode at
+  $-0.2427+0.0011i$ ($R=30$; $-0.2429+0.0012i$ at $R=40$) and possibly a third at $-0.274+0.001i$ (one grid). Neither is traced. At $\omega=0.429$ both sectors contain a dense cloud of growing solutions with gauge misfits of $0.04$--$0.4$,
+  between those of gauge modes ($\lesssim0.01$) and of the two traced modes ($0.4$--$0.7$); they are not resolved.
+\item \emph{Corrections.} The $k=2$ value $-0.3076+0.0337i$ at $\omega=0.50$, computed with constraint damping, had a growth rate a third too high (now $-0.3058+0.0247i$), and that at $0.55$ was $7\%$ too high. The older entries at ``$\omega=0.80$'' belong to a star
+  with $\omega=0.8136$, whose folder was mislabelled; at that frequency they agree with the dense family.
+\end{itemize}
 
 \FloatBarrier
 \section{Dirac stars (\texttt{tools/rot\_modes\_dirac.py})}\label{sec:dirac}
@@ -1365,7 +1393,7 @@ and their linearisation are in Sec.~\ref{sec:matter_dirac}.
 \toprule
 $m$ & $\omega$: $\chi$\\
 \midrule
-$\tfrac{1}{2}$ & 0.90:~0.03294; 0.88:~0.03634; 0.86:~0.03794; 0.84:~0.03699; 0.82:~0.03213; 0.81:~0.02679; 0.80:~0.01733; 0.795:~0.00668; 0.79:~$0.01565i$\\[2pt]
+$\tfrac{1}{2}$ & 0.99:~0.00413; 0.95:~0.01906; 0.9:~0.03294; 0.88:~0.03633; 0.86:~0.03793; 0.84:~0.03699; 0.82:~0.03200; 0.81:~0.02678; 0.8:~0.01733; 0.79:~$0.01566i$; 0.78:~$0.03065i$; 0.75:~$0.06471i$; 0.7:~$0.13021i$; 0.7$^{\rm u}$:~$0.23542i$; 0.75$^{\rm u}$:~$0.25677i$; 0.8$^{\rm u}$:~$0.25471i$; 0.83$^{\rm u}$:~$0.23553i$\\[2pt]
 $\tfrac{3}{2}$ & 0.95:~0.01186; 0.90:~0.02130; 0.85:~0.02804; 0.80:~0.03179; 0.75:~0.03216; 0.70:~0.02852; 0.65:~0.01915; 0.63:~0.01192; 0.615:~$0.00594i$; 0.61:~$0.00975i$; 0.60:~$0.01463i$\\[2pt]
 $\tfrac{5}{2}$ & 0.92:~0.01286; 0.90:~0.01547; 0.88:~0.01784; 0.86:~0.01997; 0.84:~0.02184; 0.82:~0.02348; 0.80:~0.02486; 0.78:~0.02601; 0.76:~0.02690; 0.75:~0.02726; 0.70:~0.02813; 0.65:~0.02747; 0.60:~0.02521; 0.55:~0.02116; 0.50:~0.01501\\[2pt]
 $\tfrac{7}{2}$ & 0.92:~0.00999; 0.90:~0.01206; 0.88:~0.01397; 0.86:~0.01572; 0.84:~0.01730; 0.82:~0.01871; 0.80:~0.01995; 0.78:~0.02104; 0.76:~0.02195; 0.75:~0.02235; 0.70:~0.02371; 0.65:~0.02396; 0.60:~0.02301; 0.55:~0.02074; 0.50:~0.01688\\[2pt]
@@ -1374,14 +1402,29 @@ $\tfrac{11}{2}$ & 0.88:~0.00967; 0.84:~0.01209; 0.80:~0.01411; 0.76:~0.01571; 0.
 \bottomrule
 \end{tabular}
 \end{center}
+The $m=\tfrac12$ row comes from a dense family of 423 stars (25 December, Fig.~\ref{fig:k0dense_pd}), from $\omega=0.996$ through $M_{\max}$ and $\omega_{\min}=0.680$ to just past
+the following mass minimum ($M=0.38257$ at $\omega=0.830$); the superscript u marks stars past $\omega_{\min}$. The growth rate rises to $0.2586$ at $\omega=0.771^{\rm u}$, and the mode is still unstable, at $0.225$, beyond the mass minimum.
+
 $\chi^2=0$ at $\omega=0.7942$ for $m=\tfrac12$ and at $0.618$ for $m=\tfrac32$, both equal to $M_{\max}$ of the same backgrounds. For
 $m=\tfrac52$--$\tfrac92$ the mass still grows at $\omega=0.50$ and $|J|/M^2\to1$. The fundamental stays real down to $0.50$, and no sign of an
 oscillatory $k=0$ instability has been seen, although these stars have light rings and, below $\omega\approx0.63$, ergoregions.
-Values are good to about 1\%. Those of $m=\tfrac52$, $\tfrac72$ at $\omega\ge0.60$ come from damped runs, and $m=\tfrac12$ at $0.82$ and
-$m=\tfrac92$ at $0.60$ are still fourth order.
+Values are good to about 1\%. Those of $m=\tfrac52$, $\tfrac72$ at $\omega\ge0.60$ come from damped runs, and
+$m=\tfrac92$ at $0.60$ is still fourth order. The dense $m=\tfrac12$ values are good to better than $10^{-3}$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/k0_dense_proca_dirac.pdf}
+\caption{Mass (top) and $\chi^2$ of the $k=0$ fundamental (bottom) along the Proca $m=1$ and Dirac $m=\tfrac12$ families; each point is one star, and the right column enlarges the stable part of the Dirac family. Dotted: $M_{\max}$.}
+\label{fig:k0dense_pd}
+\end{figure}
+
+\paragraph{Dense Proca $m=1$ and Dirac $m=\tfrac12$ families.} Undamped sixth-order runs ($c_L=1$, Lorenz damping $0.5$ for Proca), each star solved from the eigenvector of its neighbour (overlap $\ge0.956$)
+on arclength backgrounds with $400\times31$ points ($300\times31$ above $\omega=0.9$). Where two grids solved the same star on the diffuse side they agree to $2\times10^{-6}$.
+Compact stars need a strongly clustered radial grid, and the usual checks do not show it: with $N_s=120$, $R=40$, $b=5$ the Dirac growth rate is $0.090$ instead of $0.258$ at a star deep in the spiral, with gauge violation below $10^{-2}$ and overlap $1.000$.
+The compact Proca stars ($N_s=140$, $R=25$, $b=7.25$) and the Dirac spiral ($N_s=150$, $R=20$--$25$, $b=7$--$8.5$) agree with a second grid to $0.3\%$ and $0.1\%$; beyond $\omega=0.484$ the Proca values scatter by $1$--$2\%$ from the backgrounds.
+Towards $\omega\to1$, $\chi/(1-\omega)$ tends to $0.417$--$0.418$ in both families, as expected if both reduce to the same spherical Newtonian star. The earlier value at Proca $\omega=0.75$ ($0.05841$) was $0.3\%$ high.
 
 \subsection{$k=2$}
-There is no growing mode for $m=\tfrac12$ (searched at $\omega=0.90$ and $0.80$), and one for every $m\ge\tfrac32$:
+There is no growing mode for $m=\tfrac12$ (searched at $\omega=0.90$, $0.80$ and, on 25 December, at $0.81$ and $0.718$, past $M_{\max}$), and one for every $m\ge\tfrac32$:
 \begin{center}\small
 \begin{tabular}{l>{\raggedright\arraybackslash}p{0.86\textwidth}}
 \toprule
@@ -1407,7 +1450,9 @@ families may carry further growing $k=2$ modes, so their rates are lower bounds.
 phase convention (Sec.~\ref{sec:conventions}). We found no published stability analysis of spinning Dirac stars to compare with.
 
 \subsection{Other sectors}
-Two stars were searched (undamped, Krylov sweeps at three or four shifts with $\mathrm{Re}\,\chi>0$, up to $0.12$ for $k=1$ and $0.24$--$0.30$ for $k\ge3$). The $k=1$ sector grows in both: $0.1143+0.0322i$ for $m=\tfrac32$ at $\omega=0.75$ and
+For $m=\tfrac12$, $k=1$ was searched at $\omega=0.810$ and $0.718$ for $|\mathrm{Re}\,\chi|\lesssim0.2$. The only growing solutions are the translation pair (gauge misfit $\le0.002$).
+
+For higher $m$, two stars were searched (undamped, Krylov sweeps at three or four shifts with $\mathrm{Re}\,\chi>0$, up to $0.12$ for $k=1$ and $0.24$--$0.30$ for $k\ge3$). The $k=1$ sector grows in both: $0.1143+0.0322i$ for $m=\tfrac32$ at $\omega=0.75$ and
 $0.0906+0.0309i$ for $m=\tfrac52$ at $\omega=0.70$. A $k=3$ mode grows for $m=\tfrac52$ ($0.1812+0.0322i$) and not for $m=\tfrac32$, and no $k=4$ mode grows for $m=\tfrac52$. At $m=\tfrac52$ both are faster than the
 bar mode ($0.0236$). In both stars the growing sectors are thus $1\le k\le m+\tfrac12$, against $1\le k\le m+1$ for mini and quartic stars.
 
@@ -1607,7 +1652,7 @@ $3\times10^{-6}$ are drawn at that floor.}
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} the $m=1$ fundamental between $\omega=0.154$ and $M_{\max}$, which needs a constraint-preserving outer boundary or much larger grids; $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; $k=2$ closer to $M_{\max}$ than $\omega=0.20$--$0.25$ for $m\ge3$, where a stable window like that of $m=2$ may open; $k=1$, $k\ge3$ for $m\ge3$; for $m=2$, whether the slow $k=1$ mode crosses zero at small $\sigma_0$ (Sec.~\ref{sec:small_sigma}).
-\item \emph{Proca:} $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
+\item \emph{Proca:} every sector of $m\ge3$ above $\omega\approx0.76$, where nothing has been computed; whether the $k=1$, $2$ growth rates of $m=2$ vanish below $\omega=0.407$, and its weakly growing second $k=2$ mode; $k=0$ for $m=5$ at $\omega<0.50$ and $m=6$ at $\omega<0.65$; compact $m\ge4$ stars at $N_\theta\ge20$ for $k\ne0$; traces of the $k=5$ mode of $m=5$; $k\ge5$ for $m=6$.
 \item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).
 \item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$.
 \end{itemize}

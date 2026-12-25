@@ -1,0 +1,14 @@
+# seg/p2_up/profiles/bs2d_00068.dat k2 Ns120 Nth8 R150 b4 damp0 gsrc0
+q95k2r k2 chi -0.100434 +0.024661i gv 2.2e-06 matter 1.00 res 2e-15 gauge-misfit 0.728 *
+q95k2r k2 chi -0.100442 +0.024659i gv 9.5e-07 matter 1.00 res 8e-16 gauge-misfit 0.696 *
+q95k2r k2 chi -0.100439 +0.024655i gv 1.2e-06 matter 1.00 res 1e-15 gauge-misfit 0.708 *
+q95k2r k2 chi -0.100023 +0.024711i gv 1.8e-07 matter 1.00 res 6e-16 gauge-misfit 0.699 *
+q95k2r k2 chi -0.101033 +0.024586i gv 2.3e-05 matter 1.00 res 1e-15 gauge-misfit 0.710 *
+q95k2r k2 chi -0.101040 +0.024584i gv 1.3e-05 matter 1.00 res 8e-16 gauge-misfit 0.691 *
+q95k2r k2 chi -0.101037 +0.024580i gv 1.3e-05 matter 1.00 res 1e-15 gauge-misfit 0.695 *
+q95k2r k2 chi -0.101812 +0.024488i gv 2.5e-04 matter 1.00 res 2e-11 gauge-misfit 0.680 *
+q95k2r k2 chi -0.101816 +0.024482i gv 1.4e-04 matter 1.00 res 1e-11 gauge-misfit 0.643 *
+q95k2r k2 chi -0.101820 +0.024486i gv 1.1e-04 matter 1.00 res 4e-12 gauge-misfit 0.648 *
+q95k2r k2 chi -0.102772 +0.024368i gv 3.4e-03 matter 1.00 res 1e-06 gauge-misfit 0.608 *
+q95k2r k2 chi -0.102776 +0.024362i gv 4.2e-03 matter 1.00 res 3e-06 gauge-misfit 0.555 *
+q95k2r k2 chi -0.102781 +0.024366i gv 2.0e-03 matter 1.00 res 1e-06 gauge-misfit 0.586 *

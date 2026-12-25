@@ -22,3 +22,21 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - `m2end.py` redoes the m=2 branches below omega = 0.56, where the kbranch grid leaves the centre unresolved (growth rates off by up to a factor 2 below 0.515).
 - `assemble_k.py` joins the legs into `mini_k_branches.csv`; `plot_k_dense.py` draws the figure.
 - Branch names for m=2, 3: bar1 is the slower and bar2 the faster k=2 branch at omega near 0.6. Compact legs take 4-6 GB each: two at a time in 15 GB.
+
+## Proca m=1 and Dirac m=1/2, k=0 (25 December)
+
+- `mk_pd.sh`: arclength backgrounds with every star kept; `leg_pd.sh`: follows a mode over a leg with `followN.py` (`followL.py` extrapolating in the star number,
+  so it passes omega turning points, and waiting for stars that are still being computed). The shell scripts use the paths of the container they ran in.
+- `assemble_pd.py` joins the runs listed in `runs.txt` (kept with the data); `plot_k0_pd.py` draws the figure.
+- Grids (Ns, R, b, N_theta), LMAX=0: omega > 0.97: 160, 600-900, 5, 8; 0.93-0.97: 120, 250, 4, 8; Proca 0.78-0.93: 120, 120, 4, 8 and 0.62-0.78: 120, 40, 4.5, 10; 0.56-0.62: 120, 30, 4.5, 10;
+  around and past M_max: 140, 25, 7.25, 8. Dirac 0.83-0.93: 120, 100, 4, 8; to about star 80 past omega_min: 120, 40, 5, 8; spiral: 150, 25, 7, then 150, 20, 8.5. Proca: LC=1 LD=.5.
+- Too weak a clustering (b=5 in the Dirac spiral, b=4.5 past the Proca M_max) makes the growth rate fall smoothly towards zero with overlap 1 and a small gauge violation: check b.
+- Next to a zero of chi^2 start from both sides; the shift must not come within about 1e-3 of chi=0.
+- Memory: 2.5-4.5 GB per mode run, 5 GB peak for a 400x31 Dirac background; three mode runs at a time in 15 GB.
+
+## Proca m=2, k=0, 1, 2 (25 December)
+
+- Backgrounds and traces as for Proca m=1 (`mk_pd.sh`, `leg_pd.sh`, the latter with k as last argument); `assemble_k_p2.py` joins the runs listed in `runs_p2.txt` (kept with the data), `plot_k_p2.py` draws the figure.
+- Grids (Ns, R, b, N_theta), LC=1 LD=.5, undamped, ORD 6: omega > 0.94: 160, 700, 5, 8; 0.89-0.94: 120, 250, 4, 8; 0.80-0.89: 120, 120, 4, 10; 0.60-0.80: 120, 60, 4, 10; 0.434-0.60: 110, 40, 5, 10;
+  below: 130, 40, 7, 10 (k=0 from 0.457). With b=5 the k=2 growth rate turns round below 0.42 and rises to 0.1, and k=0 drops too fast below 0.457; even b=7 loses k=0 below 0.417.
+- Growing solutions with |Re chi| > 1 - omega and Im chi changing with R belong to the outer boundary.

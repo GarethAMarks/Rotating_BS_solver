@@ -1,0 +1,53 @@
+# seg/p1_dn/profiles/bs2d_00280.dat k2 Ns100 Nth10 R30 b5 damp0 gsrc0
+p1w56x_k2 k2 chi -0.182405 +0.000001i gv 6.3e-08 matter 0.17 res 5e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.261514 +0.000007i gv 4.0e-08 matter 0.04 res 3e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.218524 -0.042275i gv 1.6e-05 matter 0.02 res 6e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.151383 +0.000013i gv 6.5e-07 matter 0.02 res 9e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.150974 +0.000012i gv 6.4e-07 matter 0.02 res 9e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.201594 -0.049473i gv 1.2e-03 matter 0.01 res 2e-08 gauge-misfit nan
+p1w56x_k2 k2 chi -0.202321 -0.049664i gv 1.8e-03 matter 0.01 res 3e-08 gauge-misfit nan
+p1w56x_k2 k2 chi -0.205571 -0.050543i gv 2.7e-02 matter 0.00 res 4e-07 gauge-misfit nan
+p1w56x_k2 k2 chi -0.147882 +0.000001i gv 1.4e-08 matter 0.05 res 1e-13 gauge-misfit nan
+p1w56x_k2 k2 chi -0.188113 -0.051275i gv 2.0e-04 matter 0.03 res 1e-09 gauge-misfit nan
+p1w56x_k2 k2 chi -0.303490 +0.000174i gv 9.4e-07 matter 0.33 res 2e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.128561 +0.000000i gv 2.8e-08 matter 0.08 res 2e-13 gauge-misfit nan
+p1w56x_k2 k2 chi -0.136446 -0.044806i gv 4.1e-06 matter 0.02 res 4e-07 gauge-misfit nan
+p1w56x_k2 k2 chi -0.328418 +0.000021i gv 6.0e-08 matter 0.07 res 2e-10 gauge-misfit nan
+p1w56x_k2 k2 chi -0.101794 -0.000000i gv 5.1e-08 matter 0.09 res 1e-08 gauge-misfit nan
+p1w56x_k2 k2 chi -0.295204 -0.040345i gv 4.2e-05 matter 0.04 res 5e-11 gauge-misfit nan
+p1w56x_k2 k2 chi -0.357160 -0.000359i gv 5.5e-06 matter 0.09 res 1e-13 gauge-misfit nan
+p1w56x_k2 k2 chi -0.270627 -0.046538i gv 3.3e-04 matter 0.09 res 3e-07 gauge-misfit nan
+p1w56x_k2 k2 chi -0.389156 -0.000410i gv 1.0e-05 matter 0.08 res 1e-09 gauge-misfit nan
+p1w56x_k2 k2 chi -0.410474 -0.000338i gv 1.5e-05 matter 0.09 res 7e-14 gauge-misfit nan
+p1w56x_k2 k2 chi -0.412270 -0.000001i gv 1.4e-05 matter 0.37 res 4e-13 gauge-misfit nan
+p1w56x_k2 k2 chi -0.413813 -0.000000i gv 1.1e-05 matter 0.99 res 7e-12 gauge-misfit nan
+p1w56x_k2 k2 chi -0.415413 -0.000001i gv 8.1e-05 matter 1.00 res 1e-11 gauge-misfit nan
+p1w56x_k2 k2 chi -0.430707 -0.000003i gv 1.9e-05 matter 0.33 res 3e-10 gauge-misfit nan
+p1w56x_k2 k2 chi -0.368188 -0.035456i gv 6.1e-05 matter 0.06 res 4e-11 gauge-misfit nan
+p1w56x_k2 k2 chi -0.433155 -0.000000i gv 1.5e-05 matter 0.75 res 2e-07 gauge-misfit nan
+p1w56x_k2 k2 chi -0.434512 -0.000824i gv 1.9e-05 matter 0.11 res 3e-08 gauge-misfit nan
+p1w56x_k2 k2 chi +0.218878 +0.000002i gv 4.4e-07 matter 0.23 res 4e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.210428 -0.000014i gv 6.0e-07 matter 0.35 res 2e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.206368 -0.000000i gv 2.6e-07 matter 0.22 res 7e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.238602 -0.000003i gv 1.2e-05 matter 0.02 res 5e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.239062 +0.000002i gv 1.2e-05 matter 0.02 res 5e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.238905 -0.000228i gv 1.1e-06 matter 0.06 res 5e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.194023 -0.000014i gv 5.4e-07 matter 0.03 res 7e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.248795 -0.000000i gv 3.7e-07 matter 0.32 res 2e-13 gauge-misfit nan
+p1w56x_k2 k2 chi +0.188159 -0.000538i gv 1.3e-06 matter 0.02 res 3e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.185768 -0.000001i gv 2.5e-06 matter 0.06 res 2e-13 gauge-misfit nan
+p1w56x_k2 k2 chi +0.252610 -0.003671i gv 1.2e-07 matter 0.02 res 5e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.183850 -0.001447i gv 1.3e-06 matter 0.02 res 4e-14 gauge-misfit nan
+p1w56x_k2 k2 chi +0.259866 -0.000054i gv 5.9e-07 matter 0.17 res 4e-13 gauge-misfit nan
+p1w56x_k2 k2 chi +0.216087 -0.038590i gv 1.6e-06 matter 0.02 res 9e-12 gauge-misfit nan
+p1w56x_k2 k2 chi +0.160479 -0.000002i gv 6.2e-07 matter 0.17 res 8e-13 gauge-misfit nan
+p1w56x_k2 k2 chi +0.281673 -0.000044i gv 1.1e-06 matter 0.06 res 8e-09 gauge-misfit nan
+p1w56x_k2 k2 chi +0.287788 -0.001057i gv 1.1e-06 matter 0.02 res 8e-08 gauge-misfit nan
+p1w56x_k2 k2 chi +0.288445 +0.000942i gv 8.8e-07 matter 0.02 res 6e-08 gauge-misfit nan
+p1w56x_k2 k2 chi +0.291071 -0.000378i gv 5.0e-07 matter 0.02 res 8e-07 gauge-misfit nan
+p1w56x_k2 k2 chi +0.185865 -0.049519i gv 1.2e-05 matter 0.02 res 2e-06 gauge-misfit nan
+p1w56x_k2 k2 chi +0.179742 +0.089717i gv 1.2e-06 matter 0.03 res 2e-13 gauge-misfit 0.001 *
+p1w56x_k2 k2 chi +0.179169 +0.090121i gv 1.2e-06 matter 0.03 res 2e-13 gauge-misfit 0.001 *
+p1w56x_k2 k2 chi +0.139513 +0.000000i gv 1.6e-07 matter 0.03 res 9e-08 gauge-misfit nan
+p1w56x_k2 k2 chi +0.310972 +0.086865i gv 1.3e-06 matter 0.03 res 2e-11 gauge-misfit 0.002 *
+p1w56x_k2 k2 chi +0.313074 +0.086344i gv 1.3e-06 matter 0.03 res 3e-11 gauge-misfit 0.002 *
