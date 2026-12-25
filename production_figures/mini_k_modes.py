@@ -1,7 +1,9 @@
 """Non-axisymmetric mode frequencies of the mini families against |varphi|_max.
 
-Top row: k = 2 (bar) modes for m = 1-6. m = 2 and 3 have two growing branches: solid = the one that
-grows faster in compact stars (bar2), dashed = the other (bar1). Bottom row: every k computed for m = 5.
+Top row: k = 2 (bar) modes for m = 1-6. m = 2 and 3 have two growing branches:
+solid = the one unstable along the whole family (m = 2: from omega ~ .98 down), dashed = the one that
+is stable in diffuse stars, up to |varphi|_max ~ .007 (m = 2) and .012 (m = 3).
+Bottom row: every k computed for m = 5.
 The m = 1 and m = 2 curves run on beyond the plotted range.
 Left: |Re chi|/mu (Re chi < 0 for every k != 0 mode here, in the convention exp(i(k phi - chi t));
 k = 0 modes come in pairs +-chi). Right: growth rate Im chi/mu, > 0 grows, zero for k = 0.
@@ -43,10 +45,11 @@ def rows(name):
 
 k0 = np.genfromtxt(os.path.join(D0, 'k0_mini_m5_fundamental.dat'))   # omega, |varphi|_max, M, J, chi^2
 
+SECOND = {(2, 'bar2'), (3, 'bar1')}   # k = 2 branches with Im chi = 0 in diffuse stars
 pts = {}   # (m, k, branch) -> list of (amplitude, Re chi, Im chi)
 for r in rows('mini_k_branches.csv'):
     m, k = int(r['m']), int(r['k'])
-    branch = 2 if m in (2, 3) and r['branch'] == 'bar1' else 1
+    branch = 2 if k == 2 and (m, r['branch']) in SECOND else 1
     pts.setdefault((m, k, branch), []).append((float(r['phi_max']), float(r['chi_re']), float(r['chi_im'])))
 pts[1, 2, 1] = [(float(r['phi_max']), float(r['re_chi']), float(r['im_chi']))
                 for r in rows('k_m1_fundamentals.csv') if r['k'] == '2' and r['flag'] == 'ok']
