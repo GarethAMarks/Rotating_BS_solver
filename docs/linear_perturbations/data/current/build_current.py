@@ -238,6 +238,14 @@ rows = [q for q in rows if not (q['matter'] == 'proca' and str(q['m']) == '2' an
 for r in rd(KP2):
     k = int(r['k'])
     put('proca', '', 2, k, 1, (FUND, 'a', 'bar')[k], r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP2, '', 'phi_max=%.6f' % float(r['phi_max']))
+# weak-field stars of 26 December (scalar m = 1-5, Dirac 1/2-11/2, Proca 2-6 at omega > 0.95): new solutions only, as their own branch
+WF = 'weak_field_1226/weak_field_points.csv'
+for r in rd(WF):
+    l, k, w = int(r['l']), int(r['k']), float(r['omega'])
+    if r['source'] == 'new' and (k > 0 or r['matter'] == 'dirac' and l):
+        sg = -1 if r['matter'] == 'dirac' and k else 1      # that table uses the sign convention of the scalar stars
+        put(r['matter'], 'mini' if r['matter'] == 'scalar' else '', {'scalar': l, 'proca': l + 1, 'dirac': '%d/2' % (2 * l + 1)}[r['matter']], k, 1,
+            'weak_field' if k else FUND, w, sg * float(r['re']) * (1 - w), float(r['im']) * (1 - w) if k else 0., WF)
 with open(OUT, 'w', newline='') as f:
     f.write('# Adopted oscillation frequencies, one per star, sector and branch. Built by build_current.py from the tables in '
             'this folder; nothing recomputed.\n# Convention exp(i(k phi - chi t)) relative to the background phase; Im chi > 0 grows. '
