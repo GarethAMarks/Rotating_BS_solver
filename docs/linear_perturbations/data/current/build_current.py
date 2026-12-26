@@ -238,6 +238,13 @@ rows = [q for q in rows if not (q['matter'] == 'proca' and str(q['m']) == '2' an
 for r in rd(KP2):
     k = int(r['k'])
     put('proca', '', 2, k, 1, (FUND, 'a', 'bar')[k], r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP2, '', 'phi_max=%.6f' % float(r['phi_max']))
+# Proca m = 3-6: dense families of 26 December (k = 0 to m + 2), replacing every older value except the second ('nodeless') k = 0 mode
+KP3 = 'k_dense_1226_proca_m3to6/proca_m3to6_dense.csv'
+rows = [q for q in rows if not (q['matter'] == 'proca' and str(q['m']) in '3456' and q['branch'] != 'nodeless')]
+for r in rd(KP3):
+    k = int(r['k'])
+    br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2'}.get(r['branch'], 'a')
+    put('proca', '', int(r['m']), k, 1, br, r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP3, '', 'phi_max=%.6f' % float(r['phi_max']))
 with open(OUT, 'w', newline='') as f:
     f.write('# Adopted oscillation frequencies, one per star, sector and branch. Built by build_current.py from the tables in '
             'this folder; nothing recomputed.\n# Convention exp(i(k phi - chi t)) relative to the background phase; Im chi > 0 grows. '

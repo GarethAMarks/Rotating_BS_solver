@@ -40,3 +40,13 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - Grids (Ns, R, b, N_theta), LC=1 LD=.5, undamped, ORD 6: omega > 0.94: 160, 700, 5, 8; 0.89-0.94: 120, 250, 4, 8; 0.80-0.89: 120, 120, 4, 10; 0.60-0.80: 120, 60, 4, 10; 0.434-0.60: 110, 40, 5, 10;
   below: 130, 40, 7, 10 (k=0 from 0.457). With b=5 the k=2 growth rate turns round below 0.42 and rises to 0.1, and k=0 drops too fast below 0.457; even b=7 loses k=0 below 0.417.
 - Growing solutions with |Re chi| > 1 - omega and Im chi changing with R belong to the outer boundary.
+
+## Proca m=3-6, k=0 to m+2 (26 December)
+
+- `trace.py M BRANCH K CHI0 STEP up|dn` follows one branch from omega=0.72 outwards on three grids per side (table inside), `fill.py` any run of stars on one grid (also the grid checks),
+  `scanL.py` searches a sector with the truncated basis and the gauge-misfit test, `assemble_k_high.py WORKDIR OUT.csv 3 4 5 6` joins the runs (`drop.txt` lists stars to leave out),
+  `plot_k_high.py` draws the figure and `tabrows.py` writes the rows of the tables in the notes. Paths are those of the container they ran in.
+- The truncated angular basis (LMAX 16-28, NTH=LMAX/2+4) is 5-10 times faster than square collocation at m >= 4 and more accurate: m=5 k=5 at omega 0.72, gauge violation 2e-4 in 26 s against 6e-3 in 117 s.
+- k=0 needs more functions at the compact end: LMAX 20 loses the m=5 mode below omega 0.45 (it falls to 0.001; LMAX 26 gives 0.008). Compare gauge violations between grids.
+- Search k up to at least m+2 at a compact star: k=m+1 and m+2 grow only below omega 0.5-0.7. A mode with Re chi close to another branch changes identity through avoided crossings; follow it with every star.
+- Radial grids can be small for m >= 5 (65 points changes chi by 1e-5 against 90), which keeps a run at 3-4 GB.
