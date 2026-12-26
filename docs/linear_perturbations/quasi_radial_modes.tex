@@ -5,7 +5,7 @@
 \title{Oscillation modes of rotating boson stars\\
 \large Running notes: method, conventions and results for scalar, Proca and Dirac stars}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 23 December 2026}
+\date{Last updated: 26 December 2026}
 \begin{document}
 \maketitle
 
@@ -14,7 +14,7 @@ Sections~\ref{sec:sectors}--\ref{sec:spectral} set up the perturbation problem f
 specialise it to scalar, Proca and Dirac stars. Section~\ref{sec:adopted} summarises the results and says how the quoted
 values are chosen. The current results follow by matter model: scalar (Sec.~\ref{sec:results}), Proca
 (Sec.~\ref{sec:proca}), Dirac (Sec.~\ref{sec:dirac}) and the odd-parity (dipolar) stars of all three
-(Sec.~\ref{sec:dipolar}). Numerical requirements are in Sec.~\ref{sec:resolution} and open problems in
+(Sec.~\ref{sec:dipolar}). Their common limit $\omega\to\mu$ is in Sec.~\ref{sec:weak_field}. Numerical requirements are in Sec.~\ref{sec:resolution} and open problems in
 Sec.~\ref{sec:open}. Appendix~\ref{app:history} keeps the dated record of the work, including superseded values.
 
 \section{Perturbation sectors and the analogue of the radial modes}\label{sec:sectors}
@@ -644,6 +644,7 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
   $m=\tfrac12$ only $k=1$ and $2$ were searched.) Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
   solitonic stars (Fig.~\ref{fig:current_growth}).
 \item The growing non-axisymmetric patterns rotate in the sense of the star.
+\item As $\omega\to\mu$, stars with the same orbital number $\ell=m-s$ share their spectrum in units of $\mu-\omega$, whatever the matter field, and stars with $\ell=0$ are stable (Sec.~\ref{sec:weak_field}).
 \end{itemize}
 
 \begin{figure}[!htbp]\centering
@@ -660,6 +661,148 @@ converged are left out.}\label{fig:current_k0}
 traced branch; open circles are tentative or not converged. Proca $m=1$, $3$ and Dirac $m=\tfrac12$ have no growing $k=2$ mode. The
 links between $\omega=0.90$ and $0.85$ for quartic $m=5$, $6$ are tentative.}\label{fig:current_growth}
 \end{figure}
+
+\FloatBarrier
+\section{The weak-field limit shared by the matter models}\label{sec:weak_field}
+
+As $\omega\to\mu$ the frequencies depend on the star only through its orbital number $\ell=m-s$, with $s=0,\tfrac12,1$ for scalar, Dirac and Proca
+stars. This section (26 December) derives the common limit, computes it, and compares it with the relativistic frequencies of all three models.
+Data: \texttt{data/weak\_field\_1226/}; code: \texttt{tools/weak\_field/}.
+
+\paragraph{Origin.} For $1-\omega/\mu\ll1$ each field is $e^{-i\mu t}$ times a slowly varying wave function $\Psi$ with $2s+1$ components (the three
+spatial components of the vector, the two large components of the spinor). With $G=\mu=1$,
+\begin{equation}
+ i\pd_t\Psi=-\tfrac12\nabla^2\Psi+V\Psi ,\qquad \nabla^2V=4\pi\,\Psi^\dagger\Psi , \label{eq:wf_sp}
+\end{equation}
+which contains no spin operator: it is invariant under constant $U(2s+1)$ rotations of $\Psi$. The rotating stars are
+$\Psi=f(r,\theta)\,e^{i(\ell\varphi-Et)}\,e_{s}$, with all the matter in the component $e_s$ whose spin is aligned with the axis, so $m=\ell+s$. Hence $f$, $E$ and
+$M^2E=\omega-1$ are common to stars of equal $\ell$. A perturbation of the occupied component obeys the linearised scalar problem of
+Sec.~\ref{sec:h_quench} at $g=0$, whatever $s$ is. All frequencies scale as $M^2$, so
+$\chi/(\mu-\omega)$ tends to numbers $X_{\ell k}$ common to the three models. A perturbation of another component $e_\sigma$ does not change $\Psi^\dagger\Psi$ at first order; it
+only feels the potential of the star, and its frequencies are the single-particle levels
+\begin{equation}
+ \frac{\chi}{\mu-\omega}\to\mp\frac{e_{n}-E}{|E|},\qquad n=|\ell+s-\sigma\pm k| , \label{eq:wf_flip}
+\end{equation}
+with $e_n$ an eigenvalue of $-\tfrac12\nabla^2+V$ at azimuthal number $n$, of equatorial parity $(-1)^{s-\sigma}$ in the even sector. These are real and depend on the
+matter model. In this limit, therefore, all growing modes belong to the shared part of the spectrum.
+
+\paragraph{Newtonian spectrum.} We diagonalise the problem in full for $\ell=0$--$8$ (Table~\ref{tab:wf_growth}). For $\ell\le5$ two resolutions and box sizes agree to $10^{-5}$, and the
+growth rates of Dmitriev et al.\ (arXiv:2104.00962) at $\ell=1,2,3,5,7$ are reproduced to their three digits. There is no growing mode with $\ell=0$, and none with odd equatorial parity.
+The growing sectors are $k=1,2$ for $\ell=1$; $k=1,3$ for $\ell=2$; $1\le k\le4$ for $\ell=3$; and $1\le k\le\ell$ for $4\le\ell\le8$. The rule
+$1\le k\le\ell+1$, which describes the more compact stars, thus fails in the limit at $\ell=2$, $k=2$ and at $k=\ell+1$ for $\ell\ge4$.
+
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Newtonian growing modes, $\chi/(\mu-\omega)$, one per sector; a dash means that the sector has only real frequencies.}\label{tab:wf_growth}\smallskip
+\begin{tabular}{cccccc}
+\toprule
+$\ell$ & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$\\
+\midrule
+1 & $-0.4295+0.0927i$ & $-0.2838+0.1354i$ & -- & -- & --\\
+2 & $-0.3148+0.0993i$ & -- & $-0.3738+0.0964i$ & -- & --\\
+3 & $-0.2461+0.0919i$ & $-0.2550+0.0455i$ & $-0.3471+0.1231i$ & $-0.4117+0.0608i$ & --\\
+4 & $-0.2014+0.0827i$ & $-0.2261+0.0543i$ & $-0.2977+0.1274i$ & $-0.3769+0.1224i$ & --\\
+5 & $-0.1702+0.0742i$ & $-0.1998+0.0603i$ & $-0.2576+0.1248i$ & $-0.3314+0.1351i$ & $-0.3968+0.1095i$\\
+6 & $-0.1473+0.0669i$ & $-0.1763+0.0622i$ & $-0.2259+0.1197i$ & $-0.2925+0.1368i$ & $-0.3558+0.1304i$\\
+7 & $-0.1297+0.0608i$ & $-0.1569+0.0615i$ & $-0.2007+0.1137i$ & $-0.2605+0.1343i$ & $-0.3194+0.1371i$\\
+8 & $-0.1159+0.0556i$ & $-0.1410+0.0597i$ & $-0.1803+0.1076i$ & $-0.2344+0.1298i$ & $-0.2885+0.1378i$\\
+\bottomrule
+\end{tabular}
+
+\smallskip Further: $\ell=6$, $k=6$: $-0.4119+0.0919i$; $\ell=7$, $k=6,7$: $-0.3746+0.1210i$, $-0.4242+0.0700i$; $\ell=8$, $k=6,7,8$: $-0.3406+0.1323i$, $-0.3897+0.1090i$, $-0.4344+0.0393i$.
+\end{table}
+
+\paragraph{Relativistic stars.} We computed the missing stars and modes: scalar $m=1$--$5$ ($k=0$ to $\ell+2$), Dirac $m=\tfrac12$--$\tfrac{11}2$, for which backgrounds with
+$\omega>0.95$ did not exist beyond $m=\tfrac12$, and Proca $m=2$--$6$, at two to five values of $\omega$ between $0.95$ and $0.995$ per family, and joined them to the dense tables. Each mode is followed from its Newtonian value and fitted by
+$\chi/(\mu-\omega)=X_0+X_1(1-\omega/\mu)+X_2(1-\omega/\mu)^2$ for $1-\omega/\mu<0.052$ ($<0.018$, or $0.026$ at $\ell=5$, for $\ell\ge3$, $k=2$, where a neighbouring mode comes close). Table~\ref{tab:wf_limits} and
+Fig.~\ref{fig:weak_field} give the result. In all 69 cases (23 modes, three models) $X_0$ agrees with the Newtonian value: the median difference is $2$--$6\times10^{-5}$, and the largest are $4$--$9\times10^{-4}$, all for $k=2$, $\ell\ge3$.
+Growing modes were found in the sectors where the limit has them; those found in others switch on at finite $1-\omega$, as described below.
+
+\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Fundamental $k=0$ and growing $k\neq0$ modes: Newtonian value, extrapolations $X_0$ of the relativistic frequencies, and slopes $X_1$. The sign of $\mathrm{Re}\,\chi$ is that of the scalar tables.}\label{tab:wf_limits}\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\toprule
+ & & Newtonian & \multicolumn{3}{c}{$X_0$} & \multicolumn{3}{c}{$X_1$}\\
+$\ell$ & $k$ & & scalar & Dirac & Proca & scalar & Dirac & Proca\\
+\midrule
+0 & 0 & $0.41931$ & $0.4191$ & $0.4192$ & $0.4193$ & $-0.67$ & $-0.64$ & $-0.61$\\
+1 & 0 & $0.25957$ & $0.2596$ & $0.2596$ & $0.2595$ & $-0.45$ & $-0.43$ & $-0.40$\\
+1 & 1 & $-0.42951+0.09268i$ & $-0.4295+0.0927i$ & $-0.4295+0.0927i$ & $-0.4295+0.0927i$ & $-0.23+0.31i$ & $-0.07+0.23i$ & $0.11+0.10i$\\
+1 & 2 & $-0.28378+0.13542i$ & $-0.2838+0.1354i$ & $-0.2838+0.1354i$ & $-0.2838+0.1353i$ & $-0.90+0.25i$ & $-0.75+0.22i$ & $-0.54+0.10i$\\
+2 & 0 & $0.18412$ & $0.1841$ & $0.1841$ & $0.1841$ & $-0.29$ & $-0.28$ & $-0.27$\\
+2 & 1 & $-0.31476+0.09932i$ & $-0.3148+0.0993i$ & $-0.3148+0.0993i$ & $-0.3148+0.0993i$ & $-0.05+0.19i$ & $0.04+0.11i$ & $0.14+0.01i$\\
+2 & 3 & $-0.37382+0.09641i$ & $-0.3738+0.0964i$ & $-0.3738+0.0964i$ & $-0.3738+0.0964i$ & $-0.82+0.25i$ & $-0.65+0.22i$ & $-0.44+0.11i$\\
+3 & 0 & $0.14138$ & $0.1414$ & $0.1414$ & $0.1414$ & $-0.21$ & $-0.20$ & $-0.20$\\
+3 & 1 & $-0.24613+0.09188i$ & $-0.2461+0.0919i$ & $-0.2462+0.0919i$ & $-0.2461+0.0919i$ & $0.01+0.11i$ & $0.07+0.05i$ & $0.13-0.02i$\\
+3 & 2 & $-0.25500+0.04545i$ & $-0.2553+0.0450i$ & $-0.2551+0.0451i$ & $-0.2552+0.0451i$ & $-0.42-0.31i$ & $-0.35-0.36i$ & $-0.18-0.31i$\\
+3 & 3 & $-0.34711+0.12311i$ & $-0.3471+0.1231i$ & $-0.3471+0.1231i$ & $-0.3471+0.1231i$ & $-0.48+0.02i$ & $-0.35-0.02i$ & $-0.21-0.09i$\\
+3 & 4 & $-0.41167+0.06082i$ & $-0.4117+0.0609i$ & $-0.4117+0.0609i$ & $-0.4117+0.0610i$ & $-0.72+0.48i$ & $-0.56+0.43i$ & $-0.37+0.29i$\\
+4 & 0 & $0.11425$ & $0.1142$ & $0.1143$ & $0.1142$ & $-0.16$ & $-0.16$ & $-0.15$\\
+4 & 1 & $-0.20139+0.08266i$ & $-0.2014+0.0827i$ & $-0.2015+0.0827i$ & $-0.2014+0.0827i$ & $0.03+0.06i$ & $0.07+0.01i$ & $0.11-0.04i$\\
+4 & 2 & $-0.22610+0.05431i$ & $-0.2262+0.0545i$ & $-0.2265+0.0540i$ & $-0.2259+0.0545i$ & $-0.51-0.22i$ & $-0.41-0.21i$ & $-0.29-0.26i$\\
+4 & 3 & $-0.29772+0.12745i$ & $-0.2977+0.1274i$ & $-0.2978+0.1274i$ & $-0.2977+0.1274i$ & $-0.33-0.01i$ & $-0.24-0.06i$ & $-0.13-0.12i$\\
+4 & 4 & $-0.37692+0.12240i$ & $-0.3769+0.1224i$ & $-0.3770+0.1224i$ & $-0.3769+0.1224i$ & $-0.46+0.08i$ & $-0.34+0.03i$ & $-0.20-0.05i$\\
+5 & 0 & $0.09565$ & $0.0957$ & $0.0956$ & $0.0957$ & $-0.13$ & $-0.12$ & $-0.12$\\
+5 & 1 & $-0.17018+0.07420i$ & $-0.1702+0.0742i$ & $-0.1705+0.0742i$ & $-0.1702+0.0742i$ & $0.04+0.03i$ & $0.07-0.01i$ & $0.10-0.05i$\\
+5 & 2 & $-0.19978+0.06025i$ & $-0.1997+0.0602i$ & $-0.2007+0.0601i$ & $-0.1998+0.0602i$ & $-0.40+0.03i$ & $-0.32-0.02i$ & $-0.21-0.08i$\\
+5 & 3 & $-0.25757+0.12482i$ & $-0.2575+0.1248i$ & $-0.2577+0.1247i$ & $-0.2576+0.1249i$ & $-0.24-0.03i$ & $-0.17-0.08i$ & $-0.09-0.14i$\\
+5 & 4 & $-0.33140+0.13507i$ & $-0.3314+0.1351i$ & $-0.3315+0.1350i$ & $-0.3314+0.1351i$ & $-0.32+0.01i$ & $-0.23-0.04i$ & $-0.13-0.12i$\\
+5 & 5 & $-0.39679+0.10953i$ & $-0.3968+0.1095i$ & $-0.3969+0.1094i$ & $-0.3968+0.1095i$ & $-0.43+0.16i$ & $-0.31+0.11i$ & $-0.19+0.02i$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/weak_field_spectrum.pdf}
+\caption{Scaled frequencies of the $k=0$ fundamental and the growing modes of scalar, Dirac and Proca stars with equal $\ell=m-s$, against $1-\omega/\mu$. Stars at the left edge are the
+Newtonian values, which are not used in the quadratic fits (lines).}\label{fig:weak_field}
+\end{figure}
+
+\paragraph{Matter dependence.} The spin enters through the slope $X_1$. In every mode computed for all three models the Dirac slope is close to the mean of the scalar and Proca ones
+(within $0.05$, while scalar and Proca differ by up to $0.4$), so that $X_1\simeq a_{\ell k}+s\,b_{\ell k}$. A correction linear in $s$ is what a spin--orbit coupling at first post-Newtonian order would give, but we have
+not derived the coefficients. At $\omega=0.99$ the matter dependence of $\chi$ is at most about $1\%$.
+
+\paragraph{Unshared modes.} Eq.~\eqref{eq:wf_flip} was tested on the smallest $m$. Linear extrapolation from two stars ($1-\omega\simeq0.010$ and $0.02$) gives
+\begin{center}\small
+\begin{tabular}{llcc}
+\toprule
+star, sector & component $\sigma$ & predicted & extrapolated\\
+\midrule
+Proca $m=1$, $k=1$ & $0$ and $-1$ & $0.4152$ (twice) & $0.4154$, $0.4154$\\
+Dirac $m=\tfrac12$, $k=1$ & $-\tfrac12$ & $0.4152$ & $0.4152$\\
+Proca $m=2$, $k=2$ & $0$ & $0.1013$ & $0.101$\\
+Proca $m=2$, $k=2$ & $-1$ & $0$ & $0.000$\\
+Proca $m=2$, $k=3$ & $0$ & $0.3112$ & $0.312$\\
+Proca $m=2$, $k=3$ & $-1$ & $-0.2479$, $0.2443$, $0.3436$ & $-0.248$, $0.245$, $0.344$\\
+\bottomrule
+\end{tabular}
+\end{center}
+None of them exists in the scalar star of the same $\ell$. The zero mode is the rigid rotation of the spin away from the axis, a symmetry of Eq.~\eqref{eq:wf_sp}; relativistic corrections move it to $\chi\simeq-0.7(1-\omega)^2$.
+
+\paragraph{Instabilities absent from the limit.} Two real modes that are close together in the limit collide at a small but finite $1-\omega$ in the sectors $\ell=2$, $k=2$ and $\ell=4$, $k=5$, and the pair grows below
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+$\omega$ below which it grows & scalar & Dirac & Proca\\
+\midrule
+$\ell=2$, $k=2$ & $0.980$ & $0.973$ & $0.966$\\
+$\ell=4$, $k=5$ & $0.993$ & $0.992$ & $0.989$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The onset moves to lower $\omega$ with increasing spin. These onsets are extrapolated from $(\mathrm{Im}\,\chi)^2\to0$. The sector $\ell=5$, $k=6$, also real in the limit, grows below $\omega\simeq0.95$ for scalar $m=5$ and $0.93$ for Proca $m=6$ (Dirac $m=\tfrac{11}2$ was not followed that far). The switching off of growth near $\omega=1$ in the
+tables of Sec.~\ref{sec:nonaxi_mini} (one $m=2$ bar branch, $m=5$ at $k=6$) has the same origin.
+
+\paragraph{Consequences.}
+\begin{itemize}
+\item Proca $m=1$ and Dirac $m=\tfrac12$ are stable near $\omega=\mu$ because they have $\ell=0$, like the spherical scalar star. All computed stars with $1\le\ell\le5$ stay unstable in the limit
+  $\omega\to\mu$, with rates proportional to $\mu-\omega$.
+\item Dirac $m=\tfrac72$ has a second $k=2$ branch besides the one of Sec.~\ref{sec:dirac}, which becomes stable near $\omega=0.87$. This branch, $-0.255+0.045i$ in the limit, continues through a minimum of the growth rate near $\omega=0.96$ and still grows at $\omega=0.88$
+  ($\chi=0.0396+0.0082i$). The family is therefore unstable in $k=2$ there too.
+\end{itemize}
+
+\paragraph{Limits of the test.} Every relativistic run uses the same metric equations and discretisation, so agreement between models does not test those by itself; agreement with the independent Newtonian code does. A second grid (different $N_s$, box and angular truncation) reproduces five modes at $\omega\simeq0.99$, at least one per model, to $10^{-4}$.
+The unshared modes were checked only for $\ell=0,1$, and odd-parity sectors only in the Newtonian problem.
 
 \FloatBarrier
 \section{Scalar stars}\label{sec:results}
@@ -753,9 +896,11 @@ Earlier values were low by up to $5\%$ at the compact end ($m=3$, $\omega=0.50$:
 Within $\Delta\omega\approx0.002$ of the zero, the mode mixes with the static mode of the family, which truncation error moves off $\chi=0$. The two solutions obey $x^2(x^2-\chi^2)=\mathrm{const}$, so the tables give $\chi^2$ as the sum of their squares.
 Script: \texttt{tools/k0\_dense/}.
 
-\paragraph{Comparison with evolutions.} The difference of 2DChombo evolutions perturbed by $\pm0.5\%$ oscillates at the same
-frequencies to 0.1--0.4\%: $0.01174$, $0.0203$ and $0.02425$ for $m=1$ at $\omega=0.95$, $0.90$ and $0.85$; $0.01514$ and $0.02251$ for $m=2$ at $0.90$
-and $0.80$; $0.01613$ for $m=3$ at $0.85$.
+\paragraph{Comparison with evolutions.} The half-difference of 2DChombo evolutions perturbed by $\pm10^{-4}$ oscillates at the same
+frequencies to $0.2\%$ or better (refitted and partly rerun on 25 December): $0.02921$ for $m=0$ at $\omega=0.90$; $0.01174$, $0.02033$, $0.02434$ and $0.01983$ for $m=1$ at $0.95$,
+$0.90$, $0.85$ and $0.80$; $0.01513$, $0.02253$ and $0.02130$ for $m=2$ at $0.90$, $0.80$ and $0.72$; $0.01614$, $0.02102$ and $0.02169$ for $m=3$ at $0.85$, $0.75$ and $0.68$.
+For $m=2$, $\omega=0.67$ the evolution gives $0.01627$ at finest spacing $0.125$ and $0.0199$ at $0.25$, against $0.01597$. Stars near $M_{\max}$ and compact stars need spacing $0.125$, and perturbations of $\pm0.5\%$ shift $\chi$ by up to $0.4\%$.
+Data: \texttt{data/pair\_runs\_1225/}.
 
 \subsection{Mini and quartic stars: the oscillatory $k=0$ modes are gauge modes}\label{sec:osc}
 
@@ -1442,7 +1587,7 @@ The $m=\tfrac32$ branch, followed at steps of $0.01$ below $\omega=0.65$, grows 
 $\omega=0.54$, past $M_{\max}$ ($0.618$). At $0.53$ the follower switches to another mode. 
 
 For $m\ge\tfrac52$ the families were extended to diffuse stars, $\omega=0.76$--$0.92$. The fundamental $k=0$ mode stays real, and the bar mode weakens towards the Newtonian end. For $m=\tfrac52$ it still grows at $0.92$ ($0.0191+0.0042i$).
-For $m=\tfrac72$ the followed branch becomes stable near $\omega=0.87$ ($0.0268+0.0014i$ at $0.86$, $|\mathrm{Im}\,\chi|\approx10^{-4}$ at $0.88$ and less beyond); other growing $k=2$ modes were not searched for there. For $m=\tfrac92$ and $\tfrac{11}2$ it grows at every star up to
+For $m=\tfrac72$ the followed branch becomes stable near $\omega=0.87$ ($0.0268+0.0014i$ at $0.86$, $|\mathrm{Im}\,\chi|\approx10^{-4}$ at $0.88$ and less beyond); a second $k=2$ branch does grow there, to $\omega\to1$ (Sec.~\ref{sec:weak_field}). For $m=\tfrac92$ and $\tfrac{11}2$ it grows at every star up to
 $\omega=0.92$ ($0.0209+0.0052i$ and $0.0175+0.0053i$ there).
 
 For $m=\tfrac32$ the instability is present already at $\omega=0.95$, without light ring or ergoregion. The $m\ge\tfrac52$

@@ -1,0 +1,5 @@
+Shared weak-field spectrum of scalar, Dirac and Proca stars, l = m - s (26 December 2026). Notes sec:weak_field; code tools/weak_field.
+- newtonian/: full Schroedinger-Poisson spectra, chi/(1-omega); 'same' = perturbations in the star's spin component, 'flip' = single-particle levels (e_n - E)/|E| for the others. Two resolutions for l <= 5.
+- weak_field_points.csv: relativistic modes matched to the Newtonian ones (source new / dense / radial); weak_field_limits.csv: fits X0 + X1 e + X2 e^2, e = 1 - omega. Dirac Re chi (k != 0) is sign-flipped to the scalar convention.
+- raw/: every eigenvalue found (chi/(1-omega)); s*, d*, p* main runs, k* Dirac k=0 on square collocation (replace the k=0 rows of d2-d5), e3 Dirac 7/2 at omega .88-.95, pf*/df* other spin components, c* second grid (some of these runs ran out of memory), q_*/log_q_* queues and logs.
+- backgrounds/: new stars (scalar m=1, Dirac 3/2 to 11/2). Proca m=3-6 stars and tables in from_proca_dense/ come from the dense Proca thread.
