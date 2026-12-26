@@ -1181,7 +1181,7 @@ outer boundary at $R=400$.}\label{tab:quench}\smallskip
 \toprule
 $m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & $k$ & modes & median $|\Delta\chi|$ & max $|\Delta\chi|$ & resonance & waves\\
 \midrule
-1 & 1000 & 0.90 & 1.946 & $3.8\times10^{3}$ & 0--5 & 98 (1) & $2.7\times10^{-9}$ & $2.6\times10^{-7}$ & none & $<10^{-9}$\\
+1 & 1000 & 0.90 & 1.946 & $3.8\times10^{3}$ & 0--5 & 98 (1) & $2.7\times10^{-9}$ & $2.6\times10^{-7}$ & none & $7.3\times10^{-9}$ ($k=1$)\\
 2 & 1000 & 0.92 & 2.094 & $4.4\times10^{3}$ & 0--6 & 205 (6) & $1.4\times10^{-9}$ & $4.8\times10^{-5}$ & none & $3.4\times10^{-6}$\\
 3 & 3000 & 0.90 & 3.725 & $4.2\times10^{4}$ & 0--7 & 380 (18) & $5.0\times10^{-9}$ & $2.8\times10^{-5}$ & none & $8.7\times10^{-6}$\\
 4 & 4000 & 0.90 & 4.505 & $8.1\times10^{4}$ & 0--9 & 568 (36) & $6.0\times10^{-9}$ & $7.4\times10^{-5}$ & none & $8.1\times10^{-6}$\\
@@ -1197,8 +1197,12 @@ $m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & $k$ & modes & median $|\Delta
 the star is otherwise, and every star here has such modes. They fill the sectors $k\le1$, $3$, $5$, $7$, $8$ and $11$ for $m=1$--$6$, so the $k$-ranges of
 Table~\ref{tab:quench} contain all of them, and with positive energy alone a mode cannot grow. The fastest is always an even-parity $k=2$ mode, with an $e$-folding time of order $10^5/\mu$ or longer.
 These rates need a distant outer boundary: at $R=110$ the fastest ones are high by 10--90\%, and those of modes with $|\chi|<0.008$ by factors
-of 6 to 220. At $R=400$ they agree with the radiated flux to 3\%. For $m=1$ the only negative-energy mode is the $k=1$ one at $\chi=-0.0135$, whose rate is below
-what we can resolve ($|\mathrm{Im}\,\chi|<10^{-9}$).
+of 6 to 220. At $R=400$ they agree with the radiated flux to 3\%. For $m=1$ the only negative-energy mode is the $k=1$ one at $\chi=-0.0135$. It grows at $7.3\times10^{-9}$ ($R=250$ and $400$, equal to the flux value; the bound $<10^{-9}$ given here before was for $R=110$).
+
+The one quartic star that Siemonsen \& East (PRD 103, 044022 (2021)) evolved without finding an instability, $m=1$, $\lambda=500$, $\omega=0.897$, has the same slow mode,
+$\chi=-0.0207+3.5\times10^{-8}i$ ($k=1$). Its $e$-folding time of $1.8\times10^7M$ is $1300$ times the length of their evolution. They extrapolate the growth rates of the bar mode and suggest that the stars with
+$\lambda>133.2$ at this $\omega$ are stable. The bar mode is indeed only wave-driven there, but the strong $k=1$ instability persists up to $\lambda$ between $148$ and $152$
+($\lambda M^2\simeq253$, against $167$ in the weak-field limit), and slow modes are present at every coupling checked above that (App.~\ref{sec:h_se}).
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/quartic_quench.pdf}
@@ -3929,6 +3933,38 @@ $0.15$ from the shift; a growing mode at larger $\mathrm{Re}\,\chi>0$ would be m
 violation alone is therefore not a sufficient test here. A finer radial grid, $(64,36)$, gives $0.0046i$ against $0.0038i$ at $(48,44)$ for $m=5$, $\omega=0.50$. The old tentative value $-0.113+0.047i$ for $m=5$ at $\omega=0.60$ and the damped $m=4$ mode at $0.45$ are replaced.
 Growing modes with $\mathrm{Re}\,\chi>0$ found at $\omega=0.25$ (rates $0.006$--$0.016$, gauge misfit $0.2$--$0.5$) are in the table of raw values but not adopted, since they may be mostly gauge (Sec.~\ref{sec:solitonic}).
 Values: \texttt{data/solitonic\_1223\_k2.csv}, every growing mode on every grid; scan script \texttt{tools/solitonic\_1223\_k2/scan\_truncated.py}, logs in \texttt{data/raw/solitonic\_1223\_k2/}.
+
+\subsubsection{The quartic stars of Siemonsen and East (26 December)}\label{sec:h_se}
+Their potential, $V=\mu^2|\Phi|^2+\lambda|\Phi|^4$ with $S=\int\sqrt{-g}\,[R/16\pi-|\nabla\Phi|^2-V]$, is normalised as in the solver. The quartic stars they evolved all have $m=1$ and $\omega=0.897$, and only $\lambda=500$ showed no growth,
+over $1.35\times10^4M$. The solver gives $M=1.619$ and $J/M^2=0.642$ for it, against $1.62$ and $0.64$; its $C^K=0.083$ and $C^Q=0.082$ are $5$--$8\%$ above their $0.077$ and $0.078$, a difference we have not traced. The even modes with $k=1$ and $2$ along this sequence are (outer boundary $R=250$, for $\lambda=200$--$500$ up to $600$, and $2000$ for $k=2$ at $\lambda=500$)
+\begin{center}\small
+\begin{tabular}{lllll}
+\toprule
+$\lambda$ & $M$ & $J/M^2$ & $\chi$, $k=1$ & $\chi$, $k=2$\\
+\midrule
+50 & 1.189 & 0.869 & $-0.0442+9.3\times10^{-3}i$ & $-0.0359+1.1\times10^{-2}i$\\
+100 & 1.245 & 0.830 & $-0.0417+6.0\times10^{-3}i$ & $-0.0321+3.2\times10^{-3}i$\\
+110 & 1.256 & 0.823 & $-0.0412+5.3\times10^{-3}i$ & $-0.0290+4.3\times10^{-5}i$\\
+120 & 1.267 & 0.816 & $-0.0408+4.5\times10^{-3}i$ & $-0.0262+1.4\times10^{-5}i$\\
+133.2 & 1.281 & 0.808 & $-0.0402+3.3\times10^{-3}i$ & $-0.0237+6.1\times10^{-6}i$\\
+140 & 1.288 & 0.803 & $-0.0399+2.5\times10^{-3}i$ & $-0.0226+4.4\times10^{-6}i$\\
+148 & 1.297 & 0.798 & $-0.0396+1.2\times10^{-3}i$ & $-0.0215+3.1\times10^{-6}i$\\
+152 & 1.301 & 0.795 & $-0.0384+1.7\times10^{-6}i$ & $-0.0210+2.6\times10^{-6}i$\\
+160 & 1.309 & 0.791 & $-0.0367+7.0\times10^{-7}i$ & $-0.0200+1.9\times10^{-6}i$\\
+200 & 1.350 & 0.767 & $-0.0325+2.6\times10^{-7}i$ & $-0.0159+5.3\times10^{-7}i$\\
+300 & 1.446 & 0.717 & $-0.0268+9.8\times10^{-8}i$ & $-0.0091+3.2\times10^{-8}i$\\
+500 & 1.619 & 0.642 & $-0.0207+3.5\times10^{-8}i$ & $-0.0020+1.7\times10^{-11}i$\\
+1000 & 1.978 & 0.527 & $-0.0138+7.9\times10^{-9}i$ & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rates below $10^{-4}$ belong to modes of negative canonical energy and equal the rate implied by the flux to $3\%$ or better. At $\lambda=1000$ the $k=2$ mode has $\mathrm{Re}\,\chi=+0.0046$, positive energy, and does not grow.
+
+\emph{Checks.} At $\lambda=50$ the bar mode gives $M\chi=-0.0427+0.0126i$, and at $\lambda=110$ the $k=1$ mode has $M\,\mathrm{Im}\,\chi=6.7\times10^{-3}$, in agreement with the points read off their figure. At $\lambda=500$ the $k=1$ rate is $3.54$, $3.54$ and $3.48\times10^{-8}$ at $R=250$, $400$ and $600$ and
+$3.53\times10^{-8}$ on a finer background and mode grid; $R=110$ gives $2.5\times10^{-8}$. The $k=2$ rate falls from $1.1\times10^{-9}$ to $1.5\times10^{-10}$, $2.3\times10^{-11}$ and $1.7\times10^{-11}$ at $R=250$, $400$, $1000$ and $2000$. The values at $\lambda=148$ and $152$ are the same on the finer
+grids with $R=400$ to $2\%$. No other growing mode was found in $k=0$--$5$ at $\lambda=500$, or in $k=0$--$4$ at $\lambda=152$, $200$, $300$ and $1000$, of either parity.
+
+\emph{Why $133.2$ is too low.} It is the zero of a straight line through their last two bar-mode rates ($\lambda=50$ and $100$), which leaves out the $k=1$ growth they saw at $\lambda=110$. The bar mode here loses its strong growth already between $\lambda=100$ and $110$. The $k=1$ mode outlives it: at $\lambda=133.2$ it still grows at $M\,\mathrm{Im}\,\chi=4.3\times10^{-3}$. Data: \texttt{data/quartic\_quench/siemonsen\_east\_1226/}.
 
 \subsubsection{The open-problem list, taken in order (23 December)}\label{sec:h_open1223}
 
