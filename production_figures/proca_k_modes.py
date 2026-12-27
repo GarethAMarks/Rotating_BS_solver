@@ -8,9 +8,8 @@ convention exp(i(k phi - chi t))).
 m = 3-6 have two growing k = 2 modes: solid = the one with the larger peak rate; dashed (m = 3 only) =
 the other one, which is the faster of the two for amplitudes below ~ .38.
 m = 1: for omega > .71 the rate is the one from the gravitational-wave flux (the eigenvalue table has
-only six decimals); for omega < .63 (open markers) resonances make the rate depend on the outer
-boundary, so only its order of magnitude is meaningful. Unresolved m = 1 stars with Im chi <= 0 there
-are left out.
+only six decimals). The k = 2 curve stops at omega = .63: below that, resonances make the rate depend
+on the outer boundary, so those stars are not drawn (they are in the data file).
 Amplitude: maximum of (V^2 + H1^2 + H2^2 + H3^2)^(1/2), the solver's phi_max column.
 Reads data/proca_modes/ (see README.md).
 """
@@ -78,7 +77,7 @@ order = np.argsort(d1[:, 0])
 for r in rows('proca_m1_slow_modes.csv'):
     w = float(r['omega'])
     amp = np.interp(w, d1[order, 0], d1[order, 1])
-    if r['branch'] == 'k2_spinflip' and w < 0.71 and float(r['chi_im']) > 0:
+    if r['branch'] == 'k2_spinflip' and 0.63 < w < 0.71:
         one.append([amp, float(r['chi_re']), float(r['chi_im']), w])
     elif r['source'] == 'energy' and w > 0.71 and r['k'] == '2' and r['parity'] == 'e':
         R = float(r['R'])                       # keep the largest outer boundary at each star
@@ -89,8 +88,6 @@ for m in range(1, 7):
     a = k2[m]
     n = a[:, 2].argmax()
     print(f'm={m}: k0 {len(k0[m])}, k2 {len(a)} stars, omega {a[0, 3]:.3f}-{a[-1, 3]:.3f}, max rate {a[n, 2]:.4f} at omega {a[n, 3]:.3f}')
-b = k2[1][k2[1][:, 0] <= A_Mmax]
-print('m=1 max rate up to M_max', b[:, 2].max())
 
 cols = plt.cm.viridis(np.linspace(0, 0.85, 6))   # same colours per m as in the other figures
 kw = dict(lw=1.2, marker='o', ms=2.4, mew=0)
@@ -108,12 +105,7 @@ def k2_curves(ax, col, log=False):
         if log:
             y = np.where(y > 1e-14, y, np.nan)
         c = cols[m - 1]
-        if m == 1:
-            ok = a[:, 3] > 0.63
-            ax.plot(x[ok], y[ok], color=c, **kw)
-            ax.plot(x[~ok], y[~ok], color=c, ls='none', marker='o', ms=2.8, mfc='white', mew=0.7)
-        else:
-            ax.plot(x, y, color=c, **kw)
+        ax.plot(x, y, color=c, **kw)
     y = np.abs(second[:, col])
     if log:
         y = np.where(y > 1e-14, y, np.nan)
@@ -138,7 +130,7 @@ for ax in (top, mid, rea):
 top.tick_params(labelbottom=False)
 top.set_ylim(-0.7, 3.7)
 mid.set_ylim(-0.001, 0.0385)
-rea.set_ylim(-0.03, 0.88)
+rea.set_ylim(-0.015, 0.42)
 top.set_ylabel(r'$\big(\chi^{(0)}_0\big)^2/\mu^2\ \ [10^{-3}]$')
 for ax in (mid, log):
     ax.set_ylabel(r'$\mathrm{Im}\,\chi^{(2)}/\mu$')
