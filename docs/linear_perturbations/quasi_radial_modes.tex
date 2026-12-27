@@ -617,17 +617,18 @@ solitonic $m=2$ & 0.1289 ($\chi\to0$) & mostly gauge & $k=2$: $\omega\gtrsim0.20
 solitonic $m=3$ & 0.1174 ($\chi\to0$) & mostly gauge & $k=2$: all, down to $M_{\max}$ (2)\\
 solitonic $m=4$; $5$ & 0.1045 ($\chi\to0$); not checked & mostly gauge & $k=2$: all, $\omega\ge0.16$ ($m=4$), $0.25$ ($m=5$) (2)\\
 solitonic $m=6$ & not checked & not computed & $k=2$: all, $\omega\ge0.25$ (2)\\
-Proca $m=1$ & 0.5500 & none & --- (1--4)\\
+Proca $m=1$ & 0.5500 & none & $k=2$ at every $\omega$ tested, driven by gravitational waves: $<10^{-6}$ for $\omega\ge0.76$ (1--4)\\
 Proca $m=2$ & none for $\omega\ge0.418$ & none & $k=1,2$ at every $\omega$ from 0.995 to 0.41 (1--4)\\
 Proca $m=3$ & none for $\omega\ge0.398$ & none & $k=1$, $3$ at every $\omega$; $k=2$ (two) below 0.97; $k=4$ below 0.62 (1--5)\\
 Proca $m=4$ & none for $\omega\ge0.397$ & none & $k=1$--$4$ at every $\omega$; $k=5$ below 0.65; $k=6$, weak, at 0.45 (1--6)\\
 Proca $m=5$ & none for $\omega\ge0.405$ & none & $k=1$--$5$ (nearly) every $\omega$; $k=6$ below 0.67; $k=7$ below 0.52 (1--7)\\
 Proca $m=6$ & none for $\omega\ge0.425$ & none & $k=1$--$6$ (nearly) every $\omega$; $k=7$ below 0.69; $k=8$ below 0.55 (1--9)\\
-Dirac $m=\tfrac12$ & 0.7942 & none & --- (1, 2)\\
-Dirac $m=\tfrac32$ & 0.6180 & none & $k=1,2$ (1--3)\\
-Dirac $m=\tfrac52$ & none for $\omega\ge0.50$ & none seen & $k=1$--$3$ (1--4)\\
-Dirac $m=\tfrac72$, $\tfrac92$ & none for $\omega\ge0.50$ & none seen & $k=2$ (2)\\
-Dirac $m=\tfrac{11}2$ & not checked & none seen & $k=2$ (2)\\
+Dirac $m=\tfrac12$ & 0.7942 & none & --- (1--4)\\
+Dirac $m=\tfrac32$ & 0.6180 & none & $k=1,2$ at every $\omega$ (1--4)\\
+Dirac $m=\tfrac52$ & none for $\omega\ge0.436$ & none seen & $k=1$, $3$ at every $\omega$; $k=2$ (two) below 0.97; $k=4$ below 0.65 (1--5)\\
+Dirac $m=\tfrac72$ & none for $\omega\ge0.428$ & none seen & $k=1$--$4$ at every $\omega$; $k=5$ below 0.71 (1--6)\\
+Dirac $m=\tfrac92$ & none for $\omega\ge0.46$ & none seen & $k=1$--$5$ (nearly) every $\omega$; $k=6$ below 0.74; $k=7$ below 0.59 (1--7)\\
+Dirac $m=\tfrac{11}2$ & none for $\omega\ge0.49$ & none seen & $k=1$--$5$ at every $\omega$; $k=6$ below 0.94; $k=7$ below 0.75; $k=8$ below 0.63 (1--9)\\
 \midrule
 dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 if spinning (Sec.~\ref{sec:dipolar})\\
 \bottomrule
@@ -639,12 +640,13 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
 \item Wherever a family has a mass maximum and the fundamental can be resolved there, $\chi^2=0$ at $M_{\max}$, for scalar,
   Proca, Dirac and dipolar stars alike (Fig.~\ref{fig:current_k0}). This is the turning-point criterion of
   Sec.~\ref{sec:sectors}.
-\item Non-axisymmetric instability is the rule. The only families found stable in every sector searched are the
-  lowest-$m$ vector and spinor ones, Proca $m=1$ and Dirac $m=\tfrac12$, whose matter is not toroidal. (For Dirac
-  $m=\tfrac12$ only $k=1$ and $2$ were searched.) Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
+\item Non-axisymmetric instability is the rule. The exceptions are the
+  lowest-$m$ vector and spinor families, Proca $m=1$ and Dirac $m=\tfrac12$, whose matter is not toroidal. Neither has a dynamical instability
+  in dilute stars, but Proca $m=1$ grows slowly by gravitational-wave emission, at a rate that reaches $10^{-3}$ near $M_{\max}$ (Sec.~\ref{sec:proca}, Fig.~\ref{fig:proca_m1_slow}).
+  Dirac $m=\tfrac12$ has no mode of negative canonical energy up to $M_{\max}$, so none that gravitational waves could drive (Sec.~\ref{sec:dirac_k}). Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
   solitonic stars (Fig.~\ref{fig:current_growth}).
 \item The growing non-axisymmetric patterns rotate in the sense of the star.
-\item As $\omega\to\mu$, stars with the same orbital number $\ell=m-s$ share their spectrum in units of $\mu-\omega$, whatever the matter field, and stars with $\ell=0$ are stable (Sec.~\ref{sec:weak_field}).
+\item As $\omega\to\mu$, stars with the same orbital number $\ell=m-s$ share their spectrum in units of $\mu-\omega$, whatever the matter field, and stars with $\ell=0$ have no dynamical instability (Sec.~\ref{sec:weak_field}).
 \end{itemize}
 
 \begin{figure}[!htbp]\centering
@@ -658,7 +660,7 @@ converged are left out.}\label{fig:current_k0}
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/current_growth.pdf}
 \caption{Growth rates of the $k=2$ modes, and of the lobe-exchange mode of dipolar stars (bottom right). Each line is a
-traced branch; open circles are tentative or not converged. Proca $m=1$ and Dirac $m=\tfrac12$ have no growing $k=2$ mode. The
+traced branch; open circles are tentative or not converged. Proca $m=1$ (growth below $10^{-4}$ for $\omega>0.66$, Fig.~\ref{fig:proca_m1_slow}) and Dirac $m=\tfrac12$ are not shown. The
 links between $\omega=0.90$ and $0.85$ for quartic $m=5$, $6$ are tentative.}\label{fig:current_growth}
 \end{figure}
 
@@ -795,9 +797,9 @@ tables of Sec.~\ref{sec:nonaxi_mini} (one $m=2$ bar branch, $m=5$ at $k=6$) has 
 
 \paragraph{Consequences.}
 \begin{itemize}
-\item Proca $m=1$ and Dirac $m=\tfrac12$ are stable near $\omega=\mu$ because they have $\ell=0$, like the spherical scalar star. All computed stars with $1\le\ell\le5$ stay unstable in the limit
+\item Proca $m=1$ and Dirac $m=\tfrac12$ have no dynamical instability near $\omega=\mu$ because they have $\ell=0$, like the spherical scalar star. (The slow growth of Proca $m=1$ by gravitational-wave emission, Fig.~\ref{fig:proca_m1_slow}, lies outside this Newtonian limit: its rate vanishes much faster than $\mu-\omega$.) All computed stars with $1\le\ell\le5$ stay unstable in the limit
   $\omega\to\mu$, with rates proportional to $\mu-\omega$.
-\item Dirac $m=\tfrac72$ has a second $k=2$ branch besides the one of Sec.~\ref{sec:dirac}, which becomes stable near $\omega=0.87$. This branch, $-0.255+0.045i$ in the limit, continues through a minimum of the growth rate near $\omega=0.96$ and still grows at $\omega=0.88$
+\item Dirac $m=\tfrac72$ has a second $k=2$ branch (Sec.~\ref{sec:dirac_k}) besides the slower one, which becomes stable near $\omega=0.87$. This branch, $-0.255+0.045i$ in the limit, continues through a minimum of the growth rate near $\omega=0.96$ and still grows at $\omega=0.88$
   ($\chi=0.0396+0.0082i$). The family is therefore unstable in $k=2$ there too.
 \end{itemize}
 
@@ -1462,9 +1464,39 @@ $m$ & $\omega$: $\chi$\\
   damping, and a purely imaginary mode at $m=2$, $\omega=0.50$ disappears with the Lorenz cure.
 \end{itemize}
 
-\paragraph{$k\neq0$.} $m=1$ is stable for $k=1$--$4$ at $\omega\ge0.70$, in agreement with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101
-(2019)). Two compact stars were searched for $k=1$ and $2$ on 25 December: $\omega=0.647$ (light ring) and $0.559$ (ergoregion, just before $M_{\max}$). Several growing solutions exist there ($\mathrm{Im}\,\chi$ up to $0.10$),
-but all of them are pure gauge (misfit $\le0.008$, Sec.~\ref{sec:lineq}), so no physical instability was found for $|\mathrm{Re}\,\chi|\lesssim0.25$. All higher $m$ are unstable (Figs.~\ref{fig:proca_m2_dense} and \ref{fig:proca_dense36}). Converged values:
+\paragraph{$k\neq0$, $m=1$: slow growth by gravitational-wave emission.} Every $m=1$ star tested between $\omega=0.95$ and $M_{\max}$ has an equatorially even $k=2$ mode of negative
+canonical energy that grows (Fig.~\ref{fig:proca_m1_slow}):
+\begin{center}\small
+\begin{tabular}{lcccccccc}
+\toprule
+$\omega$ & 0.950 & 0.919 & 0.899 & 0.848 & 0.799 & 0.751 & 0.700 & 0.650\\
+\midrule
+$\mathrm{Re}\,\chi$ & $-0.00235$ & $-0.00680$ & $-0.01090$ & $-0.02814$ & $-0.05471$ & $-0.09521$ & $-0.15680$ & $-0.24214$\\
+$\mathrm{Im}\,\chi$ & $1.3\times10^{-14}$ & $3.1\times10^{-12}$ & $3.2\times10^{-11}$ & $3.7\times10^{-9}$ & $9.5\times10^{-8}$ & $1.4\times10^{-6}$ & $1.6\times10^{-5}$ & $1.3\times10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+As $\omega\to\mu$, $\mathrm{Re}\,\chi\approx-0.9\,(\mu-\omega)^2/\mu$, second order in $\mu-\omega$, while all modes of Sec.~\ref{sec:weak_field} are of first order. The star has $\ell=0$ and spin projection $+1$. We interpret
+the mode as a transfer of quanta from spin projection $+1$ to $-1$, which costs no energy in the Newtonian limit. It lowers the angular momentum, and its pattern turns in the sense of the star, so gravitational
+waves drive it as in the Chandrasekhar--Friedman--Schutz mechanism. The canonical energy $E=-\mathrm{Re}(\chi)N$ was computed from the symplectic current of the Einstein--Proca system, and the growth rate agrees with the
+radiated flux, $2\,\mathrm{Im}(\chi)N=-F$, to about $10\%$ or better for $0.60\lesssim\omega\lesssim0.85$. For more dilute stars the rate is below the round-off error of the eigenvalue ($\sim5\times10^{-11}$), and the table gives the flux value, with outer
+boundaries at $R=250$--$5000$, beyond the wavelength.
+
+Below $\omega\approx0.63$ the mode crosses a series of damped modes of positive energy. In each resonance the growth is enhanced, to $1$--$4\times10^{-3}$, and between resonances it falls, once to $5\times10^{-5}$. The growing member and
+a damped partner were both found at $\omega=0.628$ and $0.596$. Boundaries at $R=60$ and $90$ shift the resonances, so the rates change by up to $50\%$ at $\omega=0.55$, and these values are orders of magnitude only. A second even $k=2$ mode
+acquires negative energy near $\omega=0.67$, where $\mathrm{Re}\,\chi$ passes through zero, and grows at about $2\times10^{-4}$ near $M_{\max}$. At $\omega=0.60$, odd $k=2$ modes grow at up to $6\times10^{-5}$ and $k=3$ modes at up to $5\times10^{-7}$.
+
+There is no conflict with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101 (2019)), who found the stars of $\omega=0.95$ and $0.90$ stable up to $t\approx4000/\mu$: the $e$-folding times are $8\times10^{13}/\mu$ and $3\times10^{10}/\mu$.
+Below $\omega\approx0.63$ they are $300$--$10^4/\mu$, within reach of an evolution. Searches for growth faster than $10^{-3}$ at $\omega\ge0.70$ found only gauge modes.
+This replaces the earlier statement in these notes that $m=1$ is stable. Data: \texttt{data/proca\_m1\_slow\_modes\_1226/}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/proca_m1_slow_modes.pdf}
+\caption{Modes of negative canonical energy of the Proca $m=1$ family. Left: $\mathrm{Re}\,\chi$ of the two even $k=2$ modes. Right: growth rates. Solid lines are eigenvalues, circles the rates implied by the gravitational-wave flux,
+and squares and triangles are modes of other sectors on single stars. The oscillation of the red line comes from resonances with damped modes and depends on the outer boundary.}\label{fig:proca_m1_slow}
+\end{figure}
+
+\paragraph{$k\neq0$, $m\ge2$.} All higher $m$ are unstable (Figs.~\ref{fig:proca_m2_dense} and \ref{fig:proca_dense36}). Converged values:
 \begin{center}\small
 \begin{tabular}{ll>{\raggedright\arraybackslash}p{0.80\textwidth}}
 \toprule
@@ -1619,7 +1651,7 @@ and their linearisation are in Sec.~\ref{sec:matter_dirac}.
   $m=\tfrac12$ from \texttt{examples/dirac\_ground.par}, $m=\tfrac32$ from the solver's built-in seed at
   $\omega=0.95$; for $m\ge\tfrac52$ the built-in seed fails, and each family was started by multiplying the
   converged $m-1$ star at $\omega=0.75$ by $\sin\theta$ (\texttt{bump\_m.py}, $r$ stretched by 1.2--1.25).
-  So the $m\ge\tfrac52$ families cover $\omega\le0.75$ only.
+  The dense families of Sec.~\ref{sec:dirac_k} extend them to $\omega\simeq0.99$.
 \end{itemize}
 
 \subsection{Validation}
@@ -1642,11 +1674,11 @@ and their linearisation are in Sec.~\ref{sec:matter_dirac}.
 $m$ & $\omega$: $\chi$\\
 \midrule
 $\tfrac{1}{2}$ & 0.99:~0.00413; 0.95:~0.01906; 0.9:~0.03294; 0.88:~0.03633; 0.86:~0.03793; 0.84:~0.03699; 0.82:~0.03200; 0.81:~0.02678; 0.8:~0.01733; 0.79:~$0.01566i$; 0.78:~$0.03065i$; 0.75:~$0.06471i$; 0.7:~$0.13021i$; 0.7$^{\rm u}$:~$0.23542i$; 0.75$^{\rm u}$:~$0.25677i$; 0.8$^{\rm u}$:~$0.25471i$; 0.83$^{\rm u}$:~$0.23553i$\\[2pt]
-$\tfrac{3}{2}$ & 0.95:~0.01186; 0.90:~0.02130; 0.85:~0.02804; 0.80:~0.03179; 0.75:~0.03216; 0.70:~0.02852; 0.65:~0.01915; 0.63:~0.01192; 0.615:~$0.00594i$; 0.61:~$0.00975i$; 0.60:~$0.01463i$\\[2pt]
-$\tfrac{5}{2}$ & 0.92:~0.01286; 0.90:~0.01547; 0.88:~0.01784; 0.86:~0.01997; 0.84:~0.02184; 0.82:~0.02348; 0.80:~0.02486; 0.78:~0.02601; 0.76:~0.02690; 0.75:~0.02726; 0.70:~0.02813; 0.65:~0.02747; 0.60:~0.02521; 0.55:~0.02116; 0.50:~0.01501\\[2pt]
-$\tfrac{7}{2}$ & 0.92:~0.00999; 0.90:~0.01206; 0.88:~0.01397; 0.86:~0.01572; 0.84:~0.01730; 0.82:~0.01871; 0.80:~0.01995; 0.78:~0.02104; 0.76:~0.02195; 0.75:~0.02235; 0.70:~0.02371; 0.65:~0.02396; 0.60:~0.02301; 0.55:~0.02074; 0.50:~0.01688\\[2pt]
-$\tfrac{9}{2}$ & 0.92:~0.00813; 0.88:~0.01145; 0.84:~0.01425; 0.80:~0.01656; 0.76:~0.01835; 0.75:~0.01870; 0.70:~0.02003; 0.65:~0.02055; 0.60:~0.01981; 0.55:~0.01844; 0.50:~0.01539\\[2pt]
-$\tfrac{11}{2}$ & 0.88:~0.00967; 0.84:~0.01209; 0.80:~0.01411; 0.76:~0.01571; 0.75:~0.01607; 0.70:~0.01733; 0.65:~0.01786; 0.60:~0.01758; 0.55:~0.01637; 0.50:~0.01411\\[2pt]
+$\tfrac{3}2$ & 0.99:~0.00255; 0.95:~0.01186; 0.90:~0.02130; 0.85:~0.02804; 0.80:~0.03179; 0.75:~0.03215; 0.70:~0.02854; 0.65:~0.01915; 0.60:~$0.01463i$; 0.55:~$0.02662i$; 0.52:~$0.02615i$\\[2pt]
+$\tfrac{5}2$ & 0.95:~0.00848; 0.90:~0.01547; 0.85:~0.02094; 0.80:~0.02487; 0.75:~0.02726; 0.70:~0.02813; 0.65:~0.02747; 0.60:~0.02521; 0.55:~0.02117; 0.52:~0.01776; 0.50:~0.01500; 0.45:~0.00612\\[2pt]
+$\tfrac{7}2$ & 0.99:~0.00139; 0.95:~0.00655; 0.90:~0.01207; 0.85:~0.01653; 0.80:~0.01996; 0.75:~0.02235; 0.70:~0.02369; 0.65:~0.02395; 0.60:~0.02302; 0.55:~0.02075; 0.52:~0.01860; 0.50:~0.01680; 0.45:~0.01071\\[2pt]
+$\tfrac{9}2$ & 0.99:~0.00113; 0.95:~0.00532; 0.90:~0.00985; 0.85:~0.01360; 0.80:~0.01656; 0.75:~0.01873; 0.70:~0.02008; 0.65:~0.02055; 0.60:~0.02007; 0.55:~0.01847; 0.52:~0.01672; 0.50:~0.01531\\[2pt]
+$\tfrac{11}2$ & 0.95:~0.00447; 0.90:~0.00832; 0.85:~0.01153; 0.80:~0.01412; 0.75:~0.01606; 0.70:~0.01732; 0.65:~0.01786; 0.60:~0.01761; 0.55:~0.01635; 0.52:~0.01458; 0.50:~0.01330\\[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1654,10 +1686,10 @@ The $m=\tfrac12$ row comes from a dense family of 423 stars (25 December, Fig.~\
 the following mass minimum ($M=0.38257$ at $\omega=0.830$); the superscript u marks stars past $\omega_{\min}$. The growth rate rises to $0.2586$ at $\omega=0.771^{\rm u}$, and the mode is still unstable, at $0.225$, beyond the mass minimum.
 
 $\chi^2=0$ at $\omega=0.7942$ for $m=\tfrac12$ and at $0.618$ for $m=\tfrac32$, both equal to $M_{\max}$ of the same backgrounds. For
-$m=\tfrac52$--$\tfrac92$ the mass still grows at $\omega=0.50$ and $|J|/M^2\to1$. The fundamental stays real down to $0.50$, and no sign of an
+$m\ge\tfrac52$ the mass still grows at the last star of every family ($\omega=0.42$--$0.36$), where $|J|/M^2$ differs from $1$ by less than $10^{-4}$. The fundamental falls towards the compact end and stays real as far as it is resolved. No sign of an
 oscillatory $k=0$ instability has been seen, although these stars have light rings and, below $\omega\approx0.63$, ergoregions.
-Values are good to about 1\%. Those of $m=\tfrac52$, $\tfrac72$ at $\omega\ge0.60$ come from damped runs, and
-$m=\tfrac92$ at $0.60$ is still fourth order. The dense $m=\tfrac12$ values are good to better than $10^{-3}$.
+The rows for $m\ge\tfrac32$ come from the dense families of Sec.~\ref{sec:dirac_k}. Two radial grids agree to $3\%$ down to $\omega=0.44$ for $m=\tfrac52$ and to $6\%$ down to $0.43$ for $m=\tfrac72$; beyond, the mode is lost: it drops to zero at a star that depends on the grid, although the mass has
+no maximum there. For $m=\tfrac32$ the growth rate past $M_{\max}$ peaks at $0.028$ ($\omega=0.535$) and falls to $0.005$ at $\omega=0.527^{\rm u}$, with a scatter of up to $20\%$ between grids past $\omega_{\min}$. At $\omega\ge0.50$ the values are good to about $1\%$. The dense $m=\tfrac12$ values are good to better than $10^{-3}$.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/k0_dense_proca_dirac.pdf}
@@ -1671,38 +1703,119 @@ Compact stars need a strongly clustered radial grid, and the usual checks do not
 The compact Proca stars ($N_s=140$, $R=25$, $b=7.25$) and the Dirac spiral ($N_s=150$, $R=20$--$25$, $b=7$--$8.5$) agree with a second grid to $0.3\%$ and $0.1\%$; beyond $\omega=0.484$ the Proca values scatter by $1$--$2\%$ from the backgrounds.
 Towards $\omega\to1$, $\chi/(1-\omega)$ tends to $0.417$--$0.418$ in both families, as expected if both reduce to the same spherical Newtonian star. The earlier value at Proca $\omega=0.75$ ($0.05841$) was $0.3\%$ high.
 
-\subsection{$k=2$}
-There is no growing mode for $m=\tfrac12$ (searched at $\omega=0.90$, $0.80$ and, on 25 December, at $0.81$ and $0.718$, past $M_{\max}$), and one for every $m\ge\tfrac32$:
+\subsection{$k\neq0$}\label{sec:dirac_k}
+For $m=\tfrac12$ no mode grows faster than $10^{-3}$ (17 stars from $\omega=0.985$ through $\omega_{\min}$ to $0.75^{\rm u}$, $k=1$--$4$). A mode of a stable star can still grow if its canonical energy is negative, because gravitational waves then drive it. We computed the energy $E=-\mathrm{Re}(\chi)\,N$ and the flux $F$ of the Dirac modes from the symplectic current of the
+Einstein--Dirac system (\texttt{canonical\_energy\_dirac.py}). Its spinor part follows from the boundary term of the action,
+\begin{equation}
+\theta^a(\delta)=\sqrt{-g}\left\{\tfrac{i}2\left[\bar\Psi\gamma^a\delta\Psi-\delta\bar\Psi\,\gamma^a\Psi\right]+\tfrac{i}4\,\Lambda_{bc}\,\bar\Psi\gamma^{abc}\Psi\right\},
+\end{equation}
+where $\Lambda_{bc}$ is the antisymmetric part of $e^{-1}\delta e$. For the symmetric tetrad of Sec.~\ref{sec:dirac} it vanishes at first order but adds
+$-\tfrac{i}8\,h^{(1)}_{b}{}^{d}h^{(2)}_{dc}\,\bar\Psi\gamma^{abc}\Psi$ to the current $w^a(1,2)$. The identity $2\,\mathrm{Im}(\chi)N(r)=-F(r)$ then holds inside the star to about $10^{-6}$ for the $k=1$ and $2$ instabilities of $m=\tfrac32$ at $\omega=0.703$, and only
+to $10^{-3}$ without this term.
+
+\emph{No mode of negative energy was found up to $M_{\max}$.} The search covered eight stars between $\omega=0.982$ and $0.797$, $k=1$--$4$ in both equatorial parities, with twelve shifts over $|\mathrm{Re}\,\chi|<\mu-\omega$ per sector, and also $k=5$, $6$ at $\omega=0.800$. All
+2593 narrow modes ($|\mathrm{Im}\,\chi|<0.003$) with matter content have $E>0$ (Fig.~\ref{fig:dirac_slow}), so gravitational waves damp them. The lowest frequency of each sector stays at $|\mathrm{Re}\,\chi|/(\mu-\omega)\ge0.41$ along the family, whereas $E$ can change sign only where
+$\mathrm{Re}\,\chi$ passes through zero or two modes collide. The stars have no ergoregion. The eigenvalues are accurate to about $10^{-6}$ in $\mathrm{Im}\,\chi$: a few $k=1$ modes with $E>0$ come out with $\mathrm{Im}\,\chi$ up to $+10^{-6}$, a sign that changes
+on a second grid with a larger box. Shifts further up in the complex plane, at $\omega=0.810$ and $0.871$, give no faster growth except a gauge mode. The same search on the $m=\tfrac32$ star of $\omega=0.876$ does find modes that gravitational waves drive, listed here for $k\le3$:
 \begin{center}\small
-\begin{tabular}{l>{\raggedright\arraybackslash}p{0.86\textwidth}}
+\begin{tabular}{llll}
 \toprule
-$m$ & $\omega$: $\chi^{(2)}$\\
+sector & $\mathrm{Re}\,\chi$ & $\mathrm{Im}\,\chi$ & from the flux\\
 \midrule
-$\tfrac{3}{2}$ & 0.95:~\mbox{$0.0162+0.0073i$}; 0.90:~\mbox{$0.0368+0.0153i$}; 0.88:~\mbox{$0.0465+0.0186i$}; 0.86:~\mbox{$0.0571+0.0220i$}; 0.85:~\mbox{$0.0627+0.0236i$}; 0.84:~\mbox{$0.0687+0.0253i$}; 0.82:~\mbox{$0.0813+0.0285i$}; 0.80:~\mbox{$0.0951+0.0317i$}; 0.75:~\mbox{$0.1353+0.0389i$}; 0.70:~\mbox{$0.1854+0.0448i$}; 0.65:~\mbox{$0.2471+0.0492i$}; 0.64:~\mbox{$0.2610+0.0497i$}; 0.62:~\mbox{$0.2907+0.0504i$}; 0.60:~\mbox{$0.3234+0.0501i$}; 0.58:~\mbox{$0.3598+0.0488i$}; 0.56:~\mbox{$0.4017+0.0461i$}; 0.55:~\mbox{$0.4258+0.0443i$}; 0.54:~\mbox{$0.4542+0.0436i$}\\[2pt]
-$\tfrac{5}{2}$ & 0.92:~\mbox{$0.0191+0.0042i$}; 0.90:~\mbox{$0.0246+0.0059i$}; 0.88:~\mbox{$0.0305+0.0077i$}; 0.86:~\mbox{$0.0368+0.0097i$}; 0.84:~\mbox{$0.0435+0.0116i$}; 0.82:~\mbox{$0.0505+0.0136i$}; 0.80:~\mbox{$0.0581+0.0155i$}; 0.78:~\mbox{$0.0661+0.0174i$}; 0.76:~\mbox{$0.0746+0.0192i$}; 0.75:~\mbox{$0.0790+0.0200i$}; 0.70:~\mbox{$0.1031+0.0236i$}; 0.65:~\mbox{$0.1308+0.0258i$}; 0.60:~\mbox{$0.1625+0.0261i$}; 0.55:~\mbox{$0.1989+0.0240i$}\\[2pt]
-$\tfrac{7}{2}$ & 0.92:~\mbox{$0.0113+0.0000i$}; 0.90:~\mbox{$0.0154+0.0000i$}; 0.88:~\mbox{$0.0204+0.0001i$}; 0.86:~\mbox{$0.0268+0.0014i$}; 0.84:~\mbox{$0.0317+0.0039i$}; 0.82:~\mbox{$0.0366+0.0057i$}; 0.80:~\mbox{$0.0416+0.0074i$}; 0.78:~\mbox{$0.0470+0.0090i$}; 0.76:~\mbox{$0.0526+0.0106i$}; 0.75:~\mbox{$0.0555+0.0113i$}; 0.70:~\mbox{$0.0709+0.0146i$}; 0.65:~\mbox{$0.0883+0.0170i$}; 0.60:~\mbox{$0.1077+0.0183i$}; 0.55:~\mbox{$0.1291+0.0182i$}\\[2pt]
-$\tfrac{9}{2}$ & 0.92:~\mbox{$0.0209+0.0052i$}; 0.90:~\mbox{$0.0264+0.0069i$}; 0.88:~\mbox{$0.0320+0.0086i$}; 0.86:~\mbox{$0.0376+0.0104i$}; 0.84:~\mbox{$0.0433+0.0121i$}; 0.82:~\mbox{$0.0489+0.0138i$}; 0.80:~\mbox{$0.0546+0.0155i$}; 0.78:~\mbox{$0.0602+0.0170i$}; 0.76:~\mbox{$0.0659+0.0185i$}; 0.75:~\mbox{$0.0688+0.0192i$}; 0.70:~\mbox{$0.0828+0.0222i$}; 0.65:~\mbox{$0.0967+0.0240i$}; 0.60:~\mbox{$0.1103+0.0245i$}; 0.55:~\mbox{$0.1232+0.0234i$}\\[2pt]
-$\tfrac{11}{2}$ & 0.92:~\mbox{$0.0175+0.0053i$}; 0.88:~\mbox{$0.0268+0.0084i$}; 0.84:~\mbox{$0.0361+0.0114i$}; 0.80:~\mbox{$0.0454+0.0143i$}; 0.76:~\mbox{$0.0547+0.0168i$}; 0.75:~\mbox{$0.0569+0.0175i$}; 0.70:~\mbox{$0.0682+0.0201i$}; 0.65:~\mbox{$0.0789+0.0218i$}; 0.60:~\mbox{$0.0888+0.0227i$}\\[2pt]
+$k=2$, odd & $0.04118$ & $5.5\times10^{-7}$ & $5.4\times10^{-7}$\\
+$k=1$, odd & $0.00561$ & $1.7\times10^{-9}$ & $1.8\times10^{-9}$\\
+$k=3$, even & $0.00398$ & $2.9\times10^{-11}$ & $2.9\times10^{-11}$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The $m=\tfrac32$ branch, followed at steps of $0.01$ below $\omega=0.65$, grows fastest at $\omega\approx0.61$ ($\mathrm{Im}\,\chi=0.0504$) and is still at $0.0436$ at
-$\omega=0.54$, past $M_{\max}$ ($0.618$). At $0.53$ the follower switches to another mode. 
+A fourth mode of negative energy, $k=3$ odd at $\mathrm{Re}\,\chi=0.0172$, has $|\mathrm{Im}\,\chi|\approx10^{-11}$, below what these runs resolve. The dynamical instabilities of this star are far faster.
 
-For $m\ge\tfrac52$ the families were extended to diffuse stars, $\omega=0.76$--$0.92$. The fundamental $k=0$ mode stays real, and the bar mode weakens towards the Newtonian end. For $m=\tfrac52$ it still grows at $0.92$ ($0.0191+0.0042i$).
-For $m=\tfrac72$ the followed branch becomes stable near $\omega=0.87$ ($0.0268+0.0014i$ at $0.86$, $|\mathrm{Im}\,\chi|\approx10^{-4}$ at $0.88$ and less beyond); a second $k=2$ branch does grow there, to $\omega\to1$ (Sec.~\ref{sec:weak_field}). For $m=\tfrac92$ and $\tfrac{11}2$ it grows at every star up to
-$\omega=0.92$ ($0.0209+0.0052i$ and $0.0175+0.0053i$ there).
+This agrees with the Newtonian limit. The $\ell=0$ ground state has no lower orbital into which quanta could move, and turning over spins of $\tfrac12$ changes $J_z$ by one unit per quantum: that $k=1$ mode is a rigid tilt of the star, with $\chi=0$. For Proca $m=1$ the
+spin can change by two units, which is the slow $k=2$ mode of Sec.~\ref{sec:proca}. For Dirac $m=\tfrac12$ we thus find no linear instability of any kind before $M_{\max}$.
 
-For $m=\tfrac32$ the instability is present already at $\omega=0.95$, without light ring or ergoregion. The $m\ge\tfrac52$
-families may carry further growing $k=2$ modes, so their rates are lower bounds. $\mathrm{Re}\,\chi>0$ is co-rotation in the Dirac
-phase convention (Sec.~\ref{sec:conventions}). We found no published stability analysis of spinning Dirac stars to compare with.
+\emph{A numerical trap.} The Dirac equation couples degree $l$ of the upper spinor components to $l\pm1$ of the lower ones. If the angular basis ends with a harmonic of the upper components, this harmonic has no partner and produces a dense ladder of false real modes throughout
+$|\chi|<\mu-\omega$. They are recognised by a dependence of their spacing on the radial grid. They filled half of the sectors in our first search of $m=\tfrac12$. The basis now always ends with the lower components (\texttt{followL.py}). Data: \texttt{data/dirac\_energy\_1227/}.
 
-\subsection{Other sectors}
-For $m=\tfrac12$, $k=1$ was searched at $\omega=0.810$ and $0.718$ for $|\mathrm{Re}\,\chi|\lesssim0.2$. The only growing solutions are the translation pair (gauge misfit $\le0.002$).
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/dirac_energy.pdf}
+\caption{Frequencies and energy sign of the modes found next to twelve shifts per sector. Left: eight stars of the Dirac $m=\tfrac12$ family (dotted: $M_{\max}$). Right: the $m=\tfrac32$ star used as a control.}\label{fig:dirac_slow}
+\end{figure}
 
-For higher $m$, two stars were searched (undamped, Krylov sweeps at three or four shifts with $\mathrm{Re}\,\chi>0$, up to $0.12$ for $k=1$ and $0.24$--$0.30$ for $k\ge3$). The $k=1$ sector grows in both: $0.1143+0.0322i$ for $m=\tfrac32$ at $\omega=0.75$ and
-$0.0906+0.0309i$ for $m=\tfrac52$ at $\omega=0.70$. A $k=3$ mode grows for $m=\tfrac52$ ($0.1812+0.0322i$) and not for $m=\tfrac32$, and no $k=4$ mode grows for $m=\tfrac52$. At $m=\tfrac52$ both are faster than the
-bar mode ($0.0236$). In both stars the growing sectors are thus $1\le k\le m+\tfrac12$, against $1\le k\le m+1$ for mini and quartic stars.
+
+All families with $m\ge\tfrac32$ were traced with 40 to 130 stars per branch (26--27 December, 28 branches, Fig.~\ref{fig:dirac_dense}). With $\ell=m-\tfrac12$:
+\begin{itemize}
+\item every sector $1\le k\le\ell$ grows over the whole traced range, except $k=2$ of $m=\tfrac52$. So does $k=\ell+1$ for $m=\tfrac32$, $\tfrac52$ and $\tfrac72$. This is the pattern of the Newtonian limit (Sec.~\ref{sec:weak_field});
+\item other sectors switch on at a finite $\mu-\omega$: $k=5$ of $m=\tfrac92$ at $\omega=0.99$, $k=6$ of $m=\tfrac{11}2$ at $0.94$, $k=5$ of $m=\tfrac72$ at $\omega=0.71$, $k=6$ and $7$ of $m=\tfrac92$ at $0.74$ and $0.59$, $k=4$ of $m=\tfrac52$ at $0.65$, $k=7$ and $8$ of $m=\tfrac{11}2$ at $0.75$ and $0.63$. The highest growing sector found is thus $k=\ell+1$ for $m=\tfrac32$, $\ell+2$ for $m=\tfrac52$ and $\tfrac72$ and $\ell+3$ for $m=\tfrac92$ and $\tfrac{11}2$;
+\item from $m=\tfrac52$ on there are two growing $k=2$ modes. The faster one, not in the earlier table for $m=\tfrac52$ and $\tfrac72$, grows below $\omega=0.93$ for $m=\tfrac52$ and at every star for $m\ge\tfrac72$. The slower one grows below $0.973$, $0.87$, $0.83$ and $0.80$ for $m=\tfrac52$ to $\tfrac{11}2$;
+\item the fastest mode is $k=2$ for $m=\tfrac32$ ($\mathrm{Im}\,\chi=0.0504$ at $\omega=0.618$), $k=3$ for $m=\tfrac52$ ($0.0362$ at $0.61$), $k=4$ for $m=\tfrac72$ ($0.0323$ at $0.60$, with $k=3$ at $0.0320$), $k=4$ for $m=\tfrac92$ ($0.0325$ at $0.63$) and $k=5$ for $m=\tfrac{11}2$ ($0.0318$ at $0.63$). These peaks lie at $\omega=0.60$--$0.63$;
+\item towards the compact end the rates fall, to $0.003$--$0.02$ at the last resolved stars. For $m=\tfrac32$ they keep falling past $\omega_{\min}=0.513$: at $\omega=0.527^{\rm u}$ and $J/M^2=0.9997$ the $k=2$ mode is at $0.690+0.004i$.
+\end{itemize}
+Interpolated to round $\omega$ (before $\omega_{\min}$), where the faster $k=2$ mode is listed first:
+\begin{center}\small
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{0.80\textwidth}}
+\toprule
+$m$ & $k$ & $\omega$: $\chi$\\
+\midrule
+$\tfrac{3}2$ & 1 & 0.99:~\mbox{$0.0043+0.0009i$}; 0.95:~\mbox{$0.0217+0.0052i$}; 0.90:~\mbox{$0.0438+0.0113i$}; 0.85:~\mbox{$0.0665+0.0180i$}; 0.80:~\mbox{$0.0899+0.0251i$}; 0.75:~\mbox{$0.1143+0.0322i$}; 0.70:~\mbox{$0.1400+0.0386i$}; 0.65:~\mbox{$0.1676+0.0434i$}; 0.60:~\mbox{$0.1986+0.0449i$}; 0.55:~\mbox{$0.2370+0.0392i$}; 0.52:~\mbox{$0.2754+0.0248i$}\\[2pt]
+$\tfrac{3}2$ & 2 & 0.99:~\mbox{$0.0029+0.0014i$}; 0.95:~\mbox{$0.0162+0.0073i$}; 0.90:~\mbox{$0.0368+0.0153i$}; 0.85:~\mbox{$0.0627+0.0236i$}; 0.80:~\mbox{$0.0951+0.0317i$}; 0.75:~\mbox{$0.1353+0.0389i$}; 0.70:~\mbox{$0.1854+0.0448i$}; 0.65:~\mbox{$0.2471+0.0492i$}; 0.60:~\mbox{$0.3234+0.0501i$}; 0.55:~\mbox{$0.4251+0.0434i$}; 0.52:~\mbox{$0.5256+0.0294i$}\\[2pt]
+$\tfrac{5}2$ & 1 & 0.99:~\mbox{$0.0031+0.0010i$}; 0.95:~\mbox{$0.0156+0.0052i$}; 0.90:~\mbox{$0.0311+0.0107i$}; 0.85:~\mbox{$0.0463+0.0164i$}; 0.80:~\mbox{$0.0613+0.0219i$}; 0.75:~\mbox{$0.0761+0.0268i$}; 0.70:~\mbox{$0.0906+0.0309i$}; 0.65:~\mbox{$0.1049+0.0336i$}; 0.60:~\mbox{$0.1187+0.0343i$}; 0.55:~\mbox{$0.1321+0.0323i$}; 0.52:~\mbox{$0.1398+0.0292i$}; 0.50:~\mbox{$0.1448+0.0263i$}; 0.45:~\mbox{$0.1572+0.0143i$}\\[2pt]
+$\tfrac{5}2$ & 2 & 0.99:~$0.0032$; 0.95:~$0.0182$; 0.90:~\mbox{$0.0423+0.0035i$}; 0.85:~\mbox{$0.0653+0.0092i$}; 0.80:~\mbox{$0.0894+0.0151i$}; 0.75:~\mbox{$0.1147+0.0209i$}; 0.70:~\mbox{$0.1413+0.0259i$}; 0.65:~\mbox{$0.1693+0.0296i$}; 0.60:~\mbox{$0.1987+0.0313i$}; 0.55:~\mbox{$0.2299+0.0299i$}; 0.52:~\mbox{$0.2496+0.0270i$}; 0.50:~\mbox{$0.2634+0.0240i$}; 0.45:~\mbox{$0.3020+0.0124i$}\\[2pt]
+$\tfrac{5}2$ & 2 & 0.99:~$0.0019$; 0.95:~\mbox{$0.0115+0.0018i$}; 0.90:~\mbox{$0.0247+0.0059i$}; 0.85:~\mbox{$0.0401+0.0106i$}; 0.80:~\mbox{$0.0581+0.0155i$}; 0.75:~\mbox{$0.0790+0.0200i$}; 0.70:~\mbox{$0.1031+0.0236i$}; 0.65:~\mbox{$0.1308+0.0258i$}; 0.60:~\mbox{$0.1626+0.0260i$}; 0.55:~\mbox{$0.1989+0.0235i$}; 0.52:~\mbox{$0.2230+0.0207i$}; 0.50:~\mbox{$0.2409+0.0179i$}; 0.45:~\mbox{$0.2906+0.0088i$}\\[2pt]
+$\tfrac{5}2$ & 3 & 0.99:~\mbox{$0.0038+0.0010i$}; 0.95:~\mbox{$0.0204+0.0053i$}; 0.90:~\mbox{$0.0443+0.0111i$}; 0.85:~\mbox{$0.0720+0.0172i$}; 0.80:~\mbox{$0.1039+0.0229i$}; 0.75:~\mbox{$0.1403+0.0280i$}; 0.70:~\mbox{$0.1812+0.0322i$}; 0.65:~\mbox{$0.2263+0.0353i$}; 0.60:~\mbox{$0.2753+0.0362i$}; 0.55:~\mbox{$0.3282+0.0339i$}; 0.52:~\mbox{$0.3619+0.0304i$}; 0.50:~\mbox{$0.3852+0.0271i$}; 0.45:~\mbox{$0.4483+0.0142i$}\\[2pt]
+$\tfrac{5}2$ & 4 & 0.65:~$0.2615$; 0.60:~\mbox{$0.3397+0.0113i$}; 0.55:~\mbox{$0.4178+0.0179i$}; 0.52:~\mbox{$0.4668+0.0191i$}; 0.50:~\mbox{$0.5008+0.0188i$}\\[2pt]
+$\tfrac{7}2$ & 1 & 0.99:~\mbox{$0.0025+0.0009i$}; 0.95:~\mbox{$0.0121+0.0047i$}; 0.90:~\mbox{$0.0239+0.0094i$}; 0.85:~\mbox{$0.0353+0.0140i$}; 0.80:~\mbox{$0.0463+0.0183i$}; 0.75:~\mbox{$0.0569+0.0220i$}; 0.70:~\mbox{$0.0670+0.0248i$}; 0.65:~\mbox{$0.0764+0.0266i$}; 0.60:~\mbox{$0.0851+0.0269i$}; 0.55:~\mbox{$0.0929+0.0253i$}; 0.52:~\mbox{$0.0971+0.0234i$}; 0.50:~\mbox{$0.0995+0.0216i$}; 0.45:~\mbox{$0.1047+0.0151i$}; 0.42:~\mbox{$0.1068+0.0097i$}\\[2pt]
+$\tfrac{7}2$ & 2 & 0.99:~\mbox{$0.0026+0.0004i$}; 0.95:~\mbox{$0.0156+0.0017i$}; 0.90:~\mbox{$0.0327+0.0063i$}; 0.85:~\mbox{$0.0502+0.0113i$}; 0.80:~\mbox{$0.0681+0.0163i$}; 0.75:~\mbox{$0.0864+0.0209i$}; 0.70:~\mbox{$0.1049+0.0247i$}; 0.65:~\mbox{$0.1236+0.0273i$}; 0.60:~\mbox{$0.1423+0.0282i$}; 0.55:~\mbox{$0.1608+0.0269i$}; 0.52:~\mbox{$0.1716+0.0249i$}; 0.50:~\mbox{$0.1787+0.0230i$}; 0.45:~\mbox{$0.1958+0.0161i$}; 0.42:~\mbox{$0.2028+0.0102i$}\\[2pt]
+$\tfrac{7}2$ & 2 & 0.99:~$0.0010$; 0.95:~$0.0062$; 0.90:~$0.0154$; 0.85:~\mbox{$0.0294+0.0028i$}; 0.80:~\mbox{$0.0417+0.0075i$}; 0.75:~\mbox{$0.0554+0.0113i$}; 0.70:~\mbox{$0.0710+0.0146i$}; 0.65:~\mbox{$0.0883+0.0170i$}; 0.60:~\mbox{$0.1078+0.0184i$}; 0.55:~\mbox{$0.1290+0.0177i$}; 0.52:~\mbox{$0.1432+0.0169i$}; 0.50:~\mbox{$0.1525+0.0158i$}; 0.45:~\mbox{$0.1784+0.0114i$}\\[2pt]
+$\tfrac{7}2$ & 3 & 0.99:~\mbox{$0.0035+0.0012i$}; 0.95:~\mbox{$0.0182+0.0061i$}; 0.90:~\mbox{$0.0383+0.0119i$}; 0.85:~\mbox{$0.0603+0.0173i$}; 0.80:~\mbox{$0.0843+0.0222i$}; 0.75:~\mbox{$0.1101+0.0263i$}; 0.70:~\mbox{$0.1377+0.0295i$}; 0.65:~\mbox{$0.1667+0.0315i$}; 0.60:~\mbox{$0.1966+0.0318i$}; 0.55:~\mbox{$0.2269+0.0300i$}; 0.52:~\mbox{$0.2451+0.0276i$}; 0.50:~\mbox{$0.2571+0.0253i$}; 0.45:~\mbox{$0.2869+0.0172i$}; 0.42:~\mbox{$0.3043+0.0107i$}\\[2pt]
+$\tfrac{7}2$ & 4 & 0.99:~\mbox{$0.0042+0.0006i$}; 0.95:~\mbox{$0.0220+0.0039i$}; 0.90:~\mbox{$0.0469+0.0089i$}; 0.85:~\mbox{$0.0748+0.0143i$}; 0.80:~\mbox{$0.1056+0.0196i$}; 0.75:~\mbox{$0.1394+0.0245i$}; 0.70:~\mbox{$0.1758+0.0285i$}; 0.65:~\mbox{$0.2145+0.0313i$}; 0.60:~\mbox{$0.2549+0.0323i$}; 0.55:~\mbox{$0.2963+0.0307i$}; 0.52:~\mbox{$0.3215+0.0284i$}; 0.50:~\mbox{$0.3382+0.0261i$}; 0.45:~\mbox{$0.3797+0.0180i$}; 0.42:~\mbox{$0.4039+0.0115i$}\\[2pt]
+$\tfrac{7}2$ & 5 & 0.99:~$0.0024$; 0.95:~$0.0146$; 0.90:~$0.0362$; 0.85:~$0.0652$; 0.80:~$0.1017$; 0.75:~$0.1465$; 0.70:~\mbox{$0.2050+0.0051i$}; 0.65:~\mbox{$0.2550+0.0149i$}; 0.60:~\mbox{$0.3079+0.0209i$}; 0.55:~\mbox{$0.3623+0.0234i$}; 0.52:~\mbox{$0.3952+0.0231i$}; 0.50:~\mbox{$0.4172+0.0221i$}; 0.45:~\mbox{$0.4716+0.0163i$}; 0.42:~\mbox{$0.5041+0.0097i$}\\[2pt]
+\bottomrule
+\end{tabular}
+
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{0.80\textwidth}}
+\toprule
+$m$ & $k$ & $\omega$: $\chi$\\
+\midrule
+$\tfrac{9}2$ & 1 & 0.99:~\mbox{$0.0020+0.0008i$}; 0.95:~\mbox{$0.0099+0.0041i$}; 0.90:~\mbox{$0.0194+0.0082i$}; 0.85:~\mbox{$0.0285+0.0120i$}; 0.80:~\mbox{$0.0372+0.0155i$}; 0.75:~\mbox{$0.0454+0.0184i$}; 0.70:~\mbox{$0.0531+0.0206i$}; 0.65:~\mbox{$0.0602+0.0218i$}; 0.60:~\mbox{$0.0665+0.0219i$}; 0.55:~\mbox{$0.0718+0.0207i$}; 0.52:~\mbox{$0.0746+0.0193i$}; 0.50:~\mbox{$0.0761+0.0180i$}; 0.45:~\mbox{$0.0791+0.0134i$}; 0.42:~\mbox{$0.0802+0.0097i$}; 0.40:~\mbox{$0.0804+0.0071i$}\\[2pt]
+$\tfrac{9}2$ & 2 & 0.99:~\mbox{$0.0023+0.0005i$}; 0.95:~\mbox{$0.0127+0.0029i$}; 0.90:~\mbox{$0.0264+0.0069i$}; 0.85:~\mbox{$0.0405+0.0112i$}; 0.80:~\mbox{$0.0546+0.0155i$}; 0.75:~\mbox{$0.0688+0.0192i$}; 0.70:~\mbox{$0.0829+0.0222i$}; 0.65:~\mbox{$0.0968+0.0240i$}; 0.60:~\mbox{$0.1103+0.0245i$}; 0.55:~\mbox{$0.1232+0.0233i$}; 0.52:~\mbox{$0.1305+0.0216i$}; 0.50:~\mbox{$0.1352+0.0202i$}; 0.45:~\mbox{$0.1458+0.0151i$}; 0.42:~\mbox{$0.1512+0.0112i$}; 0.40:~\mbox{$0.1539+0.0077i$}\\[2pt]
+$\tfrac{9}2$ & 2 & 0.99:~$0.0007$; 0.95:~$0.0043$; 0.90:~$0.0106$; 0.85:~\mbox{$0.0192+0.0001i$}; 0.80:~\mbox{$0.0317+0.0020i$}; 0.75:~\mbox{$0.0425+0.0064i$}; 0.70:~\mbox{$0.0538+0.0096i$}; 0.65:~\mbox{$0.0664+0.0119i$}; 0.60:~\mbox{$0.0799+0.0131i$}; 0.55:~\mbox{$0.0952+0.0140i$}; 0.52:~\mbox{$0.1042+0.0135i$}; 0.50:~\mbox{$0.1108+0.0125i$}; 0.45:~\mbox{$0.1282+0.0106i$}; 0.42:~\mbox{$0.1374+0.0062i$}; 0.40:~\mbox{$0.1461+0.0059i$}\\[2pt]
+$\tfrac{9}2$ & 3 & 0.99:~\mbox{$0.0030+0.0013i$}; 0.95:~\mbox{$0.0155+0.0062i$}; 0.90:~\mbox{$0.0321+0.0120i$}; 0.85:~\mbox{$0.0499+0.0172i$}; 0.80:~\mbox{$0.0688+0.0217i$}; 0.75:~\mbox{$0.0887+0.0253i$}; 0.70:~\mbox{$0.1093+0.0279i$}; 0.65:~\mbox{$0.1305+0.0292i$}; 0.60:~\mbox{$0.1518+0.0290i$}; 0.55:~\mbox{$0.1729+0.0269i$}; 0.52:~\mbox{$0.1853+0.0248i$}; 0.50:~\mbox{$0.1933+0.0230i$}; 0.45:~\mbox{$0.2123+0.0168i$}; 0.42:~\mbox{$0.2229+0.0120i$}; 0.40:~\mbox{$0.2293+0.0084i$}\\[2pt]
+$\tfrac{9}2$ & 4 & 0.99:~\mbox{$0.0038+0.0012i$}; 0.95:~\mbox{$0.0197+0.0061i$}; 0.90:~\mbox{$0.0410+0.0122i$}; 0.85:~\mbox{$0.0640+0.0179i$}; 0.80:~\mbox{$0.0885+0.0231i$}; 0.75:~\mbox{$0.1144+0.0274i$}; 0.70:~\mbox{$0.1414+0.0305i$}; 0.65:~\mbox{$0.1693+0.0322i$}; 0.60:~\mbox{$0.1977+0.0322i$}; 0.55:~\mbox{$0.2260+0.0300i$}; 0.52:~\mbox{$0.2428+0.0277i$}; 0.50:~\mbox{$0.2537+0.0256i$}; 0.45:~\mbox{$0.2801+0.0187i$}; 0.42:~\mbox{$0.2948+0.0136i$}; 0.40:~\mbox{$0.3035+0.0099i$}\\[2pt]
+$\tfrac{9}2$ & 5 & 0.99:~\mbox{$0.0044+0.0001i$}; 0.95:~\mbox{$0.0229+0.0026i$}; 0.90:~\mbox{$0.0482+0.0072i$}; 0.85:~\mbox{$0.0760+0.0125i$}; 0.80:~\mbox{$0.1060+0.0179i$}; 0.75:~\mbox{$0.1381+0.0229i$}; 0.70:~\mbox{$0.1720+0.0271i$}; 0.65:~\mbox{$0.2072+0.0299i$}; 0.60:~\mbox{$0.2431+0.0308i$}; 0.55:~\mbox{$0.2792+0.0296i$}; 0.52:~\mbox{$0.3005+0.0276i$}; 0.50:~\mbox{$0.3146+0.0257i$}; 0.45:~\mbox{$0.3484+0.0190i$}; 0.42:~\mbox{$0.3675+0.0136i$}; 0.40:~\mbox{$0.3796+0.0096i$}\\[2pt]
+$\tfrac{9}2$ & 6 & 0.95:~$0.0168$; 0.90:~$0.0400$; 0.85:~$0.0696$; 0.80:~$0.1059$; 0.75:~$0.1506$; 0.70:~\mbox{$0.1986+0.0122i$}; 0.65:~\mbox{$0.2419+0.0193i$}; 0.60:~\mbox{$0.2863+0.0236i$}; 0.55:~\mbox{$0.3308+0.0251i$}; 0.52:~\mbox{$0.3572+0.0244i$}; 0.50:~\mbox{$0.3745+0.0233i$}; 0.45:~\mbox{$0.4163+0.0181i$}; 0.42:~\mbox{$0.4398+0.0136i$}\\[2pt]
+$\tfrac{9}2$ & 7 & 0.65:~$0.2520$; 0.60:~\mbox{$0.3166+0.0001i$}; 0.55:~\mbox{$0.3799+0.0124i$}; 0.52:~\mbox{$0.4122+0.0159i$}; 0.50:~\mbox{$0.4332+0.0167i$}; 0.45:~\mbox{$0.4837+0.0150i$}; 0.42:~\mbox{$0.5118+0.0110i$}; 0.40:~\mbox{$0.5301+0.0082i$}\\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{0.80\textwidth}}
+\toprule
+$m$ & $k$ & $\omega$: $\chi$\\
+\midrule
+$\tfrac{11}2$ & 1 & 0.95:~\mbox{$0.0083+0.0037i$}; 0.90:~\mbox{$0.0163+0.0072i$}; 0.85:~\mbox{$0.0239+0.0105i$}; 0.80:~\mbox{$0.0311+0.0133i$}; 0.75:~\mbox{$0.0379+0.0157i$}; 0.70:~\mbox{$0.0441+0.0175i$}; 0.65:~\mbox{$0.0497+0.0184i$}; 0.60:~\mbox{$0.0546+0.0185i$}; 0.55:~\mbox{$0.0586+0.0175i$}; 0.52:~\mbox{$0.0606+0.0163i$}; 0.50:~\mbox{$0.0617+0.0154i$}; 0.45:~\mbox{$0.0637+0.0118i$}; 0.42:~\mbox{$0.0643+0.0089i$}; 0.40:~\mbox{$0.0642+0.0068i$}; 0.38:~\mbox{$0.0630+0.0057i$}\\[2pt]
+$\tfrac{11}2$ & 2 & 0.99:~\mbox{$0.0020+0.0006i$}; 0.95:~\mbox{$0.0107+0.0031i$}; 0.90:~\mbox{$0.0222+0.0068i$}; 0.85:~\mbox{$0.0338+0.0107i$}; 0.80:~\mbox{$0.0455+0.0143i$}; 0.75:~\mbox{$0.0570+0.0174i$}; 0.70:~\mbox{$0.0684+0.0198i$}; 0.65:~\mbox{$0.0794+0.0212i$}; 0.60:~\mbox{$0.0899+0.0214i$}; 0.55:~\mbox{$0.0997+0.0204i$}; 0.52:~\mbox{$0.1051+0.0191i$}; 0.50:~\mbox{$0.1085+0.0179i$}; 0.45:~\mbox{$0.1160+0.0140i$}; 0.42:~\mbox{$0.1192+0.0116i$}\\[2pt]
+$\tfrac{11}2$ & 2 & 0.95:~$0.0033$; 0.90:~$0.0081$; 0.85:~$0.0145$; 0.80:~\mbox{$0.0231+0.0002i$}; 0.75:~\mbox{$0.0339+0.0032i$}; 0.70:~\mbox{$0.0431+0.0066i$}; 0.65:~\mbox{$0.0526+0.0088i$}; 0.60:~\mbox{$0.0629+0.0106i$}; 0.55:~\mbox{$0.0746+0.0105i$}; 0.52:~\mbox{$0.0823+0.0109i$}; 0.50:~\mbox{$0.0870+0.0111i$}; 0.45:~\mbox{$0.0996+0.0088i$}; 0.42:~\mbox{$0.1083+0.0087i$}; 0.40:~\mbox{$0.1153+0.0071i$}\\[2pt]
+$\tfrac{11}2$ & 3 & 0.99:~\mbox{$0.0026+0.0012i$}; 0.95:~\mbox{$0.0133+0.0060i$}; 0.90:~\mbox{$0.0274+0.0115i$}; 0.85:~\mbox{$0.0423+0.0164i$}; 0.80:~\mbox{$0.0578+0.0205i$}; 0.75:~\mbox{$0.0738+0.0237i$}; 0.70:~\mbox{$0.0902+0.0258i$}; 0.65:~\mbox{$0.1068+0.0267i$}; 0.60:~\mbox{$0.1232+0.0262i$}; 0.55:~\mbox{$0.1393+0.0243i$}; 0.52:~\mbox{$0.1485+0.0224i$}; 0.50:~\mbox{$0.1545+0.0208i$}; 0.45:~\mbox{$0.1683+0.0155i$}; 0.42:~\mbox{$0.1757+0.0115i$}; 0.40:~\mbox{$0.1799+0.0085i$}; 0.38:~\mbox{$0.1832+0.0066i$}\\[2pt]
+$\tfrac{11}2$ & 4 & 0.95:~\mbox{$0.0171+0.0066i$}; 0.90:~\mbox{$0.0354+0.0128i$}; 0.85:~\mbox{$0.0546+0.0185i$}; 0.80:~\mbox{$0.0747+0.0233i$}; 0.75:~\mbox{$0.0956+0.0271i$}; 0.70:~\mbox{$0.1170+0.0297i$}; 0.65:~\mbox{$0.1388+0.0309i$}; 0.60:~\mbox{$0.1605+0.0304i$}; 0.55:~\mbox{$0.1819+0.0282i$}; 0.52:~\mbox{$0.1943+0.0259i$}; 0.50:~\mbox{$0.2024+0.0241i$}; 0.45:~\mbox{$0.2214+0.0182i$}\\[2pt]
+$\tfrac{11}2$ & 5 & 0.95:~\mbox{$0.0206+0.0057i$}; 0.90:~\mbox{$0.0428+0.0115i$}; 0.85:~\mbox{$0.0663+0.0172i$}; 0.80:~\mbox{$0.0911+0.0223i$}; 0.75:~\mbox{$0.1170+0.0267i$}; 0.70:~\mbox{$0.1437+0.0298i$}; 0.65:~\mbox{$0.1710+0.0316i$}; 0.60:~\mbox{$0.1983+0.0315i$}; 0.55:~\mbox{$0.2252+0.0296i$}; 0.52:~\mbox{$0.2410+0.0274i$}; 0.50:~\mbox{$0.2512+0.0255i$}; 0.45:~\mbox{$0.2755+0.0191i$}\\[2pt]
+$\tfrac{11}2$ & 6 & 0.90:~\mbox{$0.0490+0.0055i$}; 0.85:~\mbox{$0.0766+0.0110i$}; 0.80:~\mbox{$0.1061+0.0167i$}; 0.75:~\mbox{$0.1371+0.0218i$}; 0.70:~\mbox{$0.1693+0.0261i$}; 0.65:~\mbox{$0.2022+0.0289i$}; 0.60:~\mbox{$0.2354+0.0300i$}; 0.55:~\mbox{$0.2682+0.0289i$}; 0.52:~\mbox{$0.2873+0.0271i$}; 0.50:~\mbox{$0.2998+0.0255i$}\\[2pt]
+$\tfrac{11}2$ & 7 & 0.95:~$0.0178$; 0.90:~$0.0416$; 0.85:~$0.0712$; 0.80:~$0.1071$; 0.75:~\mbox{$0.1543+0.0021i$}; 0.70:~\mbox{$0.1929+0.0150i$}; 0.65:~\mbox{$0.2319+0.0212i$}; 0.60:~\mbox{$0.2713+0.0248i$}; 0.55:~\mbox{$0.3103+0.0257i$}; 0.52:~\mbox{$0.3332+0.0249i$}; 0.50:~\mbox{$0.3480+0.0237i$}\\[2pt]
+$\tfrac{11}2$ & 8 & 0.65:~$0.2469$; 0.60:~\mbox{$0.3056+0.0114i$}; 0.55:~\mbox{$0.3515+0.0184i$}; 0.52:~\mbox{$0.3782+0.0199i$}; 0.50:~\mbox{$0.3956+0.0199i$}; 0.45:~\mbox{$0.4367+0.0174i$}\\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/dirac_dense.pdf}
+\caption{Oscillation modes of the Dirac $m=\tfrac32$--$\tfrac{11}2$ families, coloured by $k$. Top: $|\mathrm{Re}\,\chi|$. Bottom: growth rates. The grey curve in the first lower panel is the radial instability of $m=\tfrac32$ past $M_{\max}$ ($\omega=0.618$).
+Curves end where a branch is lost or where two grids disagree.}\label{fig:dirac_dense}
+\end{figure}
+
+\paragraph{Runs and accuracy.} Undamped sixth-order runs with the truncated angular basis ($14+2\ell$ to $18+2\ell$ functions), $N_s=70$--$120$ and an outer radius from $700$ in diffuse stars down to $25$--$40$ in compact ones; each star was solved from the eigenvector of its neighbour.
+A second grid with more clustering and more functions changes the growth rates of $m=\tfrac52$, $k\le3$ at $\omega=0.43$ by up to $10\%$ and those of $m=\tfrac72$, $k=1$, $2$, $3$ and $5$ at $\omega=0.41$--$0.43$ by up to $5\%$; those of $m=\tfrac92$, $k=1$, $2$, $3$, $5$ and $7$ at $\omega=0.40$--$0.42$ change by at most $2\%$. $\mathrm{Re}\,\chi$ changes by at most $0.3\%$. The exception is $k=4$ of $m=\tfrac52$: near $\omega=0.45$ its rate is known
+to a factor of two. Searches for further sectors on compact stars ($\omega=0.57$, up to $k=\ell+3$) gave the high-$k$ modes above. Two further candidates of $m=\tfrac{11}2$ at $\omega=0.569$, $0.434+0.022i$ ($k=8$) and $0.439+0.021i$ ($k=9$), lie above $\mu-\omega$; their rates change to $0.016$ and $0.014$ when the outer radius goes from $45$ to $70$, so they are left out. At $\omega\approx0.45$ the spectra of high $k$ are crowded with modes that the grids do not resolve, so additional weak instabilities cannot be ruled out there.
+
+The compact $m=\tfrac32$ stars need a strongly clustered radial grid: at $\omega=0.515$ the $k=2$ rate is $0.019$ with $b=6.5$ and $0.017$ with $b=8.5$. We found no published stability analysis of spinning Dirac stars to compare with. $\mathrm{Re}\,\chi>0$ is co-rotation in the Dirac phase convention (Sec.~\ref{sec:conventions}).
 
 \FloatBarrier
 \section{Dipolar stars}\label{sec:dipolar}
@@ -1900,8 +2013,8 @@ $3\times10^{-6}$ are drawn at that floor.}
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} the $m=1$ fundamental between $\omega=0.154$ and $M_{\max}$, which needs a constraint-preserving outer boundary or much larger grids; $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; converged $k=2$ rates for $m=4$ below $\omega=0.16$ and any for $m=5$, $6$ below $0.25$; $k=1$, $k\ge3$ for $m\ge3$ at other stars than $m=3$, $\omega=0.143$ (Sec.~\ref{sec:solitonic_low}); for $m=2$, whether the slow $k=1$ mode crosses zero at small $\sigma_0$ (Sec.~\ref{sec:small_sigma}).
-\item \emph{Proca:} whether the growth rates of $m=2$--$6$ vanish where the families end; the weakly growing second $k=2$ mode of $m=2$; how far the sequence of high-$k$ onsets ($k\ge m+1$) continues towards the end of each family; $k\ne0$ for $m=1$ between and below the few stars searched.
-\item \emph{Dirac:} sectors other than $k=0$, $2$ along the families (single stars only so far).
+\item \emph{Proca:} whether the growth rates of $m=2$--$6$ vanish where the families end; the weakly growing second $k=2$ mode of $m=2$; how far the sequence of high-$k$ onsets ($k\ge m+1$) continues towards the end of each family; for $m=1$, converged rates of the resonances below $\omega=0.6$ (larger outer boundaries), and the outcome of the slow growth.
+\item \emph{Dirac:} a second search of $m\ge\tfrac32$ families for slow modes of negative energy (one star done); $k=0$ for $m\ge\tfrac52$ closer to the extremal end than $\omega\approx0.43$--$0.46$, where the grids lose the mode; high $k$ at $\omega\lesssim0.45$.
 \item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$.
 \end{itemize}
 
@@ -3986,7 +4099,7 @@ Values: \texttt{data/solitonic\_1223\_k2.csv}, every growing mode on every grid;
 
 \subsubsection{The quartic stars of Siemonsen and East (26 December)}\label{sec:h_se}
 Their potential, $V=\mu^2|\Phi|^2+\lambda|\Phi|^4$ with $S=\int\sqrt{-g}\,[R/16\pi-|\nabla\Phi|^2-V]$, is normalised as in the solver. The quartic stars they evolved all have $m=1$ and $\omega=0.897$, and only $\lambda=500$ showed no growth,
-over $1.35\times10^4M$. The solver gives $M=1.619$ and $J/M^2=0.642$ for it, against $1.62$ and $0.64$; its $C^K=0.083$ and $C^Q=0.082$ are $5$--$8\%$ above their $0.077$ and $0.078$, a difference we have not traced. The even modes with $k=1$ and $2$ along this sequence are (outer boundary $R=250$, for $\lambda=200$--$500$ up to $600$, and $2000$ for $k=2$ at $\lambda=500$)
+over $1.35\times10^4M$. The solver gives $M=1.619$ and $J/M^2=0.642$ for it, against $1.62$ and $0.64$; its $C^K=0.083$ and $C^Q=0.082$ are $5$--$8\%$ above their $0.077$ and $0.078$. The definitions are the same, and a separate integration of the profile gives $0.0830$ and $0.0821$ as well. Their solitonic star with $\sigma_0=0.05$, $\omega=0.303$ is also low, by $3\%$ ($0.169$ and $0.140$ against $0.174$ and $0.144$), while $M$ (where given) and $J/M^2$ agree. The radius is sensitive in a diffuse star: finding $99.5\%$ of the mass instead of $99\%$ would lower $C^K$ to $0.078$. The origin on their side is not known. The even modes with $k=1$ and $2$ along this sequence are (outer boundary $R=250$, for $\lambda=200$--$500$ up to $600$, and $2000$ for $k=2$ at $\lambda=500$)
 \begin{center}\small
 \begin{tabular}{lllll}
 \toprule

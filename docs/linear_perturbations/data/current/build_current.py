@@ -252,6 +252,22 @@ for r in rd(KP3):
     k = int(r['k'])
     br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2'}.get(r['branch'], 'a')
     put('proca', '', int(r['m']), k, 1, br, r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP3, '', 'phi_max=%.6f' % float(r['phi_max']))
+# Dirac m = 3/2-11/2: dense families of 26-27 December (k = 0 to l + 3), replacing every older value
+KD3 = 'k_dense_1226_dirac/dirac_dense.csv'
+rows = [q for q in rows if not (q['matter'] == 'dirac' and str(q['m']) != '1/2')]
+for r in rd(KD3):
+    k = int(r['k'])
+    br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2', 'k2': 'bar'}.get(r['branch'], 'a')
+    past = r['m'] == '3/2' and int(r['s']) > 72             # past omega_min
+    put('dirac', '', r['m'], k, 1, br + ('_past_min' if past else ''), r['omega'], r['chi_re'], r['chi_im'] if k or r['chi_re'] == '0' else 0., KD3, 'u' if past else '',
+        'phi_max=%.6f' % float(r['phi_max']))
+# Proca m = 1, k = 2: modes that grow by gravitational-wave emission (26 December). Rates below 1e-9 are unresolved here; see im_flux in the source table
+KP1 = 'proca_m1_slow_modes_1226/proca_m1_slow_modes.csv'
+seen = set()
+for r in rd(KP1):
+    if r['source'] == 'trace' and (r['branch'], r['omega'][:8]) not in seen:
+        seen.add((r['branch'], r['omega'][:8]))
+        put('proca', '', 1, 2, 1, 'gw_driven' + ('2' if r['branch'] == 'k2_second' else ''), r['omega'], r['chi_re'], r['chi_im'], KP1)
 # weak-field stars of 26 December (scalar m = 1-5, Dirac 1/2-11/2, Proca 2-6 at omega > 0.95): new solutions only, as their own branch
 WF = 'weak_field_1226/weak_field_points.csv'
 for r in rd(WF):

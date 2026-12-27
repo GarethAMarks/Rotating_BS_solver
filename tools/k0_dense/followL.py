@@ -34,6 +34,16 @@ def project(P, A, Lmax):
     return tuple((L @ a.tocsr() @ C).tocsr() for a in A), C
 
 
+def dirac_lmax(P, L):
+    """The Dirac equation couples degree l of the two upper components to l +- 1 of the lower ones. If the highest degree kept belongs
+    to the upper components, that harmonic has no partner and gives a dense ladder of false real modes (each sits on one sphere, at the
+    local rest energy, and moves with the radial grid) all over |chi| < mu - omega, which hides the physical modes from a search.
+    Return L or L + 1 so that the highest degree belongs to the lower components."""
+    from rot_modes_dirac import UP0
+    ls = P.G.basis(P.w_n[UP0], P.w_pe[UP0])[0]
+    return L + 1 if (int(ls[0]) - L) % 2 == 0 else L
+
+
 _load = follow.load
 
 
@@ -41,7 +51,7 @@ def load(bg, G, k, matrices=True):
     P, A = _load(bg, G, k, matrices)
     if A is None or not LM:
         return P, A
-    A, C = project(P, A, LM)
+    A, C = project(P, A, dirac_lmax(P, LM) if P.nu == 18 and os.environ.get('LPAIR', '1') == '1' else LM)
     lift = P.to_physical
     P.to_physical = lambda W: lift(C @ W)
     return P, A
