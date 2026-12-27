@@ -643,7 +643,7 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
 \item Non-axisymmetric instability is the rule. The exceptions are the
   lowest-$m$ vector and spinor families, Proca $m=1$ and Dirac $m=\tfrac12$, whose matter is not toroidal. Neither has a dynamical instability
   in dilute stars, but Proca $m=1$ grows slowly by gravitational-wave emission, at a rate that reaches $10^{-3}$ near $M_{\max}$ (Sec.~\ref{sec:proca}, Fig.~\ref{fig:proca_m1_slow}).
-  For Dirac $m=\tfrac12$ no growth above about $10^{-6}$ was found (Sec.~\ref{sec:dirac_k}). Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
+  Dirac $m=\tfrac12$ has no mode of negative canonical energy up to $M_{\max}$, so none that gravitational waves could drive (Sec.~\ref{sec:dirac_k}). Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
   solitonic stars (Fig.~\ref{fig:current_growth}).
 \item The growing non-axisymmetric patterns rotate in the sense of the star.
 \item As $\omega\to\mu$, stars with the same orbital number $\ell=m-s$ share their spectrum in units of $\mu-\omega$, whatever the matter field, and stars with $\ell=0$ have no dynamical instability (Sec.~\ref{sec:weak_field}).
@@ -1654,9 +1654,43 @@ The compact Proca stars ($N_s=140$, $R=25$, $b=7.25$) and the Dirac spiral ($N_s
 Towards $\omega\to1$, $\chi/(1-\omega)$ tends to $0.417$--$0.418$ in both families, as expected if both reduce to the same spherical Newtonian star. The earlier value at Proca $\omega=0.75$ ($0.05841$) was $0.3\%$ high.
 
 \subsection{$k\neq0$}\label{sec:dirac_k}
-For $m=\tfrac12$ no mode grows faster than $10^{-3}$ (17 stars from $\omega=0.985$ through $\omega_{\min}$ to $0.75^{\rm u}$, $k=1$--$4$). On two stars before $M_{\max}$, $\omega=0.81$ and $0.87$, the modes found next to five shifts per sector and equatorial parity have
-$|\mathrm{Im}\,\chi|\lesssim10^{-6}$, the numerical noise of these runs. The canonical energy of Dirac modes has not been computed, so slower growth by gravitational-wave emission, as for Proca $m=1$, is not excluded. It has no counterpart of the slow $k=2$ mode of that family, though:
-turning a spin $\tfrac12$ over changes $J_z$ by one unit, not two, and the corresponding $k=1$ mode is a rigid tilt of the star.
+For $m=\tfrac12$ no mode grows faster than $10^{-3}$ (17 stars from $\omega=0.985$ through $\omega_{\min}$ to $0.75^{\rm u}$, $k=1$--$4$). A mode of a stable star can still grow if its canonical energy is negative, because gravitational waves then drive it. We computed the energy $E=-\mathrm{Re}(\chi)\,N$ and the flux $F$ of the Dirac modes from the symplectic current of the
+Einstein--Dirac system (\texttt{canonical\_energy\_dirac.py}). Its spinor part follows from the boundary term of the action,
+\begin{equation}
+\theta^a(\delta)=\sqrt{-g}\left\{\tfrac{i}2\left[\bar\Psi\gamma^a\delta\Psi-\delta\bar\Psi\,\gamma^a\Psi\right]+\tfrac{i}4\,\Lambda_{bc}\,\bar\Psi\gamma^{abc}\Psi\right\},
+\end{equation}
+where $\Lambda_{bc}$ is the antisymmetric part of $e^{-1}\delta e$. For the symmetric tetrad of Sec.~\ref{sec:dirac} it vanishes at first order but adds
+$-\tfrac{i}8\,h^{(1)}_{b}{}^{d}h^{(2)}_{dc}\,\bar\Psi\gamma^{abc}\Psi$ to the current $w^a(1,2)$. The identity $2\,\mathrm{Im}(\chi)N(r)=-F(r)$ then holds inside the star to about $10^{-6}$ for the $k=1$ and $2$ instabilities of $m=\tfrac32$ at $\omega=0.703$, and only
+to $10^{-3}$ without this term.
+
+\emph{No mode of negative energy was found up to $M_{\max}$.} The search covered eight stars between $\omega=0.982$ and $0.797$, $k=1$--$4$ in both equatorial parities, with twelve shifts over $|\mathrm{Re}\,\chi|<\mu-\omega$ per sector, and also $k=5$, $6$ at $\omega=0.800$. All
+2593 narrow modes ($|\mathrm{Im}\,\chi|<0.003$) with matter content have $E>0$ (Fig.~\ref{fig:dirac_slow}), so gravitational waves damp them. The lowest frequency of each sector stays at $|\mathrm{Re}\,\chi|/(\mu-\omega)\ge0.41$ along the family, whereas $E$ can change sign only where
+$\mathrm{Re}\,\chi$ passes through zero or two modes collide. The stars have no ergoregion. The eigenvalues are accurate to about $10^{-6}$ in $\mathrm{Im}\,\chi$: a few $k=1$ modes with $E>0$ come out with $\mathrm{Im}\,\chi$ up to $+10^{-6}$, a sign that changes
+on a second grid with a larger box. Shifts further up in the complex plane, at $\omega=0.810$ and $0.871$, give no faster growth except a gauge mode. The same search on the $m=\tfrac32$ star of $\omega=0.876$ does find modes that gravitational waves drive, listed here for $k\le3$:
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+sector & $\mathrm{Re}\,\chi$ & $\mathrm{Im}\,\chi$ & from the flux\\
+\midrule
+$k=2$, odd & $0.04118$ & $5.5\times10^{-7}$ & $5.4\times10^{-7}$\\
+$k=1$, odd & $0.00561$ & $1.7\times10^{-9}$ & $1.8\times10^{-9}$\\
+$k=3$, even & $0.00398$ & $2.9\times10^{-11}$ & $2.9\times10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A fourth mode of negative energy, $k=3$ odd at $\mathrm{Re}\,\chi=0.0172$, has $|\mathrm{Im}\,\chi|\approx10^{-11}$, below what these runs resolve. The dynamical instabilities of this star are far faster.
+
+This agrees with the Newtonian limit. The $\ell=0$ ground state has no lower orbital into which quanta could move, and turning over spins of $\tfrac12$ changes $J_z$ by one unit per quantum: that $k=1$ mode is a rigid tilt of the star, with $\chi=0$. For Proca $m=1$ the
+spin can change by two units, which is the slow $k=2$ mode of Sec.~\ref{sec:proca}. For Dirac $m=\tfrac12$ we thus find no linear instability of any kind before $M_{\max}$.
+
+\emph{A numerical trap.} The Dirac equation couples degree $l$ of the upper spinor components to $l\pm1$ of the lower ones. If the angular basis ends with a harmonic of the upper components, this harmonic has no partner and produces a dense ladder of false real modes throughout
+$|\chi|<\mu-\omega$. They are recognised by a dependence of their spacing on the radial grid. They filled half of the sectors in our first search of $m=\tfrac12$. The basis now always ends with the lower components (\texttt{followL.py}). Data: \texttt{data/dirac\_energy\_1227/}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/dirac_energy.pdf}
+\caption{Frequencies and energy sign of the modes found next to twelve shifts per sector. Left: eight stars of the Dirac $m=\tfrac12$ family (dotted: $M_{\max}$). Right: the $m=\tfrac32$ star used as a control.}\label{fig:dirac_slow}
+\end{figure}
+
 
 All families with $m\ge\tfrac32$ were traced with 40 to 130 stars per branch (26--27 December, 28 branches, Fig.~\ref{fig:dirac_dense}). With $\ell=m-\tfrac12$:
 \begin{itemize}
@@ -1930,7 +1964,7 @@ $3\times10^{-6}$ are drawn at that floor.}
 \item \emph{Solitonic:} the $m=1$ fundamental between $\omega=0.154$ and $M_{\max}$, which needs a constraint-preserving outer boundary or much larger grids; $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; $k=2$ closer to $M_{\max}$ than $\omega=0.20$--$0.25$ for $m\ge3$, where a stable window like that of $m=2$ may open; $k=1$, $k\ge3$ for $m\ge3$; for $m=2$, whether the slow $k=1$ mode crosses zero at small $\sigma_0$ (Sec.~\ref{sec:small_sigma}).
 \item \emph{Proca:} whether the growth rates of $m=2$--$6$ vanish where the families end; the weakly growing second $k=2$ mode of $m=2$; how far the sequence of high-$k$ onsets ($k\ge m+1$) continues towards the end of each family; for $m=1$, converged rates of the resonances below $\omega=0.6$ (larger outer boundaries), and the outcome of the slow growth.
-\item \emph{Dirac:} the canonical energy of the modes, to look for slow growth of $m=\tfrac12$ stars; $k=0$ for $m\ge\tfrac52$ closer to the extremal end than $\omega\approx0.43$--$0.46$, where the grids lose the mode; high $k$ at $\omega\lesssim0.45$.
+\item \emph{Dirac:} a second search of $m\ge\tfrac32$ families for slow modes of negative energy (one star done); $k=0$ for $m\ge\tfrac52$ closer to the extremal end than $\omega\approx0.43$--$0.46$, where the grids lose the mode; high $k$ at $\omega\lesssim0.45$.
 \item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$.
 \end{itemize}
 

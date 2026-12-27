@@ -61,5 +61,8 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 
 ## Slow modes driven by gravitational waves (26 December)
 
-- `sweepP.py` lists the modes near a set of shifts with energy sign and flux (Proca; for Dirac only the eigenvalues), `assemble_slow.py` and `plot_slow.py` make the table and figure of Proca m=1.
+- `sweepP.py` lists the modes near a set of shifts with energy sign and flux (Proca and Dirac), `assemble_slow.py` and `plot_slow.py` make the table and figure of Proca m=1.
 - The canonical energy is in `../open_problems_1223/canonical_energy_proca.py`: with the phase exp(-i chi t), E = -Re(chi) N and 2 Im(chi) N = -F.
+- Dirac: `../open_problems_1223/canonical_energy_dirac.py`; `slow_dirac.py` classifies the modes and draws the figure (27 December: none of negative energy for m=1/2).
+- Dirac with a truncated angular basis: `followL.py` now makes the highest degree belong to the lower spinor components (LMAX or LMAX+1). Otherwise a ladder of false real modes
+  fills |chi| < 1-omega and the search misses physical ones. `LPAIR=0` restores the old basis; growing modes traced with it change by less than 1e-6 (checked for m=3/2 k=1 and m=9/2 k=6).
