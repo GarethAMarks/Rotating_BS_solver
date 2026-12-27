@@ -1,0 +1,1 @@
+cd /home/user/work/quench/gr; p=q5_L9000_w0.90; for L in 8500 8000 7500 7000 6500 6000 5500 5000 4500; do ./bg.sh q5_L${L}_w0.90 5 $L 0.90 $PWD/$p/bs2d.dat | awk -v l=$L '{print l,$4,l*$4*$4,$9}'; p=q5_L${L}_w0.90; done

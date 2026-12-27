@@ -1169,16 +1169,17 @@ spectrum is real (Fig.~\ref{fig:quench}a).
 Full general relativity gives the same picture (Fig.~\ref{fig:quench}b): along $m=2$, $\omega=0.92$ the $k=1$ mode is gone between
 $\lambda=250$ and $400$ and the bar mode between $600$ and $1000$. For one star per $m$ the whole low-frequency spectrum was computed on
 three grids (Table~\ref{tab:quench}, Fig.~\ref{fig:sixspec}, App.~\ref{sec:h_quench6}). The strong instabilities are absent in all of
-them. For $m=1$--$4$ no complex-conjugate pair with $|\mathrm{Im}\,\chi|>2\times10^{-7}$ is found in any sector. At $m=5$ and $6$ four of the five stars studied have
+them. For $m=1$--$4$ no complex-conjugate pair with $|\mathrm{Im}\,\chi|>2\times10^{-7}$ is found in any sector. At $m=5$ and $6$ four of the first five stars studied have
 very weak dynamical instabilities, at $\mathrm{Im}\,\chi=1.3$--$8.0\times10^{-5}$, each a resonance between a mode of negative and one of positive canonical energy.
 The fifth, $m=6$ with $\lambda=9800$, has none. The resonances are narrow and the spectra dense, so which of them occur changes with every step of
-$1$--$2\%$ in $\lambda$. At $m=5$ all three stars searched completely ($\lambda=10000$, $10100$, $10200$) have at least one.
+$1$--$2\%$ in $\lambda$. At $m=5$ all three stars near $\lambda=10^4$ searched completely
+($\lambda=10000$, $10100$, $10200$) have at least one, but a wider search (App.~\ref{sec:h_quench5}) finds none at $\lambda=7000$, $\omega=0.90$. So for every $m=1$--$6$ there is a star without a dynamical instability in the range searched.
 
 \begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3.6pt}
 \caption{Quartic stars above the threshold in full general relativity. ``Modes'' counts those resolved on the medium grid in both equatorial parities, with
 the number of negative canonical energy in brackets. Every one of negative energy inside the range of the fine grid has a partner there. $\Delta\chi$ is the change from the medium to
 the fine grid. These columns are for an outer boundary at $R=110$. ``Resonance'' is the largest growth rate of a dynamical instability, from outer boundaries at $R=220$ and $260$ for $m=5,6$ and $R=220$ for $m=3,4$, ``waves'' the fastest growth by gravitational-wave emission ($k=2$), with the
-outer boundary at $R=400$.}\label{tab:quench}\smallskip
+outer boundary at $R=400$. The $m=5$, $\lambda=7000$ star was done later on other grids: modes at $R=220$, and $\Delta\chi$ is the change to $R=260$ with a finer star, grid and basis, for $k\le8$.}\label{tab:quench}\smallskip
 \begin{tabular}{lllllllllll}
 \toprule
 $m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & $k$ & modes & median $|\Delta\chi|$ & max $|\Delta\chi|$ & resonance & waves\\
@@ -1187,6 +1188,7 @@ $m$ & $\lambda$ & $\omega$ & $M$ & $\lambda M^2$ & $k$ & modes & median $|\Delta
 2 & 1000 & 0.92 & 2.094 & $4.4\times10^{3}$ & 0--6 & 205 (6) & $1.4\times10^{-9}$ & $4.8\times10^{-5}$ & none & $3.4\times10^{-6}$\\
 3 & 3000 & 0.90 & 3.725 & $4.2\times10^{4}$ & 0--7 & 380 (18) & $5.0\times10^{-9}$ & $2.8\times10^{-5}$ & none & $8.7\times10^{-6}$\\
 4 & 4000 & 0.90 & 4.505 & $8.1\times10^{4}$ & 0--9 & 568 (36) & $6.0\times10^{-9}$ & $7.4\times10^{-5}$ & none & $8.1\times10^{-6}$\\
+5 & 7000 & 0.90 & 5.778 & $2.3\times10^{5}$ & 0--11 & 956 (66) & $7\times10^{-8}$ & $3.9\times10^{-4}$ & none & $7.4\times10^{-6}$\\
 5 & 10000 & 0.90 & 6.457 & $4.2\times10^{5}$ & 0--11 & 1024 (77) & $5.8\times10^{-7}$ & $2.1\times10^{-4}$ & $2.2\times10^{-5}$ ($k=4$) & $5.2\times10^{-6}$\\
 5 & 10200 & 0.90 & 6.498 & $4.3\times10^{5}$ & 0--11 & 1036 (77) & $6.6\times10^{-7}$ & $3.8\times10^{-4}$ & $3.2\times10^{-5}$ ($k=5$) & $5.1\times10^{-6}$\\
 6 & 10000 & 0.90 & 6.888 & $4.7\times10^{5}$ & 0--12 & 1091 (115) & $2.8\times10^{-7}$ & $2.3\times10^{-4}$ & $2.1\times10^{-5}$ ($k=5$) & $6.4\times10^{-6}$\\
@@ -4096,6 +4098,25 @@ $0.15$ from the shift; a growing mode at larger $\mathrm{Re}\,\chi>0$ would be m
 violation alone is therefore not a sufficient test here. A finer radial grid, $(64,36)$, gives $0.0046i$ against $0.0038i$ at $(48,44)$ for $m=5$, $\omega=0.50$. The old tentative value $-0.113+0.047i$ for $m=5$ at $\omega=0.60$ and the damped $m=4$ mode at $0.45$ are replaced.
 Growing modes with $\mathrm{Re}\,\chi>0$ found at $\omega=0.25$ (rates $0.006$--$0.016$, gauge misfit $0.2$--$0.5$) are in the table of raw values but not adopted, since they may be mostly gauge (Sec.~\ref{sec:solitonic}).
 Values: \texttt{data/solitonic\_1223\_k2.csv}, every growing mode on every grid; scan script \texttt{tools/solitonic\_1223\_k2/scan\_truncated.py}, logs in \texttt{data/raw/solitonic\_1223\_k2/}.
+
+\subsubsection{An $m=5$ star without resonances (27 December)}\label{sec:h_quench5}
+A resonance needs a mode of negative and a mode of positive canonical energy, in the same sector and parity, to come close. Near a crossing at $\lambda_0$ the squared separation is
+$(\chi_1-\chi_2)^2\simeq s^2(\lambda-\lambda_0)^2-4c^2$, with $s$ the relative slope and $c$ the peak growth rate, so the pair is unstable for $|\lambda-\lambda_0|<2c/s$. Modes were followed in $\lambda$ at $\omega=0.90$, the crossings predicted, and
+the growth measured there on the $R=220$ grid.
+
+\paragraph{Near $\lambda=10^4$} the negative-energy modes move with $s\simeq(1$--$3.5)\times10^{-6}$ against the others, and about one crossing falls in every interval $\Delta\lambda=30$. Most are narrow ($c\lesssim3\times10^{-5}$, a width of $1$--$40$ in $\lambda$), but those with
+$k=3$ and $4$ are wide: even $k=3$ at $\mathrm{Re}\,\chi=-0.0283$ is unstable from below $\lambda=9000$ to $9370$ ($c\ge3.1\times10^{-4}$), odd $k=3$ at $-0.0237$ at $9440$ and $9530$ ($1.9\times10^{-4}$), even $k=4$ at $-0.0461$ from $9800$ to $9970$ ($1.4\times10^{-4}$) and again at $10100$ and $10150$. They leave little room. The stars at $\lambda=9440$, $9530$, $9885$ and $9970$, chosen
+in gaps between the narrow ones, all have at least one of them.
+
+\paragraph{Weaker coupling} is cleaner, since fewer modes have negative energy and the spectrum is less dense. $\lambda=6000$ has two resonances ($k=4$ even, $-0.0418+1.5\times10^{-4}i$; $k=5$ odd, $-0.0476+2.4\times10^{-5}i$). $\lambda=7000$ has none. This star has
+$M=5.778$, $J/M^2=0.902$, $|\varphi|_{\max}=0.00449$, $C^K=0.0943$ and $\lambda M^2=2.3\times10^5$, and neither a light ring nor an ergoregion. The search covers $k=0$--$11$ in both parities ($R=220$, $N_s=150$, $\ell_{\max}=m+k+14$, up to five overlapping shifts per sector), from
+$\mathrm{Re}\,\chi\le-0.062$ to $0$ and beyond for $k\ge1$. It gives $956$ modes, $66$ of negative energy, all in $k\le9$ and at $\mathrm{Re}\,\chi\ge-0.0576$. No conjugate pair with $|\mathrm{Im}\,\chi|>2\times10^{-8}$ occurs. The three modes that grow faster than $2\times10^{-7}$ have $k=2$, negative energy and the growth rate given by their flux.
+
+\paragraph{Checks.} (i) A star at $450\times45$ with $R=260$, $N_s=185$, $\ell_{\max}=m+k+18$ gives no pair either ($k=1$--$8$, and $k=9$ even for $\mathrm{Re}\,\chi\gtrsim-0.04$). All $66$ negative-energy modes are found again, with changes of at most $9\times10^{-7}$. (ii) The closest approach of modes of opposite energy is $5.8\times10^{-5}$ ($k=4$ even, $-0.0432$), and $1.6\times10^{-4}$ after that, both
+far above this error and the same on the two grids. (iii) The free window is narrow: the first resonances on either side are $k=5$ odd at $\lambda=6960$ ($2.6\times10^{-5}$; gone at $6980$) and $k=4$ even at $7010$ ($2.4\times10^{-5}$, $3.7\times10^{-5}$ at $7020$).
+(iv) The fastest growth by gravitational waves at $R=400$ is $7.4\times10^{-6}$ at $\chi=-0.0123$, $k=2$, equal to the flux value to $1\%$; the next are $2.1\times10^{-7}$ and $4.1\times10^{-8}$ ($\mathrm{Re}\,\chi=-0.0050$, $-0.0019$).
+The $k=0$ fundamental, $\chi=0.0055$, had $\mathrm{Im}\,\chi=10^{-6}$ at $R=220$ and is damped at $R=400$.
+Data: \texttt{data/quartic\_quench/m5\_search\_1227/}; code: \texttt{tools/quartic\_quench/gr/m5\_search\_1227/}.
 
 \subsubsection{The quartic stars of Siemonsen and East (26 December)}\label{sec:h_se}
 Their potential, $V=\mu^2|\Phi|^2+\lambda|\Phi|^4$ with $S=\int\sqrt{-g}\,[R/16\pi-|\nabla\Phi|^2-V]$, is normalised as in the solver. The quartic stars they evolved all have $m=1$ and $\omega=0.897$, and only $\lambda=500$ showed no growth,
