@@ -22,7 +22,26 @@ def star(f):
 
 
 dropped = lambda run, n: any(d[0] == run and (int(d[1][1:]) < n if d[1][0] == '>' else int(d[1]) == n) for d in DROP)
+K0CUT = {'5': 77, '7': 63, '9': 49, '11': 43}          # last compact star where two k = 0 grids agree (5, 7) or the gauge violation stays below 7e-4 (9, 11)
 rows = []
+
+
+def cut(R, m):
+    """End each compact leg where the branch is lost: overlap below 0.9 together with a gauge violation above 1e-3, or a violation above 3e-3
+    (m = 3/2, whose deep stars were solved on finer grids: overlap below 0.9 with a violation above 2e-3).
+    For m >= 5/2 also where the falling growth rate turns up again near the end: there it depends on the grid."""
+    out = []
+    for br in sorted({r['branch'] for r in R}):
+        low = 9.
+        for r in [r for r in R if r['branch'] == br]:
+            g, o = float(r['gauge_viol']), float(r['overlap'] if r['overlap'] not in ('', 'nan') else 1)
+            low = min(low, r['chi_im']) if r['s'] > 45 else 9.
+            if r['s'] > 30 and (br != 'k0' and m != '3' and r['chi_im'] > 1.12 * low + 1e-4 or br == 'k0' and r['s'] > K0CUT.get(m, 999) or br != 'k0' and (g > 3e-3 or o < .9 and g > (2e-3 if m == '3' else 1e-3))):
+                print('%s/2 %s cut at star %d, omega %.4f' % (m, br, r['s'], r['omega'])); break
+            out.append(r)
+    return out
+
+
 for m in MS:
     S = {}
     for L in 'uvwzyxdcba':
@@ -42,6 +61,7 @@ for m in MS:
                                 gauge_viol=r['gauge_viol'], overlap=r['overlap'], run=run, Ns=r['Ns'], Nth=r['Nth'], R=r['R'], b=r['b'],
                                 order_fd=r['order'], damp=r['damp'], profile=r['background'])
     R = sorted(S.values(), key=lambda r: (r['branch'], r['s']))
+    R = cut(R, m)
     rows += R
     for br in sorted({r['branch'] for r in R}):
         Q = [r for r in R if r['branch'] == br]

@@ -6,7 +6,7 @@ For L = R/(2 kappa) - |dPhi|^2 - U the symplectic current of two solutions of th
   w^a = (1/2kappa) P^{abcdef} (h2_bc D_d h1_ef - h1_bc D_d h2_ef) + d1 theta^a(d2) - d2 theta^a(d1)   (matter),
 is conserved. With 1 = complex conjugate of the mode and 2 = the mode, e^{-i chi t}, define
   N(r) = i int_{<r} w^t dV ,  F(r) = i oint_r w^r dS ,   then   2 Im(chi) N(r) = -F(r)   at every r   (exact identity),
-and the canonical energy conjugate to t at fixed U(1) phase rotation is E = Re(chi) N. E < 0 with F > 0 means growth by radiation."""
+and the canonical energy conjugate to t at fixed U(1) phase rotation is E = -Re(chi) N. E < 0 with F > 0 means growth by radiation."""
 import os, sys
 import numpy as np
 from scipy.interpolate import make_interp_spline

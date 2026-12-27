@@ -5,13 +5,16 @@ m, br, k, chi, step, way = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[
 W = '/home/user/w/'
 l = (m - 1) // 2
 LM = 14 + 2 * l + (2 if int(k) >= 4 else 0) + (2 if way == 'dn' else 0)
-NT = LM // 2 + 4
+LMC = LM          # angular functions of the compact grid
 h = 1.35 if k == '0' else 1.          # k = 0 needs more radial points
 # letter: (omega range, Ns, R, b)
 UP = [('u', .69, .89, int(70 * h), 120, 3.5), ('v', .885, .942, int(75 * h), 250, 4), ('w', .937, .9965, 95 if k != '0' else 115, 700, 5)]
 DN = [('a', .72, .60, int(70 * h), 60, 3.5), ('b', .605, .50, int(75 * h), 40, 4.5), ('c', .505, .30, int(75 * h), 40, 5.5)]
 if m == 3:          # its compact stars have a much steeper centre (b = 4.5 is off by 1% at omega = .52)
     DN = [('a', .72, .62, int(70 * h), 60, 3.5), ('b', .625, .545, int(85 * h), 40, 5.5), ('c', .55, .30, 100 if k != '0' else 120, 40, 6.5 if k != '0' else 7)]
+if m >= 7 and k == '0':          # the compact end loses the fundamental (it falls to 0) with fewer functions or weaker clustering
+    DN = [('a', .72, .60, 94, 60, 3.5), ('b', .605, .53, 101, 40, 4.5), ('c', .535, .30, 112, 30, 8)]
+    LMC = LM
 if m == 5:
     DN = [('a', .72, .60, int(70 * h), 60, 3.5), ('b', .605, .50, int(75 * h), 40, 4.5), ('c', .505, .30, int(85 * h), 40, 6)]
 wom = lambda f: float(re.search(r' omega=([0-9.eE+-]+)', open(f).readline()).group(1))
@@ -23,7 +26,7 @@ F = [(wom(f), f) for f in prof()]
 # one row per omega step, never two stars closer than 1e-5
 G = F[::step] + ([F[-1]] if (len(F) - 1) % step else [])
 if way == 'up':          # chi changes fast relative to its size near omega = 1: keep every star there
-    G = sorted(set(G) | {x for i, x in enumerate(F) if x[0] > .955})
+    G = sorted(set(G) | {x for i, x in enumerate(F) if x[0] > .955 and i % (step - 1 or 1) == 0})
 prev = None
 for L, x, y, Ns, R, b in (UP if way == 'up' else DN):
     S = [f for w, f in G if min(x, y) <= w <= max(x, y)]
@@ -40,7 +43,7 @@ for L, x, y, Ns, R, b in (UP if way == 'up' else DN):
         if i1 <= i0:
             continue
         S = P[i0:i1 + 1]; r = rows[done[-1][-9:-4]]; c = '%s%+fj' % (r['chi_re'], float(r['chi_im']))
-    env = dict(os.environ, NTH=os.environ.get('NT', str(NT)), LMAX=os.environ.get('LM', str(LM)), NS=str(Ns), RMAX=str(R), BSTR=str(b), OUTDIR=W + 'modes',
+    env = dict(os.environ, NTH=os.environ.get('NT', str((LMC if L == 'c' else LM) // 2 + 4)), LMAX=os.environ.get('LM', str(LMC if L == 'c' else LM)), NS=str(Ns), RMAX=str(R), BSTR=str(b), OUTDIR=W + 'modes',
                NK='14', NK0='40', OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
     last = S[-1][-9:-4]
     for attempt in range(14):          # the kernel may kill a run for lack of memory: resume it
