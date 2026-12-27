@@ -98,7 +98,7 @@ for ax, (t, mat, pot, ms) in zip(axs.flat, PAN):
     for c, m in zip(C, ms):
         first = True
         for b in sorted({r['branch'] for r in rows if (r['matter'], r['potential'], r['m'], r['k']) == (mat, pot, m, '2')}):
-            if b.startswith('compact') or b == 'single_unconverged':
+            if b.startswith(('compact', 'gw_driven')) or b.endswith('_past_min') or b == 'single_unconverged':
                 continue
             d = sel(mat, pot, m, 2, b)
             weak = 'tentative' in b or 'unconverged' in b

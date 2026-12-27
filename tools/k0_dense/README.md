@@ -50,3 +50,19 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - k=0 needs more functions at the compact end: LMAX 20 loses the m=5 mode below omega 0.45 (it falls to 0.001; LMAX 26 gives 0.008). Compare gauge violations between grids.
 - Search k up to at least m+2 at a compact star: k=m+1 and m+2 grow only below omega 0.5-0.7. A mode with Re chi close to another branch changes identity through avoided crossings; follow it with every star.
 - Radial grids can be small for m >= 5 (65 points changes chi by 1e-5 against 90), which keeps a run at 3-4 GB.
+
+## Dirac m=3/2 to 11/2, all k (26-27 December)
+
+- `dirac/traceD.py L BRANCH K CHI0 STEP up|dn` (L = 2m) follows one branch from omega = 0.70 on three grids per side (table inside), `dirac/fillD.py` runs any stars on one grid,
+  `scanL.py` searches a sector, `assemble_dirac.py WORKDIR OUT.csv 3 5 7 9 11` joins the runs, `plot_k_dirac.py` draws the figure and `tabrows_dirac.py` writes the table rows.
+- Truncated angular basis with 14+2l to 18+2l functions (l = m-1/2), Ns 70-120, R from 700 (diffuse) to 25-40 (compact), undamped, ORD 6: 2-3 GB and 20-60 s per star, three or four runs at a time in 15 GB.
+- m=3/2 past omega_min needs b = 7 to 8.5. k=0 of m >= 5/2 is lost at the compact end (it drops to zero at a grid-dependent star without a mass maximum); b = 10 with R = 20 is worse.
+- Near omega = 1 plot chi/(1-omega): it is smooth, so a jump to another branch shows at once.
+
+## Slow modes driven by gravitational waves (26 December)
+
+- `sweepP.py` lists the modes near a set of shifts with energy sign and flux (Proca and Dirac), `assemble_slow.py` and `plot_slow.py` make the table and figure of Proca m=1.
+- The canonical energy is in `../open_problems_1223/canonical_energy_proca.py`: with the phase exp(-i chi t), E = -Re(chi) N and 2 Im(chi) N = -F.
+- Dirac: `../open_problems_1223/canonical_energy_dirac.py`; `slow_dirac.py` classifies the modes and draws the figure (27 December: none of negative energy for m=1/2).
+- Dirac with a truncated angular basis: `followL.py` now makes the highest degree belong to the lower spinor components (LMAX or LMAX+1). Otherwise a ladder of false real modes
+  fills |chi| < 1-omega and the search misses physical ones. `LPAIR=0` restores the old basis; growing modes traced with it change by less than 1e-6 (checked for m=3/2 k=1 and m=9/2 k=6).
