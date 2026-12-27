@@ -2212,7 +2212,6 @@ scalar,solitonic,3,2,1,bar,0.4,,-0.091709,0.021028,solitonic_1224_far.csv,R=150
 scalar,solitonic,3,2,1,bar,0.35,,-0.079033,0.018335,solitonic_1224_far.csv,R=150
 scalar,solitonic,3,2,1,bar,0.3,,-0.067166,0.014962,solitonic_1224_far.csv,R=150
 scalar,solitonic,3,2,1,bar,0.25,,-0.055858,0.011146,solitonic_1224_far.csv,R=150
-scalar,solitonic,3,2,1,bar,0.2,,-0.048594,0.004442,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.65,,-0.177770,0.025252,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.6,,-0.138509,0.005718,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.55,,-0.115244,0.009197,solitonic_1224_far.csv,R=150
@@ -2221,7 +2220,6 @@ scalar,solitonic,4,2,1,bar,0.45,,-0.088990,0.012351,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.4,,-0.078780,0.011720,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.35,,-0.067956,0.011531,solitonic_1224_far.csv,R=150
 scalar,solitonic,4,2,1,bar,0.3,,-0.058243,0.010595,solitonic_1224_far.csv,R=150
-scalar,solitonic,4,2,1,bar,0.25,,-0.052529,0.006511,solitonic_1224_far.csv,R=150
 scalar,solitonic,5,2,1,bar,0.6,,-0.127437,0.007009,solitonic_1224_far.csv,R=150
 scalar,solitonic,5,2,1,bar,0.55,,-0.104340,0.004918,solitonic_1224_far.csv,R=150
 scalar,solitonic,5,2,1,bar,0.5,,-0.089638,0.005636,solitonic_1224_far.csv,R=150
@@ -2238,6 +2236,40 @@ scalar,solitonic,6,2,1,bar,0.4,,-0.064429,0.004103,solitonic_1224_far.csv,R=150
 scalar,solitonic,6,2,1,bar,0.35,,-0.053531,0.003539,solitonic_1224_far.csv,R=150
 scalar,solitonic,6,2,1,bar,0.3,,-0.053932,0.004058,solitonic_1224_far.csv,R=230
 scalar,solitonic,6,2,1,bar,0.25,,-0.023762,0.007144,solitonic_1224_far.csv,R=230
+scalar,solitonic,1,1,1,slow,0.48,,-0.133376,3.80e-05,solitonic_1227_m1/adopted.csv,flux rate 3.78e-05
+scalar,solitonic,1,1,1,slow,0.45,,-0.119181,3.23e-05,solitonic_1227_m1/adopted.csv,flux rate 3.23e-05
+scalar,solitonic,1,1,1,slow,0.4,,-0.097075,2.36e-05,solitonic_1227_m1/adopted.csv,flux rate 2.37e-05
+scalar,solitonic,1,1,1,slow,0.35,,-0.076775,1.66e-05,solitonic_1227_m1/adopted.csv,flux rate 1.65e-05
+scalar,solitonic,1,1,1,slow,0.303,,-0.059409,1.09e-05,solitonic_1227_m1/adopted.csv,flux rate 1.07e-05
+scalar,solitonic,1,1,1,slow,0.25,,-0.042159,4.67e-06,solitonic_1227_m1/adopted.csv,flux rate 4.69e-06
+scalar,solitonic,1,1,1,slow,0.2,,-0.028655,1.10e-06,solitonic_1227_m1/adopted.csv,flux rate 1.22e-06
+scalar,solitonic,1,1,1,slow,0.16,,-0.021099,4.71e-07,solitonic_1227_m1/adopted.csv,flux rate 4.76e-07
+scalar,solitonic,1,2,1,slow,0.48,,-0.079325,1.31e-04,solitonic_1227_m1/adopted.csv,flux rate 1.31e-04
+scalar,solitonic,1,2,1,slow,0.45,,-0.054702,1.78e-05,solitonic_1227_m1/adopted.csv,flux rate 1.77e-05
+scalar,solitonic,1,2,1,slow,0.4,,-0.027983,7.57e-07,solitonic_1227_m1/adopted.csv,flux rate 7.56e-07
+scalar,solitonic,1,2,1,slow,0.35,,-0.010334,7.45e-09,solitonic_1227_m1/adopted.csv,flux rate 7.50e-09
+scalar,solitonic,3,2,1,bar,0.2,,-0.046542,5.54e-03,solitonic_1227_m1/adopted.csv,flux rate 7.98e-03
+scalar,solitonic,3,2,1,bar,0.18,,-0.043422,3.26e-03,solitonic_1227_m1/adopted.csv,flux rate 4.02e-03
+scalar,solitonic,3,2,1,bar,0.17,,-0.042528,2.03e-03,solitonic_1227_m1/adopted.csv,flux rate 2.44e-03
+scalar,solitonic,3,2,1,bar,0.16,,-0.041761,8.82e-04,solitonic_1227_m1/adopted.csv,flux rate 1.05e-03
+scalar,solitonic,3,2,1,bar,0.1431,,-0.040711,4.73e-05,solitonic_1227_m1/adopted.csv,flux rate 7.35e-05
+scalar,solitonic,3,2,1,slow_second,0.2,,-0.024909,2.98e-05,solitonic_1227_m1/adopted.csv,flux rate 4.70e-05
+scalar,solitonic,3,2,1,slow_second,0.18,,-0.026950,1.10e-04,solitonic_1227_m1/adopted.csv,flux rate 1.24e-04
+scalar,solitonic,3,2,1,slow_second,0.17,,-0.028149,1.91e-04,solitonic_1227_m1/adopted.csv,flux rate 1.93e-04
+scalar,solitonic,3,2,1,slow_second,0.16,,-0.029553,2.71e-04,solitonic_1227_m1/adopted.csv,flux rate 2.68e-04
+scalar,solitonic,3,2,1,slow_second,0.1431,,-0.032353,5.02e-04,solitonic_1227_m1/adopted.csv,flux rate 5.30e-04
+scalar,solitonic,3,2,1,slow_second,0.1286,,-0.035006,6.77e-04,solitonic_1227_m1/adopted.csv,flux rate 5.42e-04
+scalar,solitonic,3,2,1,untracked,0.1286,,-0.044261,4.41e-04,solitonic_1227_m1/adopted.csv,flux rate 3.90e-04
+scalar,solitonic,3,2,1,untracked,0.1174,,-0.041884,5.80e-04,solitonic_1227_m1/adopted.csv,flux rate 5.18e-04
+scalar,solitonic,3,2,1,untracked_b,0.1174,,-0.052712,1.46e-03,solitonic_1227_m1/adopted.csv,flux rate 1.63e-03
+scalar,solitonic,4,2,1,bar,0.25,,-0.051134,6.79e-03,solitonic_1227_m1/adopted.csv,flux rate 5.05e-03
+scalar,solitonic,4,2,1,bar,0.22,,-0.045006,6.04e-03,solitonic_1227_m1/adopted.csv,flux rate 5.10e-03
+scalar,solitonic,4,2,1,bar,0.2,,-0.040852,6.39e-03,solitonic_1227_m1/adopted.csv,flux rate 7.67e-03
+scalar,solitonic,4,2,1,untracked,0.1613,,-0.030402,3.42e-03,solitonic_1227_m1/adopted.csv,flux rate 2.85e-03
+scalar,solitonic,4,2,1,untracked_b,0.1613,,-0.040077,1.35e-03,solitonic_1227_m1/adopted.csv,flux rate 1.47e-03
+scalar,solitonic,4,2,1,slow_second,0.25,,-0.020955,8.11e-05,solitonic_1227_m1/adopted.csv,flux rate 7.25e-05
+scalar,solitonic,4,2,1,slow_second,0.22,,-0.023009,1.58e-04,solitonic_1227_m1/adopted.csv,flux rate 1.64e-04
+scalar,solitonic,4,2,1,slow_second,0.2,,-0.023854,1.65e-04,solitonic_1227_m1/adopted.csv,flux rate 1.95e-04
 scalar,solitonic,2,0,1,fundamental,0.2,,0.039249,0.000981,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.15,,0.020354,-0.000862,solitonic_1223_k0_candidates.csv,
 scalar,solitonic,2,0,1,fundamental,0.12885,,0.006817,-0.000077,solitonic_1223_k0_candidates.csv,

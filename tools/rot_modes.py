@@ -134,6 +134,21 @@ class Grid:
             self.rofs = lambda s: rl * (s + g * s ** (p + 1) / (p + 1))
             self.drds = lambda s: rl * (1 + g * s ** p)
             self.d2rds = lambda s: rl * g * p * s ** (p - 1)
+            if rc > 0:
+                # compose with a map s -> t(s), t(1) = 1, that is odd in s and adds points around r = rc (same RW and RA)
+                f0, f1, f2 = self.rofs, self.drds, self.d2rds
+                lo, hi = 0.0, 1.0
+                for _ in range(60):
+                    s0 = 0.5 * (lo + hi)
+                    tu = lambda s: s - A * wv * np.sqrt(np.pi) / 2 * (erf((s - s0) / wv) + erf((s + s0) / wv))
+                    a = 1 / tu(1.0)
+                    lo, hi = (s0, hi) if f0(a * tu(s0)) < rc else (lo, s0)
+                G = lambda x: np.exp(-(x / wv) ** 2)
+                t0, t1 = lambda s: a * tu(s), lambda s: a * (1 - A * (G(s - s0) + G(s + s0)))
+                t2 = lambda s: a * A * 2 / wv ** 2 * ((s - s0) * G(s - s0) + (s + s0) * G(s + s0))
+                self.rofs = lambda s: f0(t0(s))
+                self.drds = lambda s: f1(t0(s)) * t1(s)
+                self.d2rds = lambda s: f2(t0(s)) * t1(s) ** 2 + f1(t0(s)) * t2(s)
         self.r1 = self.rofs(self.s)
         dth = 0.5 * np.pi / Nth
         self.th1 = (np.arange(Nth) + 0.5) * dth

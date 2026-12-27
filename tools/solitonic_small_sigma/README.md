@@ -17,3 +17,8 @@ Settings that matter
 `slow_modes_energy.py NAME bg.dat K +- SHIFTS` (env NS NTH NMET RMAX RLIN NK RAD SIGMA) lists the slow modes with canonical energy sign, the rate implied by the
 radiated flux, and the radii that hold 10, 50 and 90% of the energy. RMAX=300, NS=130, NTH=24, RLIN=28 for sigma_0 = 0.05. `max_gtt.py bs2d.dat ...` checks for an ergoregion.
 For sigma_0 = 0.02, omega <= 0.17 use RLIN=75 RPOW=14 NS=240 NTH=50 NMET=10 RMAX=200: the outer wall needs a spacing of 0.3, otherwise slow frequencies are off by up to 0.004.
+
+Growing modes are accepted only if Im chi agrees with the rate from the flux and the energy is negative (notes, sec:solitonic_low). Each shift reports how far around it every
+mode converged: at R=250 this is about 0.008, so search at RMAX=60 NS=90 RLIN=25 RPOW=2 with shifts every 0.06 (m=1) and measure at RMAX=200 (RPOW=2) and 400 (RPOW=4).
+RPOW has to be even, and small enough to resolve the outgoing wave. m=3 at omega <= 0.20: NS=160 NTH=38 RLIN=34 RPOW=6 RMAX=230. m=4 at 0.16: background 500x121, NS=120 NTH=66
+RLIN=24 RPOW=10. RC, RW, RA add radial points around r=RC and can be combined with RLIN.

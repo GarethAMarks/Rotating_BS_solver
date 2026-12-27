@@ -85,6 +85,13 @@ stars = {(r['m'], float(r['omega'])) for r in far}
 rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['k']) == '2' and ((str(q['m']), float(q['omega'])) in stars or q['branch'].startswith('bar2')))]
 for r in far:
     put('scalar', 'solitonic', r['m'], 2, 1, 'bar', r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1224_far.csv', note='R=%s' % r['R'])
+low = [r for r in rd('solitonic_1227_m1/adopted.csv')]     # low omega, accepted by energy sign and flux; keeps the small rates in full
+bar = {(r['m'], float(r['omega'])) for r in low if r['note'].startswith('bar')}
+rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['k']) == '2' and q['branch'].startswith('bar') and (str(q['m']), float(q['omega'])) in bar)]
+for r in low:
+    b = 'bar' if r['note'].startswith('bar') else 'slow_second' if r['note'].startswith('second') else 'slow' if r['m'] == '1' else 'untracked_b' if any(q['branch'] == 'untracked' and q['source'].startswith('solitonic_1227') and (str(q['m']), float(q['omega'])) == (r['m'], float(r['omega'])) for q in rows) else 'untracked'
+    put('scalar', 'solitonic', r['m'], r['k'], 1, b, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1227_m1/adopted.csv', note='flux rate ' + r['im_from_flux'])
+    rows[-1]['chi_im'] = r['chi_im']
 for r in rd('solitonic_1223_k0_candidates.csv'):        # CSD3 ladder, m = 2 past the light ring
     if 'fundamental' in r['class'] and float(r['omega']) < .21:
         put('scalar', 'solitonic', r['m'], 0, 1, FUND, r['omega'], r['chi_re'], r['chi_im'], 'solitonic_1223_k0_candidates.csv')
