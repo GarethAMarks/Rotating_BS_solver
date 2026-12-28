@@ -7,6 +7,8 @@ Middle: growth rate of the fastest-growing k = 2 mode of each family. Bottom: |R
 m = 1/2 has no curve there: no growing k = 2 mode was found up to M_max.
 m = 5/2-11/2 have two growing k = 2 modes: solid = the one with the larger peak rate; dashed (m = 5/2
 only) = the other one, which is the faster of the two for amplitudes below ~ .027.
+Every star in the table is drawn: the k = 2 curves end where the rate no longer agrees between two mode grids
+(m = 3/2 at .121, while k = 0 continues to .132).
 Amplitude: maximum of (sum of the squares of the four real spinor functions)^(1/2), the solver's phi_max column. Reads data/dirac_modes/ (see README.md).
 """
 import csv
@@ -79,7 +81,7 @@ cols = dict(zip(FAM, plt.cm.viridis(np.linspace(0, 0.85, 6))))   # as for m = 1-
 kw = dict(lw=1.2, marker='o', ms=2.4, mew=0)
 fig, axs = plt.subplots(3, 1, figsize=(6.5, 10.2), sharex=True, gridspec_kw=dict(height_ratios=[1, 1, 0.6]))
 top, mid, rea = axs
-ins = top.inset_axes([0.10, 0.075, 0.50, 0.315])
+ins = top.inset_axes([0.67, 0.50, 0.31, 0.46])
 for m in FAM[::-1]:
     for ax in (top, ins):
         ax.plot(k0[m][:, 0], 1e3 * k0[m][:, 1], color=cols[m], **kw)
@@ -95,16 +97,16 @@ for ax in (top, mid, rea, ins):
     for m, A in A_Mmax.items():
         if m == '3/2' or ax in (top, ins):
             ax.axvline(A, color=cols[m], ls=':', lw=1.5, zorder=1)
-top.set_xlim(0, 0.1)   # m = 3/2 continues to .132, but is not converged past ~ .11
-top.set_ylim(-1.3, 1.6)
+top.set_xlim(0, 0.14)
+top.set_ylim(-0.95, 1.6)
 mid.set_ylim(-0.0015, 0.055)
-rea.set_ylim(-0.02, 0.52)
+rea.set_ylim(-0.02, 0.68)
 top.set_ylabel(r'$\big(\chi^{(0)}_0\big)^2/\mu^2\ \ [10^{-3}]$')
 mid.set_ylabel(r'$\mathrm{Im}\,\chi^{(2)}/\mu$')
 rea.set_ylabel(r'$|\mathrm{Re}\,\chi^{(2)}|/\mu$')
 rea.set_xlabel(r'$|\psi|_{\max}$')
-ins.set_xlim(0.066, 0.082)
-ins.set_xticks([0.07, 0.075, 0.08])
+ins.set_xlim(0.0635, 0.0855)
+ins.set_xticks([0.07, 0.08])
 ins.set_ylim(-0.16, 0.2)
 ins.tick_params(labelsize=11)
 mid.text(0.003, 0.0515, 'no growing mode\nfound for $m=1/2$', color=cols['1/2'], fontsize=12, va='top')
