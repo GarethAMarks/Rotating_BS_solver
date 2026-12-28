@@ -58,6 +58,11 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - Truncated angular basis with 14+2l to 18+2l functions (l = m-1/2), Ns 70-120, R from 700 (diffuse) to 25-40 (compact), undamped, ORD 6: 2-3 GB and 20-60 s per star, three or four runs at a time in 15 GB.
 - m=3/2 past omega_min needs b = 7 to 8.5. k=0 of m >= 5/2 is lost at the compact end (it drops to zero at a grid-dependent star without a mass maximum); b = 10 with R = 20 is worse.
 - Near omega = 1 plot chi/(1-omega): it is smooth, so a jump to another branch shows at once.
+- k=2 of compact stars (28 December): the outer boundary must lie beyond about two wavelengths 2 pi/|Re chi| of the gravitational wave, otherwise reflection makes the growth rate ripple by
+  several per cent along the family and turn up at the end. Use `dirac/fdO.sh NAME L K CHI0 NS R B LMAX FROM STEP TO`, which calls `dirac/traceO.py` (outgoing condition on the spinor, needed when
+  |Re chi| > 1-omega), with EQUIL=1, ORD=8 and the radial map RMIX=a,q (ds/dr ~ 1/sqrt(r^2+a^2) + q): m=3/2 RMIX=.006,.07 NS=130 R=80 LMAX=18; 5/2 .03,.04 120 100 18; 7/2 .1,.03 110 100 24;
+  9/2 .15,.03 110 100 26; 11/2 .2,.03 110 100 28 (10 GB: alone). The parameter a is about a tenth of the radius of the ring where the mode sits.
+- k=0 of m=3/2 past omega_min: `followN.py` with EQUIL=1 ORD=10 NS=100 RMAX=25 BSTR=9 LMAX=20. Beyond star 80 (phi_max .122) the k=2 mode sinks into a crowd of modes of the redshifted core at Re chi = 2 W(0).
 
 ## Slow modes driven by gravitational waves (26 December)
 
