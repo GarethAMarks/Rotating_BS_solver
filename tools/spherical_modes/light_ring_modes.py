@@ -13,7 +13,7 @@ for l in [int(x) for x in ls.split(',')]:
     print(star,'l',l,'window %.5f-%.5f'%((l+.5)*Oi,(l+.5)*Oo),'axial',[(round(a.real,7),float('%.2e'%a.imag),float('%.2e'%f)) for a,f in A_],flush=True)
     P=pm.Star(b,l); Q=[]
     for a,f in A_:
-        q=P.refine(a,it=15) if l<=80 or os.environ.get('POL') else (np.nan,); 
-        if np.isfinite(q[0]) and not any(abs(q[0]-x)<1e-9 for x in Q): Q.append(q[0]); 
+        q=P.refine(a,it=30) if l<=80 or os.environ.get('POL') else (np.nan,); 
+        if np.isfinite(q[0]) and q[2]<1e-10 and not any(abs(q[0]-x)<1e-9 for x in Q): Q.append(q[0]); 
     print('    polar',[(round(q.real,7),float('%.2e'%q.imag)) for q in Q],'%.0f s'%(time.time()-t),flush=True)
     json.dump(dict(star=star,l=l,axial=[[a.real,a.imag,float(f)] for a,f in A_],polar=[[q.real,q.imag] for q in Q]),open('out/tr_%s_l%d.json'%(star,l),'w'))
