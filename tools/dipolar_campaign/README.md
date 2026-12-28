@@ -25,3 +25,15 @@ Pitfalls: Proca m=0 needs phase_fix off; far shift-invert targets without MAXIT 
   `proca_k0_follow.py`: joins stars by eigenvector overlap; `proca_k0_merge.py`: writes the rows of dipolar_modes.csv.
 - At omega >= .9 the next modes lie within 6-20% of the fundamental, so following by nearest chi can switch branch.
 - Near M_max use `DAMP=0 GSRC=0 ORD=6 NS=160 PF=0`: at fourth order the split phase mode mixes with the fundamental.
+
+## Lobe-exchange mode in the weak field (28 December)
+Data: quasi_radial_modes/data/dipolar/lobe_exchange_1228/ (backgrounds of every star, raw output, low-omega scalar stars in
+lobe_exchange_low_omega.csv); the weak-field rows are in dipolar_modes.csv.
+- `lobe_weak_field.sh NAME BASE.par`: arclength march from omega .95 to ~.996 on a compactified grid of scale 20 (the adaptive scale-6
+  grid gives wrong masses above ~.995). Sets the paths of the cloud work folder.
+- `trace_lobe.py OUT CHI0 bg...`: follows the k = 0, eq_sector = -1 mode by eigenvector overlap with the direct solver of
+  open_problems_1223/krylov.py. Used `EQUIL=1 ORD=6 NTH=10 NS=110-120 RMAX=250-300 BSTR=4`, last stars `RMAX=400-450 BSTR=4.5`; Proca
+  adds `LC=1 LD=.5` (3-4 GB per run: with a background solver running, one at a time). Check: `NS=130-150 RMAX=500 BSTR=4.5-4.8`.
+- chi/(1-omega) must vary smoothly; a jump means another mode was picked. If no eigenpair passes the residual cut, the starting value is
+  too close to an eigenvalue: move it by a few percent.
+- `lobe_append.py WORKDIR MODES.csv LOW.csv`: writes the rows.
