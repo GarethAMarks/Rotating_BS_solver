@@ -11,10 +11,14 @@ m = 1: for omega > .71 the rate is the one from the gravitational-wave flux (the
 only six decimals). The k = 2 curve stops at omega = .63: below that, resonances make the rate depend
 on the outer boundary, so those stars are not drawn (they are in the data file).
 Amplitude: maximum of (V^2 + H1^2 + H2^2 + H3^2)^(1/2), the solver's phi_max column.
+`python3 proca_k_modes.py full` writes proca_k_modes_full_m1.pdf instead: the m = 1, k = 2 curve then uses the
+rates of 2026-12-28 (radiating outer boundary), from omega = .993 to M_max; the peaks for .58 < omega < .63
+are resonances and are converged to ~ 5%.
 Reads data/proca_modes/ (see README.md).
 """
 import csv
 import os
+import sys
 from matplotlib import rc
 import numpy as np
 import matplotlib.pyplot as plt
@@ -38,6 +42,7 @@ plt.rcParams.update(params)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, 'data', 'proca_modes')
+FULL = 'full' in sys.argv[1:]
 
 
 def rows(name):
@@ -84,6 +89,10 @@ for r in rows('proca_m1_slow_modes.csv'):
         if w not in flux or R > flux[w][0]:
             flux[w] = R, [amp, float(r['chi_re']), float(r['im_flux_r2']), w]
 k2[1] = np.array(sorted(one + [v[1] for v in flux.values()]))
+if FULL:
+    new = [r for r in rows('proca_m1_slow_modes_1228.csv') if r['branch'] == 'k2_spinflip' and r['status'] == 'adopted']
+    k2[1] = np.array(sorted([np.interp(float(r['omega']), d1[order, 0], d1[order, 1]), float(r['chi_re']),
+                             float(r['rate']), float(r['omega'])] for r in new))
 for m in range(1, 7):
     a = k2[m]
     n = a[:, 2].argmax()
@@ -103,7 +112,7 @@ def k2_curves(ax, col, log=False):
         a = k2[m]
         x, y = a[:, 0], np.abs(a[:, col]) if col == 1 else a[:, col]
         if log:
-            y = np.where(y > 1e-14, y, np.nan)
+            y = np.where(y > (0 if FULL else 1e-14), y, np.nan)
         c = cols[m - 1]
         ax.plot(x, y, color=c, **kw)
     y = np.abs(second[:, col])
@@ -130,7 +139,7 @@ for ax in (top, mid, rea):
 top.tick_params(labelbottom=False)
 top.set_ylim(-0.7, 3.7)
 mid.set_ylim(-0.001, 0.0385)
-rea.set_ylim(-0.015, 0.42)
+rea.set_ylim(-0.015, 0.55 if FULL else 0.42)
 top.set_ylabel(r'$\big(\chi^{(0)}_0\big)^2/\mu^2\ \ [10^{-3}]$')
 for ax in (mid, log):
     ax.set_ylabel(r'$\mathrm{Im}\,\chi^{(2)}/\mu$')
@@ -143,8 +152,12 @@ ins.set_ylim(-0.6, 0.8)
 ins.tick_params(labelsize=11)
 log.set_yscale('log')
 log.set_xlim(0, 0.42)
-log.set_ylim(3e-15, 0.3)
-log.set_yticks([1e-13, 1e-10, 1e-7, 1e-4, 1e-1])
+if FULL:
+    log.set_ylim(1e-24, 1)
+    log.set_yticks([1e-21, 1e-16, 1e-11, 1e-6, 1e-1])
+else:
+    log.set_ylim(3e-15, 0.3)
+    log.set_yticks([1e-13, 1e-10, 1e-7, 1e-4, 1e-1])
 log.minorticks_off()
 
 h = [Line2D([], [], color=c, marker='o', ms=5, lw=1.5, label=f'$m={i + 1}$') for i, c in enumerate(cols)]
@@ -152,5 +165,6 @@ h.append(Line2D([], [], color=cols[2], lw=1.5, ls='--', label='second mode'))
 h = [h[i] for i in (0, 4, 1, 5, 2, 6, 3)]
 fig.legend(handles=h, loc='lower center', ncol=4, frameon=False, bbox_to_anchor=(0.54, 0.0),
            columnspacing=1.2, handletextpad=0.5, labelspacing=0.3)
-fig.savefig(os.path.join(HERE, 'proca_k_modes.pdf'))
-fig.savefig('/tmp/proca_k_modes.png', dpi=110)
+name = 'proca_k_modes_full_m1' if FULL else 'proca_k_modes'
+fig.savefig(os.path.join(HERE, name + '.pdf'))
+fig.savefig('/tmp/' + name + '.png', dpi=110)
