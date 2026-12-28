@@ -642,7 +642,7 @@ dipolar, all six & Table~\ref{tab:dipmax} & lobe exchange, all & $k=1$ and/or 2 
   Sec.~\ref{sec:sectors}.
 \item Non-axisymmetric instability is the rule. The exceptions are the
   lowest-$m$ vector and spinor families, Proca $m=1$ and Dirac $m=\tfrac12$, whose matter is not toroidal. Neither has a dynamical instability
-  in dilute stars, but Proca $m=1$ grows slowly by gravitational-wave emission, at a rate that reaches $10^{-3}$ near $M_{\max}$ (Sec.~\ref{sec:proca}, Fig.~\ref{fig:proca_m1_slow}).
+  in dilute stars, but Proca $m=1$ grows slowly by gravitational-wave emission, at a rate that reaches $2.8\times10^{-3}$ at $M_{\max}$ (Sec.~\ref{sec:proca}, Fig.~\ref{fig:proca_m1_slow}).
   Dirac $m=\tfrac12$ has no mode of negative canonical energy up to $M_{\max}$, so none that gravitational waves could drive (Sec.~\ref{sec:dirac_k}). Typical growth rates are $\mathrm{Im}\,\chi=0.01$--$0.045$, larger for diffuse
   solitonic stars (Fig.~\ref{fig:current_growth}).
 \item The growing non-axisymmetric patterns rotate in the sense of the star.
@@ -1547,36 +1547,53 @@ $m$ & $\omega$: $\chi$\\
   damping, and a purely imaginary mode at $m=2$, $\omega=0.50$ disappears with the Lorenz cure.
 \end{itemize}
 
-\paragraph{$k\neq0$, $m=1$: slow growth by gravitational-wave emission.} Every $m=1$ star tested between $\omega=0.95$ and $M_{\max}$ has an equatorially even $k=2$ mode of negative
+\paragraph{$k\neq0$, $m=1$: slow growth by gravitational-wave emission.} Every $m=1$ star computed, from $\omega=0.993$ to $M_{\max}$ and slightly beyond ($125$ stars), has an equatorially even $k=2$ mode of negative
 canonical energy that grows (Fig.~\ref{fig:proca_m1_slow}):
-\begin{center}\small
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccccccc}
 \toprule
-$\omega$ & 0.950 & 0.919 & 0.899 & 0.848 & 0.799 & 0.751 & 0.700 & 0.650\\
+$\omega$ & 0.9930 & 0.9840 & 0.9701 & 0.9504 & 0.9186 & 0.9015 & 0.8503 & 0.8027\\
 \midrule
-$\mathrm{Re}\,\chi$ & $-0.00235$ & $-0.00680$ & $-0.01090$ & $-0.02814$ & $-0.05471$ & $-0.09521$ & $-0.15680$ & $-0.24214$\\
-$\mathrm{Im}\,\chi$ & $1.3\times10^{-14}$ & $3.1\times10^{-12}$ & $3.2\times10^{-11}$ & $3.7\times10^{-9}$ & $9.5\times10^{-8}$ & $1.4\times10^{-6}$ & $1.6\times10^{-5}$ & $1.3\times10^{-4}$\\
+$\mathrm{Re}\,\chi$ & $-4.21\times10^{-5}$ & $-2.27\times10^{-4}$ & $-8.20\times10^{-4}$ & $-0.002347$ & $-0.006798$ & $-0.01035$ & $-0.02694$ & $-0.05256$\\
+$\mathrm{Im}\,\chi$ & $9.9\times10^{-24}$ & $7.2\times10^{-20}$ & $5.7\times10^{-17}$ & $1.31\times10^{-14}$ & $3.00\times10^{-12}$ & $2.50\times10^{-11}$ & $2.96\times10^{-9}$ & $7.9\times10^{-8}$\\
+\midrule
+$\omega$ & 0.7472 & 0.6987 & 0.6486 & 0.6280 & 0.6232 & 0.6063 & 0.5799 & 0.5503\\
+\midrule
+$\mathrm{Re}\,\chi$ & $-0.09901$ & $-0.15887$ & $-0.24531$ & $-0.28969$ & $-0.29971$ & $-0.34188$ & $-0.4154$ & $-0.5111$\\
+$\mathrm{Im}\,\chi$ & $1.69\times10^{-6}$ & $1.70\times10^{-5}$ & $1.63\times10^{-4}$ & $1.9\times10^{-3}$ & $5\times10^{-5}$ & $2.1\times10^{-3}$ & $1.7\times10^{-3}$ & $2.8\times10^{-3}$\\
 \bottomrule
 \end{tabular}
 \end{center}
-As $\omega\to\mu$, $\mathrm{Re}\,\chi\approx-0.9\,(\mu-\omega)^2/\mu$, second order in $\mu-\omega$, while all modes of Sec.~\ref{sec:weak_field} are of first order. The star has $\ell=0$ and spin projection $+1$. We interpret
+As $\omega\to\mu$, $\mathrm{Re}\,\chi\approx-0.86\,(\mu-\omega)^2/\mu$, second order in $\mu-\omega$, while all modes of Sec.~\ref{sec:weak_field} are of first order. The star has $\ell=0$ and spin projection $+1$. We interpret
 the mode as a transfer of quanta from spin projection $+1$ to $-1$, which costs no energy in the Newtonian limit. It lowers the angular momentum, and its pattern turns in the sense of the star, so gravitational
-waves drive it as in the Chandrasekhar--Friedman--Schutz mechanism. The canonical energy $E=-\mathrm{Re}(\chi)N$ was computed from the symplectic current of the Einstein--Proca system, and the growth rate agrees with the
-radiated flux, $2\,\mathrm{Im}(\chi)N=-F$, to about $10\%$ or better for $0.60\lesssim\omega\lesssim0.85$. For more dilute stars the rate is below the round-off error of the eigenvalue ($\sim5\times10^{-11}$), and the table gives the flux value, with outer
-boundaries at $R=250$--$5000$, beyond the wavelength.
+waves drive it as in the Chandrasekhar--Friedman--Schutz mechanism. The canonical energy $E=-\mathrm{Re}(\chi)N$ was computed from the symplectic current of the Einstein--Proca system and is negative at every star.
 
-Below $\omega\approx0.63$ the mode crosses a series of damped modes of positive energy. In each resonance the growth is enhanced, to $1$--$4\times10^{-3}$, and between resonances it falls, once to $5\times10^{-5}$. The growing member and
-a damped partner were both found at $\omega=0.628$ and $0.596$. Boundaries at $R=60$ and $90$ shift the resonances, so the rates change by up to $50\%$ at $\omega=0.55$, and these values are orders of magnitude only. A second even $k=2$ mode
-acquires negative energy near $\omega=0.67$, where $\mathrm{Re}\,\chi$ passes through zero, and grows at about $2\times10^{-4}$ near $M_{\max}$. At $\omega=0.60$, odd $k=2$ modes grow at up to $6\times10^{-5}$ and $k=3$ modes at up to $5\times10^{-7}$.
+\emph{Growth rate of dilute stars.} The spatial part of the mode is that of the star and the two polarisations are orthogonal, so the mass quadrupole vanishes at Newtonian order and is suppressed by one power of
+$\epsilon=1-\omega/\mu$. With $\mathrm{Re}\,\chi\sim\epsilon^2$, $R\sim\epsilon^{-1/2}$ and $M\sim\epsilon^{1/2}$, the quadrupole formula gives $\mathrm{Im}\,\chi\sim(\mathrm{Re}\,\chi)^5MR^4\epsilon^2\sim\epsilon^{10.5}$. The computed local
+exponent is $11.7$ at $\omega=0.85$, $10.8$ at $0.95$ and $10.6$--$10.7$ for $0.97<\omega<0.993$. These rates come from the flux, $2\,\mathrm{Im}(\chi)N=-F$, with outer boundaries at $R=14/|\mathrm{Re}\,\chi|$, beyond the wavelength (eigenvalues have a rounding error of
+$10^{-12}$--$5\times10^{-10}$, depending on the grid). They need background stars with a fine angular grid: with $31$ points the rate at $\omega=0.993$ is twice too large, while $61$, $91$ and $121$ points give $1.09$, $0.99$ and $0.98\times10^{-23}$. At $\omega=0.997$ the rate is
+below the numerical error and only $\mathrm{Re}\,\chi=-7.24\times10^{-6}$ is known.
 
-There is no conflict with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101 (2019)), who found the stars of $\omega=0.95$ and $0.90$ stable up to $t\approx4000/\mu$: the $e$-folding times are $8\times10^{13}/\mu$ and $3\times10^{10}/\mu$.
-Below $\omega\approx0.63$ they are $300$--$10^4/\mu$, within reach of an evolution. Searches for growth faster than $10^{-3}$ at $\omega\ge0.70$ found only gauge modes.
-This replaces the earlier statement in these notes that $m=1$ is stable. Data: \texttt{data/proca\_m1\_slow\_modes\_1226/}.
+\emph{Compact stars.} The mode couples two parts of the vector field: quanta with spin projection $-1$ and frequency $\omega-|\mathrm{Re}\,\chi|$, deeply bound, and quanta with azimuthal number $3$ and frequency $\omega+|\mathrm{Re}\,\chi|$.
+The second kind reaches the threshold $\omega+|\mathrm{Re}\,\chi|=\mu$ at $\omega=0.5775$. Between $\omega\approx0.63$ and the threshold the mode crosses the Rydberg series of bound levels of these quanta, which have positive energy.
+The rate peaks in each resonance, at $1.9$, $2.1$, $2.0$ and $1.8\times10^{-3}$ for $\omega=0.627$, $0.606$, $0.596$ and $0.590$, and falls to $5\times10^{-5}$ between the first two (at $\omega=0.623$). The resonances crowd towards the threshold and
+merge for $\omega\lesssim0.585$; a weaker growing mode ($\mathrm{Im}\,\chi\sim10^{-4}$, not converged), probably of the same series, lies next to the main one at $\omega=0.583$. Below the threshold the vector field can escape, there are no resonances, and the rate rises smoothly
+from $1.8\times10^{-3}$ to $2.8\times10^{-3}$ at $M_{\max}$. These values were obtained with a radiating (WKB) condition on the escaping part of the vector field, linearised in $\chi$ and iterated, and a radial grid with spacing proportional to $\sqrt{r^2+a^2}$ near the
+centre that still resolves the outgoing wave. Eigenvalue and flux agree to $2.5\%$ or better for $\omega<0.75$, and a second calculation with $R=150$ instead of $100$ and a finer grid agrees to $5.5\%$ at the $16$ stars compared. The resonances
+that an earlier version of these notes reported below $\omega=0.58$, with rates up to $4\times10^{-3}$, were artefacts of a reflecting outer boundary at $R=60$.
+
+\emph{Other modes.} A second even $k=2$ mode acquires negative energy near $\omega=0.67$, where $\mathrm{Re}\,\chi$ passes through zero, and grows at $1.3\times10^{-6}$ ($\omega=0.617$), $1.6\times10^{-5}$ ($0.590$), $1.0\times10^{-4}$ ($0.565$) and $2.6\times10^{-4}$ ($0.550$).
+At $\omega=0.60$, odd $k=2$ modes grow at up to $6\times10^{-5}$ and $k=3$ modes at up to $5\times10^{-7}$ (these with the reflecting boundary).
+
+There is no conflict with the evolutions of Sanchis-Gual et al.\ (PRL 123, 221101 (2019)), who found the stars of $\omega=0.95$ and $0.90$ stable up to $t\approx4000/\mu$: the $e$-folding times are $8\times10^{13}/\mu$ and $4\times10^{10}/\mu$.
+Below $\omega\approx0.63$ they are $350$--$2\times10^4/\mu$, within reach of an evolution. Searches for growth faster than $10^{-3}$ at $\omega\ge0.70$ found only gauge modes.
+This replaces the earlier statement in these notes that $m=1$ is stable. Data: \texttt{data/proca\_m1\_slow\_modes\_1228/} (odd and $k=3$ modes: \texttt{data/proca\_m1\_slow\_modes\_1226/}).
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth]{figures/proca_m1_slow_modes.pdf}
-\caption{Modes of negative canonical energy of the Proca $m=1$ family. Left: $\mathrm{Re}\,\chi$ of the two even $k=2$ modes. Right: growth rates. Solid lines are eigenvalues, circles the rates implied by the gravitational-wave flux,
-and squares and triangles are modes of other sectors on single stars. The oscillation of the red line comes from resonances with damped modes and depends on the outer boundary.}\label{fig:proca_m1_slow}
+\caption{Even $k=2$ modes of negative canonical energy of the Proca $m=1$ family. Left: $\mathrm{Re}\,\chi$; the dotted line is $M_{\max}$. Centre: growth rate of the main mode against $1-\omega/\mu$, with the exponent expected from the quadrupole formula.
+Right: growth rates of compact stars. The peaks are resonances with bound levels of the vector field, and in the shaded range, $\omega+|\mathrm{Re}\,\chi|>\mu$, the field escapes. Open circles are second calculations with other grids, outer boundaries or
+backgrounds. Those that lie above the curve at the lowest rates use coarser backgrounds.}\label{fig:proca_m1_slow}
 \end{figure}
 
 \paragraph{$k\neq0$, $m\ge2$.} All higher $m$ are unstable (Figs.~\ref{fig:proca_m2_dense} and \ref{fig:proca_dense36}). Converged values:
@@ -2096,7 +2113,7 @@ $3\times10^{-6}$ are drawn at that floor.}
   coupled stable stars extend toward $M_{\max}$.
 \item \emph{Solitonic:} the $m=1$ fundamental between $\omega=0.154$ and $M_{\max}$, which needs a constraint-preserving outer boundary or much larger grids; $k=0$ past the light ring for $m\ge2$, namely the $3$--$9\%$ offset in $\mathrm{Re}\,\chi$ between the growing modes and Eq.~\eqref{eq:residual} (Sec.~\ref{sec:solitonic_csd3}) and
   $\chi^2=0$ at $M_{\max}$ for $m\ge3$; $k=0$ for $m=6$, and a check of the $k=0$ values for $m\ge4$ with the truncated angular basis; converged $k=2$ rates for $m=4$ below $\omega=0.16$ and any for $m=5$, $6$ below $0.25$; $k=1$, $k\ge3$ for $m\ge3$ at other stars than $m=3$, $\omega=0.143$ (Sec.~\ref{sec:solitonic_low}); for $m=2$, whether the slow $k=1$ mode crosses zero at small $\sigma_0$ (Sec.~\ref{sec:small_sigma}).
-\item \emph{Proca:} whether the growth rates of $m=2$--$6$ vanish where the families end; the weakly growing second $k=2$ mode of $m=2$; how far the sequence of high-$k$ onsets ($k\ge m+1$) continues towards the end of each family; for $m=1$, converged rates of the resonances below $\omega=0.6$ (larger outer boundaries), and the outcome of the slow growth.
+\item \emph{Proca:} whether the growth rates of $m=2$--$6$ vanish where the families end; the weakly growing second $k=2$ mode of $m=2$; how far the sequence of high-$k$ onsets ($k\ge m+1$) continues towards the end of each family; for $m=1$, the outcome of the slow growth.
 \item \emph{Dirac:} a second search of $m\ge\tfrac32$ families for slow modes of negative energy (one star done); $k=0$ for $m\ge\tfrac52$ closer to the extremal end than $\omega\approx0.43$--$0.46$, where the grids lose the mode; high $k$ at $\omega\lesssim0.45$.
 \item \emph{All:} the residual gauge test (Sec.~\ref{sec:lineq}) for the growing modes of compact Proca stars at $\omega\le0.45$.
 \end{itemize}

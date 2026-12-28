@@ -276,12 +276,18 @@ for r in rd(KD3):
     put('dirac', '', r['m'], k, 1, br + ('_past_min' if past else ''), r['omega'], r['chi_re'], r['chi_im'] if k or r['chi_re'] == '0' else 0., KD3, 'u' if past else '',
         'phi_max=%.6f' % float(r['phi_max']))
 # Proca m = 1, k = 2: modes that grow by gravitational-wave emission (26 December). Rates below 1e-9 are unresolved here; see im_flux in the source table
-KP1 = 'proca_m1_slow_modes_1226/proca_m1_slow_modes.csv'
-seen = set()
+KP1 = 'proca_m1_slow_modes_1228/proca_m1_slow_modes.csv'
 for r in rd(KP1):
-    if r['source'] == 'trace' and (r['branch'], r['omega'][:8]) not in seen:
+    if r['status'] == 'adopted':
+        put('proca', '', 1, 2, 1, 'gw_driven' + ('2' if r['branch'] == 'k2_second' else ''), r['omega'], r['chi_re'], r['rate'], KP1)
+        rows[-1].update(chi_re='%.5g' % float(r['chi_re']), chi_im='%.4g' % float(r['rate']))      # rates down to 1e-23
+# past the mass maximum only the December 26 runs exist (reflecting outer boundary, rates are orders of magnitude)
+KP0 = 'proca_m1_slow_modes_1226/proca_m1_slow_modes.csv'
+seen = set()
+for r in rd(KP0):
+    if r['source'] == 'trace' and float(r['omega']) < .5465 and (r['branch'], r['omega'][:8]) not in seen:
         seen.add((r['branch'], r['omega'][:8]))
-        put('proca', '', 1, 2, 1, 'gw_driven' + ('2' if r['branch'] == 'k2_second' else ''), r['omega'], r['chi_re'], r['chi_im'], KP1)
+        put('proca', '', 1, 2, 1, 'gw_driven' + ('2' if r['branch'] == 'k2_second' else '') + '_unconverged', r['omega'], r['chi_re'], r['chi_im'], KP0)
 # weak-field stars of 26 December (scalar m = 1-5, Dirac 1/2-11/2, Proca 2-6 at omega > 0.95): new solutions only, as their own branch
 WF = 'weak_field_1226/weak_field_points.csv'
 for r in rd(WF):
