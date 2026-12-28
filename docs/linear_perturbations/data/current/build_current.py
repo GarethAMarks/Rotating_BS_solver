@@ -252,6 +252,20 @@ for r in rd(KP3):
     k = int(r['k'])
     br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2'}.get(r['branch'], 'a')
     put('proca', '', int(r['m']), k, 1, br, r['omega'], r['chi_re'], r['chi_im'] if k else 0., KP3, '', 'phi_max=%.6f' % float(r['phi_max']))
+# quartic m = 1-6, lambda = 100: dense families of 27 December (k = 0 to m + 2), replacing every older value except the m = 1 fundamental
+KQ = 'k_dense_1227_quartic/quartic_dense.csv'
+rows = [q for q in rows if not (q['potential'] == 'quartic' and (str(q['m']) != '1' or str(q['k']) != '0'))]
+wmin = {}
+for r in rd(KQ):
+    w, s = min(wmin.get(r['m'], (9., 0)), (float(r['omega']), int(r['star'])))
+    wmin[r['m']] = (w, s)
+for r in rd(KQ):
+    k = int(r['k'])
+    br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2', 'k2': 'bar', 'k3a': 'a', 'k3b': 'b', 'k4b': 'b'}.get(r['branch'], 'a')
+    past = r['m'] in '12' and int(r['star']) > wmin[r['m']][1]              # past omega_min
+    c2 = float(r['chi2']) if k == 0 else 0.
+    put('scalar', 'quartic', int(r['m']), k, 1, br + ('_past_min' if past else ''), r['omega'], max(c2, 0) ** .5 if k == 0 else r['chi_re'],
+        max(-c2, 0) ** .5 if k == 0 else r['chi_im'], KQ, 'u' if past or c2 < 0 else '', 'star %s' % r['star'])
 # Dirac m = 3/2-11/2: dense families of 26-27 December (k = 0 to l + 3), replacing every older value
 KD3 = 'k_dense_1226_dirac/dirac_dense.csv'
 rows = [q for q in rows if not (q['matter'] == 'dirac' and str(q['m']) != '1/2')]
