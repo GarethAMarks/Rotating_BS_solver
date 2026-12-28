@@ -7,6 +7,7 @@ Every returned pair has a relative residual |Q(s) W| / (|A0 W| + |s A1 W| + |s^2
 import os
 import numpy as np
 import scipy.linalg as sla
+import scipy.sparse as sps
 from zpardiso import ZPardiso
 
 
@@ -17,6 +18,18 @@ class Shifted:
         # the star (at 1e-13 a solitonic star with N_theta = 24 has a relative residual > 1), so each factorisation is tested
         # on a random right-hand side and the first value that solves it is used.
         M = (A0 + s0 * A1 + s0 ** 2 * A2).tocsr()
+        # Row and column equilibration (EQUIL=1, max-norm, four sweeps). On compact stars with strongly clustered grids the entries span
+        # many decades; the static pivoting then leaves relative residuals of 1e-6 to 1e-2 and growth rates that depend on the grid.
+        self.r = self.c = None
+        if os.environ.get('EQUIL', '0') == '1':
+            B = abs(M).tocsr()
+            self.r, self.c = np.ones(self.n), np.ones(self.n)
+            for _ in range(4):
+                r = np.sqrt(np.asarray(B.max(1).todense()).ravel()); r[r == 0] = 1
+                c = np.sqrt(np.asarray(B.max(0).todense()).ravel()); c[c == 0] = 1
+                self.r /= r; self.c /= c
+                B = sps.diags(1 / r) @ B @ sps.diags(1 / c)
+            M = (sps.diags(self.r) @ M @ sps.diags(self.c)).tocsr()
         rhs = np.random.default_rng(1).standard_normal(self.n) + 0j
         for p in [int(x) for x in os.environ.get('PIV', '8,6,10,7,13').split(',')]:
             self.lu = None                                      # free the previous factors first
@@ -30,7 +43,8 @@ class Shifted:
     def op(self, v):
         n, s0, (A0, A1, A2) = self.n, self.s0, self.A
         x1, x2 = v[:n], v[n:]
-        y1 = self.lu.solve(-(A2 @ (x2 + s0 * x1)) - A1 @ x1)
+        b = -(A2 @ (x2 + s0 * x1)) - A1 @ x1
+        y1 = self.lu.solve(b) if self.r is None else self.c * self.lu.solve(self.r * b)
         return np.concatenate([y1, x1 + s0 * y1])
 
     def pairs(self, v0=None, chi0=None, nk=30, rtol=1e-7, seed=0, loose=False):
@@ -73,6 +87,8 @@ class Shifted:
             s = self.s0 + 1.0 / nu[i]
             W = Y[:, i] @ V[:m, :n]
             a, b, c = A0 @ W, s * (A1 @ W), s * s * (A2 @ W)
+            if self.r is not None:
+                a, b, c = self.r * a, self.r * b, self.r * c
             res = np.linalg.norm(a + b + c) / (np.linalg.norm(a) + np.linalg.norm(b) + np.linalg.norm(c))
             if loose or res < rtol:
                 out.append((s, W, res))
