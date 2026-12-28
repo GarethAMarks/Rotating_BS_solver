@@ -71,3 +71,20 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - Dirac: `../open_problems_1223/canonical_energy_dirac.py`; `slow_dirac.py` classifies the modes and draws the figure (27 December: none of negative energy for m=1/2).
 - Dirac with a truncated angular basis: `followL.py` now makes the highest degree belong to the lower spinor components (LMAX or LMAX+1). Otherwise a ladder of false real modes
   fills |chi| < 1-omega and the search misses physical ones. `LPAIR=0` restores the old basis; growing modes traced with it change by less than 1e-6 (checked for m=3/2 k=1 and m=9/2 k=6).
+
+- Proca m=1, 28 December: `trackP.py` follows a mode with a radiating (WKB) condition on the vector field and gives the flux rate with the eigenvalue; `trk.py` runs it along the family,
+  `dilute.py` scales the grid to each dilute star, `rebg.sh` (parameters `rebg.par`) solves a background again on a finer grid, `assemble_1228.py` and `plot_1228.py` make the table and figure.
+- Below omega = .63 the closed box is wrong by up to a factor of 2-20. Use `RMIX=a,q` (radial spacing ~ sqrt(r^2+a^2), plus a uniform part q) and `EQUIL=1`: `RMIX=.4,.1 NS=140 RMAX=100 LMAX=14 NTH=11`, check with
+  `RMIX=.3,.06 NS=170 RMAX=150`. 4 GB per run; three at a time. `GROW=1` keeps the growing member of a resonance.
+- Dilute stars: only the flux rate is meaningful (rounding error 1e-12 to 5e-10 in the eigenvalue), RMAX = 14/|Re chi|, `LMAX=8 NTH=8 NS=280`, and backgrounds with 61-121 angular points for omega > .97.
+
+## Quartic m=1-6 (lambda=100), k=0 to m+2 (27 December)
+
+- `quartic/mkq.sh`, `family.py`: arclength backgrounds with every star kept, numbered from omega=1 inwards. `quartic/scanq.py`: sector survey (truncated basis, gauge-misfit test).
+  `quartic/traceQ.py M BRANCH K CHI0 OMEGA0 [up|dn|both] [WMIN] [WMAX]` follows a branch, changes the grid with omega and solves the last two stars of each grid again on the next one;
+  `quartic/worker.py` works through a job list, `one.sh` solves a run of stars on one grid, `jump.py` prints a branch with its jumps and grid overlaps.
+  `quartic/assembleQ.py`, `plotQ.py`, `tabrowsQ.py`: table (`drop.txt` with the data lists stars left out), figure, rows for the notes. Paths are those of the container.
+- Grids are in `traceQ.py`. Compact stars (omega <~ .49) need LMAX = m+k+26: with LMAX 24 the m=4 k=2 growth rate at omega .48 is three times too small, while the radial clustering does not matter there.
+  m=1 and m=2 near and past omega_min need b = 6.5-7; b = 4.5 gives false growth of .1.
+- The spectra of compact stars are crowded: with steps of 6 stars the overlap tracking changes branch without a warning. Use at most 3 (2 below omega .487) and DISTW=5.
+- Memory: 4-5 GB per run on the compact grids, three at a time in 15 GB. A fourth makes all of them die in turn.
