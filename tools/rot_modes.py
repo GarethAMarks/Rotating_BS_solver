@@ -149,6 +149,28 @@ class Grid:
                 self.rofs = lambda s: f0(t0(s))
                 self.drds = lambda s: f1(t0(s)) * t1(s)
                 self.d2rds = lambda s: f2(t0(s)) * t1(s) ** 2 + f1(t0(s)) * t2(s)
+        mix = os.environ.get('RMIX')
+        if mix:
+            # RMIX=a,q: ds/dr ~ 1/sqrt(r^2 + a^2) + q, logarithmic from r ~ a outwards and of uniform spacing beyond r ~ 1/q: resolves a steep
+            # centre and a radiated wave at the same time (the sinh map has an outer spacing of R b / Ns). b is not used.
+            a, q = (float(x) for x in mix.split(','))
+            C = np.arcsinh(R / a) + q * R
+            srl = lambda r: (np.arcsinh(r / a) + q * r) / C
+            sp = lambda r: (1 / np.sqrt(r * r + a * a) + q) / C
+
+            def ru(s):
+                s = np.asarray(s, float)
+                x = np.clip(a * np.sinh(np.clip(abs(s) * C, 0, 50)), 0, 1.2 * R)
+                lo, hi = np.zeros_like(x), np.full_like(x, 1.2 * R)
+                for _ in range(80):                     # Newton steps kept inside a bisection bracket
+                    e = srl(x) - abs(s)
+                    lo, hi = np.where(e < 0, x, lo), np.where(e > 0, x, hi)
+                    y = x - e / sp(x)
+                    x = np.where((y > lo) & (y < hi), y, .5 * (lo + hi))
+                return np.sign(s) * x
+            self.rofs = ru
+            self.drds = lambda s: 1 / sp(ru(s))
+            self.d2rds = lambda s: (lambda r: r / (r * r + a * a) ** 1.5 / C / sp(r) ** 3)(ru(s))
         self.r1 = self.rofs(self.s)
         dth = 0.5 * np.pi / Nth
         self.th1 = (np.arange(Nth) + 0.5) * dth

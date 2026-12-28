@@ -6,7 +6,7 @@ R = list(csv.DictReader(open(sys.argv[1])))
 G = [.99, .95, .9, .85, .8, .75, .7, .65, .6, .55, .52, .5, .45, .42, .4, .38, .37]
 for m in ('3/2', '5/2', '7/2', '9/2', '11/2'):
     for br in sorted({r['branch'] for r in R if r['m'] == m}):
-        P = sorted((r for r in R if r['m'] == m and r['branch'] == br), key=lambda r: int(r['s']))
+        P = sorted((r for r in R if r['m'] == m and r['branch'] == br), key=lambda r: float(r['s']))
         i = min(range(len(P)), key=lambda i: float(P[i]['omega']))
         Q = np.array(sorted((float(r['omega']), float(r['chi_re']), float(r['chi_im'])) for r in P[:i + 1]))
         c = []

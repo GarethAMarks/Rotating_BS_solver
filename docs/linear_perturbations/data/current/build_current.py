@@ -258,7 +258,7 @@ rows = [q for q in rows if not (q['matter'] == 'dirac' and str(q['m']) != '1/2')
 for r in rd(KD3):
     k = int(r['k'])
     br = {'k0': FUND, 'k2a': 'bar1', 'k2b': 'bar2', 'k2': 'bar'}.get(r['branch'], 'a')
-    past = r['m'] == '3/2' and int(r['s']) > 72             # past omega_min
+    past = r['m'] == '3/2' and float(r['s']) > 72             # past omega_min
     put('dirac', '', r['m'], k, 1, br + ('_past_min' if past else ''), r['omega'], r['chi_re'], r['chi_im'] if k or r['chi_re'] == '0' else 0., KD3, 'u' if past else '',
         'phi_max=%.6f' % float(r['phi_max']))
 # Proca m = 1, k = 2: modes that grow by gravitational-wave emission (26 December). Rates below 1e-9 are unresolved here; see im_flux in the source table

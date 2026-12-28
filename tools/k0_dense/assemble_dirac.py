@@ -1,5 +1,5 @@
 """Dirac m = 3/2-11/2: all traces of traceD.py / fillD.py -> one table.   usage: assemble_dirac.py WORKDIR OUT.csv D [D ...]   (D = 2m)
-Reads modes/DD_BRANCH_LETTER.csv and families2d.dat of the legs seg/DD_up, seg/DD_dn (star 1 of both is omega = 0.70). Rows are ordered along the
+Reads modes/DD_BRANCH_LETTER.csv and families2d.dat of the legs seg/DD_up, seg/DD_dn and seg/D3_mx (star 1 of both is omega = 0.70). Rows are ordered along the
 family by `s` (star number, negative on the diffuse leg), because omega turns for m = 3/2. Where several grids solved a star the later letter
 (finer radial grid) wins on the compact leg and the earlier one on the diffuse leg. In the runs k2b is the k = 2 mode with the larger Re chi at
 omega = 0.70; the table calls that one k2a, as for Proca. WORKDIR/dropD.txt (optional): "RUN STAR" or "RUN >STAR" lines to leave out."""
@@ -21,6 +21,14 @@ def star(f):
     return w, r[2], r[4], abs(r[6])
 
 
+def between(m, bg):
+    """Fractional star number on the compact leg of a star of the extra leg seg/DD_mx, from phi_max (monotonic there)."""
+    if m not in LEG:
+        LEG[m] = sorted((star(f)[1], int(f[-9:-4])) for f in glob.glob('%s/seg/D%s_dn/profiles/bs2d_*.dat' % (W, m)))
+    return round(float(np.interp(star('%s/seg/%s' % (W, bg))[1], *zip(*LEG[m]))), 3)
+
+
+LEG = {}
 dropped = lambda run, n: any(d[0] == run and (int(d[1][1:]) < n if d[1][0] == '>' else int(d[1]) == n) for d in DROP)
 K0CUT = {'5': 77, '7': 63, '9': 49, '11': 43}          # last compact star where two k = 0 grids agree (5, 7) or the gauge violation stays below 7e-4 (9, 11)
 rows = []
@@ -44,13 +52,15 @@ def cut(R, m):
 
 for m in MS:
     S = {}
-    for L in 'uvwzyxdcba':
+    for L in 'mneuvwzyxdcba':
         for fn in sorted(glob.glob('%s/modes/D%s_k*_%s.csv' % (W, m, L))):
             run = os.path.basename(fn)[:-4]; br = run.split('_')[1]
             for r in csv.DictReader(open(fn)):
                 n = int(r['background'][-9:-4]); s = -n if '_up/' in r['background'] else n
                 if s == -1:
                     s = 1          # the same star
+                if '_mx/' in r['background']:
+                    s = between(m, r['background'])          # extra stars between those of the compact leg
                 if (br, s) in S or dropped(run, n) or r['flag'] not in ('ok', 'start'):
                     continue
                 w, p, M, J = star('%s/seg/%s' % (W, r['background']))
