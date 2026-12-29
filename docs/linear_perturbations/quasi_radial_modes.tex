@@ -5,7 +5,7 @@
 \title{Oscillation modes of rotating boson stars\\
 \large Running notes: method, conventions and results for scalar, Proca and Dirac stars}
 \author{Rotating boson star project (branch \texttt{linear\_perturbations} of Rotating\_BS\_solver)}
-\date{Last updated: 26 December 2026}
+\date{Last updated: 28 December 2026}
 \begin{document}
 \maketitle
 
@@ -1073,7 +1073,7 @@ centre below $\omega=0.56$: $N_s=150$, $R=50$, $b=4.8$, and $N_s=160$, $R=35$, $
 Data: \texttt{data/k\_dense\_1224/mini\_k\_branches.csv} ($k=2$ and $m=5$) and \texttt{data/k\_dense\_1229/mini\_k\_dense.csv} (the rest), scripts in \texttt{tools/k0\_dense}.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=.92\textwidth]{../figures/mini_k_dense.pdf}
+\includegraphics[width=.92\textwidth]{figures/mini_k_dense.pdf}
 \caption{Mini stars: frequencies and growth rates of the $k=2$ modes for $m=2$--6 (left) and of all growing sectors of $m=5$ (right). Every
 dot is a computed star.}\label{fig:mini_k_dense}
 \end{figure}
@@ -1542,6 +1542,54 @@ compact stars. The slow rates at $\sigma_0\le0.03$, $\omega\ge0.18$ in Fig.~\ref
 \includegraphics[width=\textwidth]{figures/solitonic_small_sigma.pdf}
 \caption{Growth rates of $m=2$ solitonic stars. Left: fastest mode of each sector in the limit $\sigma_0\to0$; the shaded range has no growing mode. Right: the $k=2$ mode with gravity, following the strong mode and then, for
 $\sigma_0\le0.03$, the slow mode that grows by gravitational radiation, against the limit (dashed).}\label{fig:small_sigma}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Spherical thin-shell stars with light rings}\label{sec:thin_shell}
+
+Rotating $m=2$ stars at small $\sigma_0$ keep slow modes that grow by radiating (Sec.~\ref{sec:small_sigma}). We asked whether spherical ($m=0$) solitonic stars on the stable branch do as well once they have light rings. They do not: no growing mode was found in any
+sector, and every mode with $\ell\ge2$ is damped. In this subsection $\sigma_0$ and the central amplitude $A_0$ follow arXiv:2504.17775 and arXiv:2508.19460 and are $\sqrt2$ times those in the rest of these notes, so the $\sigma_0=0.05$ used elsewhere is $0.0707$ here.
+
+\paragraph{Stars.} Table~\ref{tab:thin_shell} lists the six stars with light rings, all before the mass maximum. They include the models S08A06 and S06A044 of those papers. Two stars without light rings and one past the mass maximum served as controls. On the $\sigma_0=0.06$ branch the
+light rings appear at $C_{\max}\equiv\max(m/r)=0.319$ and the mass maximum is at about $0.326$.
+
+\begin{table}[!htbp]\centering\small
+\caption{Spherical solitonic stars with light rings on the stable branch, with their radial fundamental $\chi_{\rm rad}$ ($\ell=0$), the lowest $\ell=2$ mode and the most weakly damped mode with $\ell\ge2$. $\ell_{\rm trap}$ is the multipole above which the cavity between the light rings can hold a
+mode.}\label{tab:thin_shell}
+\begin{tabular}{@{}lllllllll@{}}\toprule
+$\sigma_0$ & $A_0$ & $\omega$ & $M$ & $C_{\max}$ & $\chi_{\rm rad}$ & $\chi_{\ell=2}$ & largest $\mathrm{Im}\,\chi$ & $\ell_{\rm trap}$\\\midrule
+$0.08$ & $0.06001$ & $0.13998$ & $5.652$ & $0.3129$ & $0.00833$ & $0.04548-1.6\times10^{-4}i$ & $-2.3\times10^{-12}$ & $1538$\\
+$0.06$ & $0.04387$ & $0.10324$ & $10.379$ & $0.3213$ & $0.00821$ & $0.02471-9.1\times10^{-5}i$ & $-2.6\times10^{-11}$ & $971$\\
+$0.06$ & $0.04400$ & $0.10229$ & $10.429$ & $0.3252$ & $0.00494$ & $0.02461-8.3\times10^{-5}i$ & $-1.0\times10^{-11}$ & $116$\\
+$0.04$ & $0.02872$ & $0.06779$ & $23.950$ & $0.3297$ & $0.00412$ & $0.01070-3.9\times10^{-5}i$ & $-1.2\times10^{-11}$ & $387$\\
+$0.04$ & $0.02882$ & $0.06655$ & $24.175$ & $0.3375$ & $0.00085$ & $0.01061-3.2\times10^{-5}i$ & $-7.7\times10^{-12}$ & $40$\\
+$0.03$ & $0.02144$ & $0.04959$ & $43.435$ & $0.3410$ & $0.00082$ & $0.00590-1.8\times10^{-5}i$ & $-2.6\times10^{-12}$ & $38$\\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Method.} For a spherical background the frequency depends on the multipole $\ell$ alone: each $\ell$ appears in every sector $|k|\le\ell$ with the same $\chi$, so scanning $\ell$ covers all $k$. The spectrum is also symmetric under $\chi\to-\chi^*$. We therefore solve the radial equations for one $\ell$ at a time
+(\texttt{tools/spherical\_modes}). For $\ell\ge2$ the Regge--Wheeler gauge leaves no gauge freedom, and the polar equations reduce to six first-order equations for $h_{tr}$, $K$, $\delta\varphi$ and $\delta\varphi^*$; for $\ell=1$ we set $K=0$, and for $\ell=0$ also $h_{tr}=0$. Collocation of order 10 on about
+$120$--$390$ intervals gives a sparse matrix $A(\chi)$ that is analytic in $\chi$. Outside the star it is matched to an outgoing Zerilli wave and to two massive waves on Schwarzschild, so there is no outer boundary at finite radius and no constraint or gauge mode. Modes are zeros of $\det A$, found by Newton
+iteration. Damping rates down to $10^{-12}$ were confirmed from the radiated flux. The number of growing modes with $\mathrm{Im}\,\chi>2\times10^{-5}$ is the winding number of $\det A$ around the upper half-plane; modes closer to the real axis were counted in a strip of that half-width and then found one by one.
+
+\paragraph{Checks.} The equations were derived symbolically, and the exterior solution satisfies the vacuum equations to $10^{-9}$. Refining the radial grid by $1.7$ changes the frequencies by $10^{-10}$. The two-dimensional code of Sec.~\ref{sec:discretisation}, run on S08A06 with $k=0$, $1$ and $2$, gives the same real parts to
+$0.3\%$. Its imaginary parts are only good to $10^{-4}$, too coarse for the rates below, and some have the wrong sign. The star past the mass maximum has exactly one growing mode, the radial one ($\chi=0.0216i$ at $\sigma_0=0.08$, $A_0=0.0616$), as it should.
+
+\paragraph{Polar modes.} We covered $\ell=0$--$6$, $8$, $10$, $12$, $15$, $20$, $25$, $30$ and $40$ for S08A06, S06A044 and the most compact stars at $\sigma_0=0.04$ and $0.03$, and $\ell=0$--$6$, $8$, $10$ and $20$ for the others, up to $\mathrm{Re}\,\chi=0.65$, $0.6$, $0.35$ and $0.22$ for $\sigma_0=0.08$, $0.06$, $0.04$ and $0.03$. There is
+no growing mode. (For $\ell\ge25$ at $\sigma_0=0.08$ and $\ell=40$ at $0.06$ even the lowest mode lies above this range.) The $\ell=0$ and $1$ modes are real, because below $\omega+|\mathrm{Re}\,\chi|=1$ they have nothing to radiate into. All modes with $\ell\ge2$ are damped by gravitational waves (Fig.~\ref{fig:thin_shell}, right), the slowest of the light-ring stars at $-2.6\times10^{-12}$. For S08A06 we continued to $\mathrm{Re}\,\chi=1.4$, where scalar
+waves escape as well, for $\ell=0$--$4$, $6$, $10$ and $20$ outside $\pm0.02$ of the thresholds $1\mp\omega$; there is no growing mode there either.
+
+\paragraph{Light-ring modes.} On the stable branch the cavity between the light rings is very shallow: the orbital frequencies at the two rings differ by a factor of only $1.0001$ to $1.009$. It holds a mode only for large $\ell$ (last column of Table~\ref{tab:thin_shell}), and these modes leak quickly. For $\sigma_0=0.03$ the lowest
+axial one is $\chi=0.17917-1.8\times10^{-4}i$, $0.26709-6.9\times10^{-5}i$, $0.35498-2.4\times10^{-5}i$ and $0.44287-7.8\times10^{-6}i$ at $\ell=40$, $60$, $80$ and $100$, with polar partners up to $\ell=80$ whose frequencies agree to one part in $10^4$ (at $\ell=100$ the polar partner did not converge). Axial modes cannot grow: they do not couple to the scalar field, and their potential
+$-g_{tt}\,[\ell(\ell+1)/r^2-6m/r^3+8\pi V]$ is positive everywhere for $\ell\ge2$. At larger $\ell$ the damping falls exponentially, so linear modes there live arbitrarily long, but they remain damped.
+
+\paragraph{Why nothing grows.} Outgoing waves carry positive energy, so radiation can only drive a mode of negative energy. In the rotating stars of Sec.~\ref{sec:small_sigma} such modes exist already in the flat limit. For a thin-walled spherical Q-ball in that limit the second variation of the energy at fixed $\omega$ is negative in one
+direction only, a spherical one; the translations ($\ell=1$) are zero modes and every $\ell\ge2$ deformation costs surface energy. Gravity could reverse the sign of an oscillation's energy only by taking its frequency through zero. Followed along the $\sigma_0=0.06$ branch from $C_{\max}=0.07$ to $0.326$, the lowest $\ell=2$ and $3$ modes stay
+far from zero ($M\,\mathrm{Re}\,\chi$ rises to $0.257$ and $0.408$; Fig.~\ref{fig:thin_shell}, left), and only the radial mode approaches it, at the mass maximum. This agrees with arXiv:2508.19460, which found no consistent angular growth in evolutions of such stars. Within the range searched, any instability tied to the light rings must therefore be nonlinear.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/spherical_thin_shell_modes.pdf}
+\caption{Spherical solitonic stars with $\sigma_0=0.06$. Left: lowest mode of each multipole along the stable branch; light rings exist in the shaded range. Right: damping rates of the polar modes of S06A044.}\label{fig:thin_shell}
 \end{figure}
 
 \FloatBarrier
@@ -2098,6 +2146,35 @@ Dirac $\tfrac{3}{2}$ & 0.95:~\mbox{$0.0101+0.0031i$}; 0.90:~\mbox{$0.0196+0.0065
 \end{tabular}
 \end{center}
 The modes are unchanged to $10^{-5}$ or better under the changes of grid, damping, gauge source and (for Proca) Lorenz term tried.
+
+\emph{Weak field.} The families were continued to $\omega=0.993$--$0.997$ (46 further stars). In all six the mode keeps growing and
+$\chi/(1-\omega)$ settles to a constant:
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+family & last $\omega$ & $\chi/(1-\omega)$ at $0.95$ & at $\omega\approx0.98$ & at the last star\\
+\midrule
+scalar $0$ & $0.9958$ & $0.297+0.133i$ & $0.298+0.117i$ & $0.299+0.107i$\\
+Proca $0$ & $0.9971$ & $0.293+0.119i$ & $0.297+0.110i$ & $0.299+0.105i$\\
+Proca $1$ & $0.9949$ & $0.289+0.111i$ & $0.296+0.107i$ & $0.298+0.105i$\\
+Dirac $\tfrac12$ & $0.9961$ & $0.294+0.123i$ & $0.297+0.113i$ & $0.299+0.106i$\\
+\midrule
+scalar $1$ & $0.9965$ & $0.206+0.067i$ & $0.208+0.062i$ & $0.208+0.059i$\\
+Dirac $\tfrac32$ & $0.9931$ & $0.202+0.062i$ & $0.206+0.060i$ & $0.208+0.059i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first four rows tend to one value, about $0.299+0.104i$, and the last two to another, about $0.209+0.058i$. This is the pattern of
+Sec.~\ref{sec:weak_field}: as $\omega\to\mu$ the spin decouples and only the orbital part of the field matters, a dipole with
+$\ell=0$ in the first group and $\ell=1$ in the second. There is therefore no weak-field threshold below which the dipoles become stable
+to lobe exchange. The growth time $1/\mathrm{Im}\,\chi$ increases as $(1-\omega)^{-1}$. One star per family with $\omega=0.986$--$0.993$ was recomputed with a
+box of radius $500$ and another grid; $\chi$ agrees to the $10^{-6}$ stored. Stars this diffuse need boxes of radius $250$ or more.
+
+\emph{Towards $\omega_{\min}$} (scalar dipoles only, $160\times12$ grid, sixth order). For $m=0$ the growth rate rises to $0.101$ at $\omega=0.739$ while
+$\mathrm{Re}\,\chi$ falls. At $\omega_{\min}\simeq0.7365$ the pair $\pm\mathrm{Re}\,\chi$ has met on the imaginary axis and split into two purely growing modes, $0.074i$
+and $0.146i$. For $m=1$ the rate peaks at $0.029$ near $\omega=0.70$, falls to $0.024$ at $\omega_{\min}\simeq0.6836$, and has vanished at the next star
+($\omega=0.6852$ past $\omega_{\min}$), where two real modes are left, $0.0341$ and $0.0571$. On the stars after that one of them is
+imaginary, so an unstable mode is still present (found on a coarser grid only).
 
 \subsection{Non-axisymmetric modes}
 The spinning dipoles are also unstable for $k\neq0$; the static ones have no growing $k=1$ or $k=2$ mode at $\omega=0.90$.
