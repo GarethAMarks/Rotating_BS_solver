@@ -8,9 +8,10 @@ S = json.load(open('ministars.json'))[m]
 iw = min(range(len(S)), key=lambda i: S[i][0])
 S = S[:iw + 1]                                            # up to the minimum frequency
 S = [s for i, s in enumerate(S) if (s[0] < .65 and i % 2 == 0) or i % 3 == 0 or i == iw or s[0] > .966]
-hi = 30 + 2 * max(0, int(m) + k - 8)
-# leg: omega range, direction, R, b, Ns, LMAX
-LEGS = [('c', .70, .905, 100, 3.5, 100, 26), ('b', .89, .968, 220, 4, 120, 24), ('a', .955, 1, 700, 5, 140, 22), ('d', .595, .715, 70, 3.8, 110, 30), ('e', 0, .61, 70, 4.3, 115, hi)]
+# leg: omega range, direction, R, b, Ns, LMAX. LMAX = 30 for the compact legs (24 December) and 22-24 (29 December) agree to 0.05%; the lower one is twice as fast
+up = max(0, int(m) + k - 8)
+LEGS = [('c', .70, .905, 100, 3.5, 100, 22 + up), ('b', .89, .968, 220, 4, 120, 20 + up), ('a', .955, 1, 700, 5, 140, 18 + up), ('d', .595, .715, 70, 3.8, 110, 22 + up),
+        ('e', 0, .61, 50, 4.8, 150, 22) if m == '2' else ('e', 0, .61, 70, 4.3, 115, 24 + up)]
 known = [(w0, c0)]
 busy = open('/tmp/kbranch_' + name, 'w')
 try:

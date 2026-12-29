@@ -1,0 +1,6 @@
+2 s2_dn /home/user/k/sbg/sm2_w0.80/bs2d.dat 31 .797 -.003 .3 150 .28 .999
+2 s2_up /home/user/k/sbg/sm2_w0.80/bs2d.dat 31 .803 .003 .3 150 .2 .9975
+3 s3_dn /home/user/k/sbg/sm3_w0.80/bs2d.dat 31 .797 -.003 .3 150 .28 .999
+3 s3_up /home/user/k/sbg/sm3_w0.80/bs2d.dat 31 .803 .003 .3 150 .2 .9975
+4 s4_dn /home/user/k/sbg/sm4_w0.80/bs2d.dat 41 .797 -.003 .3 150 .28 .999
+4 s4_up /home/user/k/sbg/sm4_w0.80/bs2d.dat 41 .803 .003 .3 150 .2 .9975

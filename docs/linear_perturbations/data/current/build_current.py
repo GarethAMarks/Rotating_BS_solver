@@ -119,11 +119,17 @@ for r in rd('audit_1220/audit_modes.csv'):
         put('scalar', 'solitonic', 1, 2, 1, 'bar', w, r['chi_re'], r['chi_im'], 'audit_1220/audit_modes.csv')
 # ---------------------------------------------------------------- scalar, k != 0
 # dense branches of 24 December; they replace every older value of the same m and k
-KD = 'k_dense_1224/mini_k_branches.csv'
-dense = rd(KD)
-DENSE = {(r['m'], r['k']) for r in dense}
+KD, KD29 = 'k_dense_1224/mini_k_branches.csv', 'k_dense_1229/mini_k_dense.csv'      # 24 December: k = 2 and m = 5; 29 December: the other sectors
+dense = [dict(r, src=KD) for r in rd(KD)] + [dict(r, src=KD29) for r in rd(KD29)]
+DENSE = {(r['m'], r['k']) for r in dense} | {('1', '1'), ('1', '2')}
+KM1 = 'm1_highres/k_m1_fundamentals.csv'               # mini m = 1, k = 1-4 along the spiral (s = position in the family; M_max at s = 34.81, smallest omega at 68)
+for r in rd(KM1):
+    s = float(r['s'])
+    if r['flag'] != 'drop':
+        put('scalar', 'mini', 1, r['k'], 1, {'1': 'main', '2': 'bar1', '3': 'a', '4': 'a'}[r['k']] + ('_past_min' if s > 68 else ''), r['omega'], r['re_chi'], r['im_chi'], KM1,
+            'u' if s > 34.81 else '', 'phi_max=%.6f' % float(r['phi_max']) + (' grid-sensitive' if 'sensitive' in r['flag'] else ''))
 for r in dense:
-    put('scalar', 'mini', r['m'], r['k'], 1, r['branch'], r['omega'], r['chi_re'], r['chi_im'], KD, note='phi_max=%.6f' % float(r['phi_max']))
+    put('scalar', 'mini', r['m'], r['k'], 1, r['branch'], r['omega'], r['chi_re'], r['chi_im'], r['src'], note='phi_max=%.6f' % float(r['phi_max']))
 for r in rd('k2_branches.csv'):
     if r['potential'] == 'mini' and (r['m'], '2') in DENSE:
         continue
@@ -233,6 +239,16 @@ rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['m']) ==
 for q in rows:
     if q['potential'] == 'solitonic' and str(q['m']) == '1' and str(q['k']) == '0' and 'k0_dense' not in q['source']:
         q['branch'] = FUND + '_indicative'
+# solitonic m = 1-4, k != 0: dense branches of 29 December, replacing the older values of the same sector inside their range of omega
+KS = 'k_dense_1229/solitonic_k_dense.csv'
+sol = rd(KS)
+lo = {}
+for r in sol:
+    lo[r['m'], r['k']] = min(float(r['omega']), lo.get((r['m'], r['k']), 9.))
+rows = [q for q in rows if not (q['potential'] == 'solitonic' and str(q['k']) != '0' and float(q['omega']) >= lo.get((str(q['m']), str(q['k'])), 9.) and
+                                (q['branch'].startswith('bar') or q['branch'] == 'scan1'))]
+for r in sol:
+    put('scalar', 'solitonic', r['m'], r['k'], 1, 'slow' if r['branch'] == 'slow' else 'bar' if r['k'] == '2' else 'main', r['omega'], r['chi_re'], r['chi_im'], KS)
 # Proca m = 1 and Dirac m = 1/2, k = 0: dense families of 25 December, replacing the older values
 KPD = 'k0_dense_1225_proca_dirac/k0_proca_dirac_dense.csv'
 rows = [q for q in rows if not (str(q['k']) == '0' and (q['matter'], str(q['m'])) in (('proca', '1'), ('dirac', '1/2')))]
