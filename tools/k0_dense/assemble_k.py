@@ -3,7 +3,9 @@ Where two legs overlap the one with the finer grid for that star wins; the relat
 import csv, glob, json, os, sys
 W, O = sys.argv[1:3]
 S = {m: {s[2]: s for s in l} for m, l in json.load(open(W + '/ministars.json')).items()}
-NAMES = [('m2k1', 2, 1, 'main'), ('m2k2', 2, 2, 'bar1'), ('m2k2b', 2, 2, 'bar2'), ('m3k2s', 3, 2, 'bar1'), ('m3k2f', 3, 2, 'bar2'), ('m4k2', 4, 2, 'bar1'), ('m5k1', 5, 1, 'main'),
+NAMES = [('m2k1', 2, 1, 'main'), ('m2k3', 2, 3, 'main'), ('m3k1', 3, 1, 'main'), ('m3k3', 3, 3, 'main'), ('m3k4', 3, 4, 'main'), ('m4k1', 4, 1, 'main'), ('m4k3', 4, 3, 'main'), ('m4k4', 4, 4, 'main'),
+         ('m4k5', 4, 5, 'main'), ('m6k1', 6, 1, 'main'), ('m6k3', 6, 3, 'main'), ('m6k4', 6, 4, 'main'), ('m6k5', 6, 5, 'main'), ('m6k6', 6, 6, 'main'), ('m6k7', 6, 7, 'main'),
+         ('m2k2', 2, 2, 'bar1'), ('m2k2b', 2, 2, 'bar2'), ('m3k2s', 3, 2, 'bar1'), ('m3k2f', 3, 2, 'bar2'), ('m4k2', 4, 2, 'bar1'), ('m5k1', 5, 1, 'main'),
          ('m5k2', 5, 2, 'bar1'), ('m5k3', 5, 3, 'main'), ('m5k4', 5, 4, 'main'), ('m5k5', 5, 5, 'main'), ('m5k6', 5, 6, 'main'), ('m6k2', 6, 2, 'bar1')]
 PREF = {'g': 7, 'f': 6, 'f1': 6, 'f2': 6, 'h': 6, 'e': 5,   # f, g: m2end.py; h: the m = 3 onset on a second grid
          'a': 4, 'd': 3, 'b': 2, 'cu': 1, 'cd': 1, 'du': 3, 'dd': 3, 'c': 1}
@@ -17,7 +19,9 @@ for name, m, k, br in NAMES:
         for r in csv.DictReader(open(fn)):
             c = complex(float(r['chi_re']), float(r['chi_im']))
             s = S[str(m)][r['background']]
-            if m == 2 and leg == 'e' and s[0] < .5595:
+            if name == 'm6k6' and s[0] > .994:
+                continue                                 # wrong solution (gauge violation 6e-4)
+            if m == 2 and leg == 'e' and s[0] < .5595 and float(r['R']) > 60:
                 continue                                 # centre not resolved there, replaced by legs f and g
             d = dict(m=m, k=k, branch=br, omega=s[0], phi_max=s[1], chi_re=c.real, chi_im=c.imag, gauge_viol=r['gauge_viol'], overlap=r['overlap'], Ns=r['Ns'], Nth=r['Nth'],
                      R=r['R'], b=r['b'], profile=r['background'], leg=leg)

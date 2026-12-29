@@ -3,7 +3,7 @@ W' + (1/r - i p) W = 0 with p = sqrt(E^2 - 1), E = omega + chi for dPhi^* and ch
 (Re p > 0 for a frequency above mu, Im p > 0 below it). p is linearised in chi about the current estimate and iterated.
 Below the threshold |chi| < 1 - omega this reproduces the Dirichlet result; above it the mode becomes a quasi-normal mode.
 usage: trackR.py NAME CHI0 bg1.dat bg2.dat ...   env NS NTH LMAX RMAX BSTR NK NK0 OUTDIR DAMP as followL.py; ORDERX=1: extrapolate in
-the star number (families that turn in omega)"""
+the star number (families that turn in omega); K: azimuthal number of the mode (default 0)"""
 import os, sys, time
 os.environ.setdefault('ORD', '6')
 import numpy as np
@@ -13,7 +13,7 @@ from followL import follow
 from follow import E, normed, omega_of
 from krylov import Shifted
 from rot_modes import SpectralGrid, fd_weights, gauge_violation
-LM = int(E('LMAX', '0'))
+LM, KAZ = int(E('LMAX', '0')), int(E('K', '0'))
 
 
 def branch(E0):
@@ -84,7 +84,7 @@ def main():
         t0 = time.time()
         w = omega_of(bg)
         x = i if E('ORDERX') else w
-        P, A = follow._L(bg, G, 0) if hasattr(follow, '_L') else followL._load(bg, G, 0)
+        P, A = followL._load(bg, G, KAZ)
         if len(H) < 2:
             pred = H[-1][1] if H else c0
         else:
@@ -100,7 +100,7 @@ def main():
             break
         v = normed(P, W)
         H.append((x, c))
-        f.write('%.6f,0,%.7f,%.7f,%.1e,%.4f,%s,%d,%d,%g,%g,%s,%s,0,%s\n' % (w, c.real, c.imag, gv, ov, flag, G.Ns, G.Nth, G.R, G.b, E('ORD', '6'), E('DAMP', '0'), '/'.join(bg.split('/')[-3:])))
+        f.write('%.6f,%d,%.7f,%.7f,%.1e,%.4f,%s,%d,%d,%g,%g,%s,%s,0,%s\n' % (w, KAZ, c.real, c.imag, gv, ov, flag, G.Ns, G.Nth, G.R, G.b, E('ORD', '6'), E('DAMP', '0'), '/'.join(bg.split('/')[-3:])))
         f.flush()
         print(name, '%.6f' % w, 'chi %+.6f %+.6fi thr %.4f gv %.1e ov %.3f step %.0e %s %.0fs' % (c.real, c.imag, 1 - w, gv, ov, d, flag, time.time() - t0), flush=True)
 

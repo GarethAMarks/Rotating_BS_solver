@@ -22,6 +22,18 @@ unstable branch Ns 120-150, b 4-4.5. LMAX 34 with Ns 120 takes 6-7 GB. Between o
 - `m2end.py` redoes the m=2 branches below omega = 0.56, where the kbranch grid leaves the centre unresolved (growth rates off by up to a factor 2 below 0.515).
 - `assemble_k.py` joins the legs into `mini_k_branches.csv`; `plot_k_dense.py` draws the figure.
 - Branch names for m=2, 3: bar1 is the slower and bar2 the faster k=2 branch at omega near 0.6. Compact legs take 4-6 GB each: two at a time in 15 GB.
+- 29 December, the other sectors of m=2, 3, 4, 6: jobs in `kbranch_jobs_1229.txt`, LMAX 18-24 (+ m+k-8 where positive), table `k_dense_1229/mini_k_dense.csv`. LMAX 24 is
+  too low for small k at m=6 below omega = 0.60 (rate 4% low for k=1 at 0.50): redone with 32-33 (legs `g`). `plot_k_1229.py` draws both figures.
+
+## Solitonic k != 0 branches, m=1-4 (29 December): `solitonic_k/`
+
+- `mks.sh`, `mks.jobs`: arclength backgrounds, sigma_0 = 0.05, both ways from omega = 0.80. `up`/`dn` in their folder names are the wrong way round (dn goes to omega = 1).
+- `st.py`: traces one branch through frequency zones with `trackR.py` (outgoing scalar; now with the azimuthal number in `K`), continues after an interruption, at most two compact zones at a time.
+  `jobs.txt` holds all start values, `one234.sh` and `w234.sh` run them, `z5.sh` continues below omega = 0.58 with the outer boundary at 150.
+- `assemble_sol.py` joins the zones, `soltab.py` and `tab.py` write the LaTeX tables of the notes.
+- `z6.sh M K WTOP WMIN`: the compact ends again with LMAX 46 (Ns 110, about 9 GB, one at a time). `fill.sh M K`: every star between omega = 0.64 and 0.76, across the sharp minimum of the bar-mode rate.
+- LMAX decides the accuracy: 22 gives rates 20% off for m=3, k=2 at omega = 0.60 although the gauge violation is 1e-4. Needed: m+k+20 above 0.72, m+k+28 (or 34) below, 46 for m=4 below 0.58 and for m=3, k=2 below 0.49 (36 gives a rate 50% too high for m=4, k=2 at 0.45).
+- Growing modes with |Re chi| of 0.4-0.5, matter fraction 1.00 and positions independent of k are box modes of the escaping continuum.
 
 ## Proca m=1 and Dirac m=1/2, k=0 (25 December)
 
