@@ -25,6 +25,7 @@
 #include "rotating_solver.h"
 
 #include <cmath>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 
@@ -339,4 +340,23 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
     ring_ = y;
     ring_active_ = true;
     return true;
+}
+
+void RotatingSolver::write_ring_solution(const std::string& path) const {
+    // The solved conformal factor and shift potential on the solver's nodes (theta in [0, pi/2]),
+    // in the output coordinates: r = s r_solve (s = psi_inf^2); psi/psi_inf is the factor relating
+    // the written gamma_ij to the star's (gamma = (psi/psi_inf)^4 gamma_star), v the rotational
+    // shift potential (V = v d_varphi; 0 with rsf_conformal_matter = 1).
+    std::ofstream out(path);
+    out << "# rsf_ring solution: s = psi_inf^2 = " << std::setprecision(15) << ring_scale_ << ", psi_inf = " << psi_inf_
+        << "\n# r theta psi_over_psi_inf v psi_rsf\n" << std::scientific << std::setprecision(12);
+    for (int i = 0; i + 1 < Nr_; ++i)
+        for (int j = 0; j < Nt_; ++j) {
+            double R0, R0r, R0t;
+            const double r = r_[static_cast<size_t>(i)], th = theta_[static_cast<size_t>(j)];
+            rsf_profile(r, th, R0, R0r, R0t);
+            out << ring_scale_ * r << ' ' << th << ' ' << ring_[idx(i, j, F_f)] / psi_inf_ << ' '
+                << ring_[idx(i, j, F_l)] << ' ' << R0 << '\n';
+        }
+    std::cout << "[info] wrote " << path << "\n";
 }

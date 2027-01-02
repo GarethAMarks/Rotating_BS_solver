@@ -192,6 +192,11 @@ Phi = (d[..., 22] + 1j * d[..., 23]) * np.exp(1j * m * varphi)   # likewise Pi (
   $\varphi=0$ file is rotated onto 16 azimuths first (`--nphi` to change), so this also checks the
   rotation rule.
 
+With `rsf_ring = 1` (branch `RSF_ring`), the file holds the star with a real scalar field ring and
+the constraints solved again. It has two more columns, `psi_rsf Pi_rsf`, and its coordinates are
+rescaled by $\psi_\infty^2$ (given in the header). The README's section on real scalar field rings
+lists the conventions.
+
 ## 8. Practical tips
 
 - Start with a coarse grid (100×21) to see whether the setup works, then refine.
