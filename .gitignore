@@ -18,6 +18,7 @@
 
 # Documentation (README and the figures it shows)
 !README.md
+!instructions_and_outputs.md
 !docs/**
 !.gitignore
 

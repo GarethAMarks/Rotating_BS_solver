@@ -15,7 +15,7 @@ OBJS := $(SRCS:.cpp=.o)
 DEPS := $(SRCS:.cpp=.d)
 TARGET := rotating_bs_solver
 
-.PHONY: all clean run
+.PHONY: all clean run test_offeq_lightrings
 
 all: $(TARGET)
 
@@ -28,7 +28,11 @@ $(TARGET): $(OBJS)
 run: $(TARGET)
 	./$(TARGET) rotating_params.par
 
+# whole-plane light-ring search: Majumdar-Papapetrou di-hole check
+test_offeq_lightrings: $(filter-out main.o,$(OBJS))
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -I. tools/test_offeq_lightrings.cpp $^ -o tools/test_offeq_lightrings && ./tools/test_offeq_lightrings
+
 clean:
-	rm -f $(OBJS) $(DEPS) $(TARGET)
+	rm -f $(OBJS) $(DEPS) $(TARGET) tools/test_offeq_lightrings
 
 -include $(DEPS)

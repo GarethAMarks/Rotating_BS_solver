@@ -161,16 +161,29 @@ struct BSParams {
     // Rotating solver: find equatorial light rings for every model and add their number as a
     // "light_rings" column to families2d.dat (radii in the log).
     bool light_rings = false;
+    // Rotating solver: also search the whole meridional plane (r, theta) for light rings off the
+    // equator (critical points of H_+- by the winding of grad H around each grid cell). Adds the column
+    // light_rings_offeq (number of off-equatorial rings, both hemispheres) to families2d.dat; their
+    // positions and the (r, theta) type of every equatorial ring go to the log.
+    bool light_rings_offeq = false;
     // Rotating solver: ergoregion check (g_tt > 0) for every model: adds the column ergo_gtt_max
     // (max of g_tt over the grid; > 0 iff an ergoregion exists) to families2d.dat, equatorial
     // ergosurface radii in the log.
     bool ergoregion = false;
+    // Arclength: stop the family this many accepted models after the first one with an ergoregion
+    // (needs ergoregion = true; < 0 = never stop).
+    int ergoregion_stop_after = -1;
     // Rotating solver: with the final model also write bs3d_cartesian.dat, the 3+1 data in Cartesian
     // components (x, y, z; z = rotation axis) on the solver's r nodes and theta in [0, pi]: lapse,
     // shift, gamma_ij, K_ij and, for scalar matter, Phi, Pi, rho, S_i. By default only the varphi = 0
     // half-plane (the header gives the rotation rule for other varphi); full_cartesian_grid = 1 writes
     // cartesian_nphi values of varphi. Conventions in the file header and docs/usage_guide.md.
     bool output_cartesian_values = false;
+    // Rotating solver: curvature scalars of the 4-metric, the Ricci scalar R and the Kretschmann scalar
+    // K = R_abcd R^abcd (tools/derive_curvature.py). Adds the columns R_scalar Kretschmann to bs2d.dat
+    // (and bs2d_prev.dat) and to bs3d_cartesian.dat, and Ricci_max Ricci_min Kretschmann_max (extremes
+    // on the grid; R takes both signs) to families2d.dat. Not in black-hole mode.
+    bool curvature_scalars = false;
     // Rotating solver, scalar matter: add a massless real scalar field (RSF) to the final model and
     // re-solve the constraints with the matter held fixed (conformal thin-sandwich-like: physical
     // gamma = psi^4 gamma_BS, A^ij = psi^-10 (A_BS^ij + (L V)^ij), K = 0, V = v d_varphi; the

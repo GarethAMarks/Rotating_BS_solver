@@ -145,6 +145,116 @@ LightRings find_light_rings(const std::vector<double>& r, const std::vector<doub
     return out;
 }
 
+OffEqLightRings find_offeq_light_rings(const std::vector<double>& r, const std::vector<double>& theta,
+                                       const std::vector<double>& f, const std::vector<double>& l,
+                                       const std::vector<double>& W) {
+    OffEqLightRings out;
+    const int Ni = static_cast<int>(r.size()), Nj = static_cast<int>(theta.size());
+    if (Ni < 5 || Nj < 4) return out;
+    const int je = Nj - 1;
+    auto at = [&](int i, int j) { return static_cast<size_t>(i) * static_cast<size_t>(Nj) + static_cast<size_t>(j); };
+    std::vector<double> H(r.size() * theta.size()), Hx(H.size(), 0.0), Hy(H.size(), 0.0);
+    const double twopi = 2.0 * kPi;
+    {   // sufficient condition for equatorial light rings only (see OffEqLightRings)
+        auto NR = [&](int i, int j) {
+            const size_t k = at(i, j);
+            return f[k] / (r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k]));
+        };
+        auto Rc = [&](int i, int j) {
+            const size_t k = at(i, j);
+            return r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k] / f[k]);
+        };
+        for (int i = 0; i < Ni; ++i)
+            for (int j = 1; j < je; ++j) {
+                const double dNR = NR(i, j + 1) - NR(i, j - 1 > 0 ? j - 1 : j);
+                const double dOm = (W[at(i, j + 1)] - W[at(i, j > 1 ? j - 1 : j)]) / r[static_cast<size_t>(i)];
+                const double ratio = (dNR < 0.0) ? std::abs(dOm) / (-dNR) : HUGE_VAL;
+                out.eq_margin = std::max(out.eq_margin, ratio);
+                if (f[at(i, j + 1)] > f[at(i, j)] * (1.0 + 1e-12)) out.lapse_monotone = false;
+                if (!(Rc(i, j + 1) > Rc(i, j))) out.R_monotone = false;
+            }
+    }
+    for (int s : {+1, -1}) {
+        for (int i = 0; i < Ni; ++i)
+            for (int j = 1; j < Nj; ++j) {
+                const size_t k = at(i, j);
+                H[k] = W[k] / r[static_cast<size_t>(i)] +
+                       s * f[k] / (r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k]));
+            }
+        // index-space gradient; the equator is a mirror plane: H(je + 1) = H(je - 1), d_theta H = 0
+        for (int i = 1; i + 1 < Ni; ++i)
+            for (int j = 1; j < Nj; ++j) {
+                const size_t k = at(i, j);
+                Hx[k] = 0.5 * (H[at(i + 1, j)] - H[at(i - 1, j)]);
+                Hy[k] = (j == je) ? 0.0 : 0.5 * (H[at(i, j + 1)] - H[at(i, j - 1)]);
+            }
+        // equatorial rings and their (r, theta) type
+        std::vector<char> eq_edge(static_cast<size_t>(Ni), 0);  // edge (i, i+1) on the equator holds a ring
+        for (int i = 1; i + 2 < Ni; ++i) {
+            const double a = Hx[at(i, je)], b = Hx[at(i + 1, je)];
+            if (!(a * b < 0.0) && !(a == 0.0 && b != 0.0)) continue;
+            eq_edge[static_cast<size_t>(i)] = 1;
+            const double t = a / (a - b);
+            const double Hrr = b - a;  // sign of d_r of d_r H
+            const double Htt0 = H[at(i, je - 1)] - H[at(i, je)], Htt1 = H[at(i + 1, je - 1)] - H[at(i + 1, je)];
+            const double Htt = (1.0 - t) * Htt0 + t * Htt1;
+            auto Rc = [&](int ii) { const size_t k = at(ii, je); return r[static_cast<size_t>(ii)] * std::sqrt(l[k] / f[k]); };
+            out.eq_R.push_back((1.0 - t) * Rc(i) + t * Rc(i + 1));
+            out.eq_sign.push_back(s);
+            out.eq_charge.push_back((Hrr > 0.0) == (Htt > 0.0) ? +1 : -1);
+        }
+        // winding of (Hx, Hy) around each cell (i, i+1) x (j, j+1), j >= 2
+        for (int i = 1; i + 2 < Ni; ++i)
+            for (int j = 2; j + 1 <= je; ++j) {
+                if (j + 1 == je && eq_edge[static_cast<size_t>(i)]) continue;
+                const int ci[4] = {i, i + 1, i + 1, i}, cj[4] = {j, j, j + 1, j + 1};
+                double ang[4];
+                bool zero = false;
+                for (int c = 0; c < 4; ++c) {
+                    const size_t k = at(ci[c], cj[c]);
+                    if (Hx[k] == 0.0 && Hy[k] == 0.0) zero = true;
+                    ang[c] = std::atan2(Hy[k], Hx[k]);
+                }
+                if (zero) continue;
+                double tot = 0.0;
+                for (int c = 0; c < 4; ++c) {
+                    double d = ang[(c + 1) % 4] - ang[c];
+                    while (d > kPi) d -= twopi;
+                    while (d < -kPi) d += twopi;
+                    tot += d;
+                }
+                const int w = static_cast<int>(std::lround(tot / twopi));
+                if (w == 0) continue;
+                // locate the zero of the bilinear interpolant of (Hx, Hy) in the cell by Newton (cell centre if it fails)
+                auto bil = [&](const std::vector<double>& F, double u, double v) {
+                    return (1 - u) * (1 - v) * F[at(i, j)] + u * (1 - v) * F[at(i + 1, j)] + u * v * F[at(i + 1, j + 1)] +
+                           (1 - u) * v * F[at(i, j + 1)];
+                };
+                double u = 0.5, v = 0.5;
+                for (int it = 0; it < 30; ++it) {
+                    const double e = 1e-6;
+                    const double a = bil(Hx, u, v), b = bil(Hy, u, v);
+                    const double au = (bil(Hx, u + e, v) - a) / e, av = (bil(Hx, u, v + e) - a) / e;
+                    const double bu = (bil(Hy, u + e, v) - b) / e, bv = (bil(Hy, u, v + e) - b) / e;
+                    const double det = au * bv - av * bu;
+                    if (det == 0.0) break;
+                    u -= (a * bv - av * b) / det;
+                    v -= (au * b - a * bu) / det;
+                }
+                if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) u = v = 0.5;
+                OffEqLightRing ring;
+                ring.r = (1 - u) * r[static_cast<size_t>(i)] + u * r[static_cast<size_t>(i + 1)];
+                ring.theta = (1 - v) * theta[static_cast<size_t>(j)] + v * theta[static_cast<size_t>(j + 1)];
+                const size_t k = at(i, j);
+                ring.R = r[static_cast<size_t>(i)] * std::sin(theta[static_cast<size_t>(j)]) * std::sqrt(l[k] / f[k]);
+                ring.sign = s;
+                ring.charge = w;
+                out.rings.push_back(ring);
+            }
+    }
+    return out;
+}
+
 RotatingSolver::RotatingSolver(const BSParams& params)
     : p_(params), Nr_(params.Nr), Nt_(params.Ntheta), m_(params.m_azimuthal), hr_(0), ht_(0) {}
 
@@ -615,9 +725,11 @@ bool RotatingSolver::load_init_file(const std::string& path_arg) {
     std::vector<std::vector<double>> rows;
     std::string line;
     int ni = 0, nj = 0;
+    int extra_cols = 0;  // curvature_scalars profiles carry two more columns (R_scalar Kretschmann), ignored here
     while (std::getline(in, line)) {
         if (line.empty()) continue;
         if (line[0] == '#') {
+            if (line.find("# i j r theta ") == 0 && line.find(" R_scalar Kretschmann") != std::string::npos) extra_cols = 2;
             const size_t k = line.find(" omega=");
             if (k != std::string::npos) omega = std::stod(line.substr(k + 7));
             if (line.find("# radial map xi(r): L=") == 0) {
@@ -650,7 +762,7 @@ bool RotatingSolver::load_init_file(const std::string& path_arg) {
         std::vector<double> v;
         double d;
         while (ss >> d) v.push_back(d);
-        if (static_cast<int>(v.size()) != 4 + nf_) continue;
+        if (static_cast<int>(v.size()) != 4 + nf_ + extra_cols) continue;
         ni = std::max(ni, static_cast<int>(v[0]) + 1);
         nj = std::max(nj, static_cast<int>(v[1]) + 1);
         rows.push_back(v);
@@ -1522,6 +1634,20 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         }
         o.lr = find_light_rings(rr, ff, ll, WW);
     }
+    if (p_.light_rings_offeq) {
+        std::vector<double> rr, th, ff, ll, WW;
+        for (int j = 0; j <= je_; ++j) th.push_back(theta_[static_cast<size_t>(j)]);
+        for (int i = 1; i + 1 < Nr_; ++i)
+            for (int j = 0; j <= je_; ++j) {
+                double r1, f1, l1, g1, W1;
+                phys(x, i, j, r1, f1, l1, g1, W1);
+                if (j == 0) rr.push_back(r1);
+                ff.push_back(f1);
+                ll.push_back(l1);
+                WW.push_back(W1);
+            }
+        o.lr2 = find_offeq_light_rings(rr, th, ff, ll, WW);
+    }
     if (p_.ergoregion) {
         double gmax = -1e300;
         for (int i = 1; i + 1 < Nr_; ++i)
@@ -1570,6 +1696,13 @@ RotatingSolver::Observables RotatingSolver::observables(const Vec& x) const {
         // -varphi and drags frames that way (W < 0), while Kleihaus' J = -int T^t_varphi sqrt(-g) > 0.
         // So W -> -2 J G / r^2 in this convention (checked: |J_asym / J| = 1 to the fit accuracy).
         o.angmom_asym = -JG2 / wsum / (2.0 * G);
+    }
+    if (p_.curvature_scalars) {
+        Vec Rc, Kc;
+        curvature(x, Rc, Kc);
+        o.curv_R_max = *std::max_element(Rc.begin(), Rc.end());
+        o.curv_R_min = *std::min_element(Rc.begin(), Rc.end());
+        o.curv_K_max = *std::max_element(Kc.begin(), Kc.end());
     }
     if (bh_) bh_horizon(x, o);
     return o;
@@ -2000,6 +2133,64 @@ bool RotatingSolver::newton_solve(Vec& x) {
     return true;
 }
 
+void RotatingSolver::curvature(const Vec& x, Vec& Rc, Vec& Kc) const {
+    const size_t n = static_cast<size_t>(Nr_ - 1) * static_cast<size_t>(Nt_);
+    Rc.assign(n, 0.0);
+    Kc.assign(n, 0.0);
+    auto at = [&](int i, int j) { return static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j); };
+    auto on_pole = [&](int j) { return j == 0 || (theta_full_ && j == Nt_ - 1); };
+#pragma omp parallel for schedule(static)
+    for (int i = 1; i < Nr_ - 1; ++i) {
+        const double r = r_[static_cast<size_t>(i)];
+        for (int j = 0; j < Nt_; ++j) {
+            if (on_pole(j)) continue;
+            const double sin_t = std::sin(theta_[static_cast<size_t>(j)]), cos_t = std::cos(theta_[static_cast<size_t>(j)]);
+            double v[4], d_r[4], d_t[4], d_rr[4], d_rt[4], d_tt[4], a1, a2;
+            for (int a = 0; a < 4; ++a) {
+                v[a] = x[idx(i, j, a)];
+                deriv_r(x, i, j, a, d_r[a], d_rr[a], a1, a2);
+                deriv_t(x, i, j, a, d_t[a], d_tt[a], a1, a2);
+                deriv_rt(x, i, j, a, d_rt[a], a1);
+            }
+            const double cf = v[F_f], cf_r = d_r[F_f], cf_t = d_t[F_f], cf_rr = d_rr[F_f], cf_rt = d_rt[F_f], cf_tt = d_tt[F_f];
+            const double cl = v[F_l], cl_r = d_r[F_l], cl_t = d_t[F_l], cl_rr = d_rr[F_l], cl_rt = d_rt[F_l], cl_tt = d_tt[F_l];
+            const double cg = v[F_g], cg_r = d_r[F_g], cg_t = d_t[F_g], cg_rr = d_rr[F_g], cg_rt = d_rt[F_g], cg_tt = d_tt[F_g];
+            const double cW = v[F_W], cW_r = d_r[F_W], cW_t = d_t[F_W], cW_rr = d_rr[F_W], cW_rt = d_rt[F_W], cW_tt = d_tt[F_W];
+            (void)cg_rt;  // not in the curvature scalars
+            double curv_R = 0.0, curv_K = 0.0;
+#include "curvature.inc"
+            Rc[at(i, j)] = curv_R;
+            Kc[at(i, j)] = curv_K;
+        }
+    }
+    // Even extrapolation to u = 0 from three nodes: quadratic in u^2 (Lagrange).
+    auto even3 = [](double u1, double u2, double u3, double y1, double y2, double y3) {
+        const double s1 = u1 * u1, s2 = u2 * u2, s3 = u3 * u3;
+        return y1 * s2 * s3 / ((s1 - s2) * (s1 - s3)) + y2 * s1 * s3 / ((s2 - s1) * (s2 - s3)) +
+               y3 * s1 * s2 / ((s3 - s1) * (s3 - s2));
+    };
+    for (int i = 1; i < Nr_ - 1; ++i) {
+        for (Vec* V : {&Rc, &Kc}) {
+            Vec& y = *V;
+            const double t1 = theta_[1], t2 = theta_[2], t3 = theta_[3];
+            y[at(i, 0)] = even3(t1, t2, t3, y[at(i, 1)], y[at(i, 2)], y[at(i, 3)]);
+            if (theta_full_) {
+                const int jp = Nt_ - 1;
+                y[at(i, jp)] = even3(t1, t2, t3, y[at(i, jp - 1)], y[at(i, jp - 2)], y[at(i, jp - 3)]);
+            }
+        }
+    }
+    const double r1 = r_[1], r2 = r_[2], r3 = r_[3];
+    // r = 0 is one point: the mean of the extrapolations along the theta rays
+    for (Vec* V : {&Rc, &Kc}) {
+        Vec& y = *V;
+        double mean = 0.0;
+        for (int j = 0; j < Nt_; ++j) mean += even3(r1, r2, r3, y[at(1, j)], y[at(2, j)], y[at(3, j)]);
+        mean /= Nt_;
+        for (int j = 0; j < Nt_; ++j) y[at(0, j)] = mean;
+    }
+}
+
 void RotatingSolver::write_profile(const std::string& path, const Vec& x) const {
     std::ofstream out(path);
     out << "# rotating star profile: matter=" << p_.matter << " potential=" << p_.potential << " m=" << m_ << " kappa=" << std::setprecision(12) << kappa_
@@ -2014,12 +2205,19 @@ void RotatingSolver::write_profile(const std::string& path, const Vec& x) const 
     if (map_.beta_log > 0.0) out << " logband(fraction=" << map_.log_fraction() << " c1=" << map_.c1 << " c2=" << map_.c2 << ")";
     out << "\n";
     out << "# i j r theta f l g W "
-        << (matter_ == Matter::Scalar ? "phi" : matter_ == Matter::Proca ? "V H1 H2 H3" : "D1 D2 D3 D4") << "\n";
+        << (matter_ == Matter::Scalar ? "phi" : matter_ == Matter::Proca ? "V H1 H2 H3" : "D1 D2 D3 D4")
+        << (p_.curvature_scalars ? " R_scalar Kretschmann" : "") << "\n";
+    Vec Rc, Kc;
+    if (p_.curvature_scalars) curvature(x, Rc, Kc);
     out << std::scientific << std::setprecision(10);
     for (int i = 0; i + 1 < Nr_; ++i)
         for (int j = 0; j < Nt_; ++j) {
             out << i << ' ' << j << ' ' << r_[static_cast<size_t>(i)] << ' ' << theta_[static_cast<size_t>(j)];
             for (int a = 0; a < nf_; ++a) out << ' ' << x[idx(i, j, a)];
+            if (p_.curvature_scalars) {
+                const size_t k = static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j);
+                out << ' ' << Rc[k] << ' ' << Kc[k];
+            }
             out << '\n';
         }
 }
@@ -2062,7 +2260,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
     if (ring) {
         out << "# rsf_ring: massless real scalar field psi_rsf, action -(1/2) d psi_rsf . d psi_rsf, Pi_rsf = n^a d_a psi_rsf"
                " (same sign convention as Pi; GRChombo's ScalarField uses -n^a d_a psi), axisymmetric: unchanged by the"
-               " rotation rule. Time-symmetric: Pi_rsf = 0. rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0
+               " rotation rule. Time-symmetric: Pi_rsf = 0. rsf_amplitude=" << std::setprecision(15) << p_.rsf_amplitude << std::setprecision(6) << " rsf_r0=" << p_.rsf_r0
             << " rsf_width=" << p_.rsf_width << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho
             << " rsf_ring_power=" << p_.rsf_ring_power << " (profile in these coordinates)\n";
         out << "#   constraints re-solved with the matter fixed: x = s x_star, s = psi_inf^2 = " << std::setprecision(15)
@@ -2076,8 +2274,14 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
     }
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
+    // curvature() is that of the star's stationary 4-metric, not of the star + ring data: with a ring
+    // these columns go to the background file only
+    const bool curv = p_.curvature_scalars && !ring;
+    if (curv) out << " R_scalar Kretschmann";
     if (ring) out << " psi_rsf Pi_rsf";
     out << "\n" << std::scientific << std::setprecision(12);
+    Vec Rc, Kc;
+    if (curv) curvature(x, Rc, Kc);  // scalars: even under theta -> pi - theta
     std::vector<double> cph(static_cast<size_t>(nphi)), sph(static_cast<size_t>(nphi));
     for (int k = 0; k < nphi; ++k) {
         const double vp = 2.0 * M_PI * k / nphi;
@@ -2188,6 +2392,10 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                     out << ' ' << p * cm << ' ' << p * sm << ' ' << -pw * p * sm << ' ' << pw * p * cm << ' ' << rho;
                     for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a] / cscale;
                 }
+                if (curv) {
+                    const size_t kc = static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j);
+                    out << ' ' << Rc[kc] << ' ' << Kc[kc];
+                }
                 if (ring) out << ' ' << rsf << ' ' << 0.0;
                 out << '\n';
             }
@@ -2204,8 +2412,11 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         // phi_max: max of the matter amplitude (|phi|; Proca sqrt(V^2 + H1^2 + H2^2 + H3^2))
         out << "# kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters"
                " J_over_M2 R99_K R99_Q C_K C_Q"
-            << (p_.light_rings ? " light_rings" : "") << (p_.ergoregion ? " ergo_gtt_max" : "")
+            << (p_.light_rings ? " light_rings" : "")
+            << (p_.light_rings_offeq ? " light_rings_offeq lr_eq_margin lapse_monotone R_monotone" : "")
+            << (p_.ergoregion ? " ergo_gtt_max" : "")
             << (matter_ == Matter::Proca ? " lorenz" : "")
+            << (p_.curvature_scalars ? " Ricci_max Ricci_min Kretschmann_max" : "")
             << (bh_ ? " rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread" : "") << "\n";
         if (bh_)
             out << "# black hole (G = kappa/8pi): mass_komar = M_H + M_phi, angmom = J_H + J_phi, with J_H the horizon"
@@ -2227,6 +2438,24 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
             std::cout << "\n";
         }
     }
+    if (p_.light_rings_offeq) {
+        out << ' ' << o.lr2.count() << ' ' << std::min(o.lr2.eq_margin, 1e30) << ' ' << int(o.lr2.lapse_monotone) << ' '
+            << int(o.lr2.R_monotone);
+        if (!o.lr2.eq_R.empty()) {
+            std::cout << "[info]   equatorial light rings, (r,theta) type:";
+            for (size_t q = 0; q < o.lr2.eq_R.size(); ++q)
+                std::cout << " H" << (o.lr2.eq_sign[q] > 0 ? '+' : '-') << " R/M=" << o.lr2.eq_R[q] / o.mass_komar
+                          << (o.lr2.eq_charge[q] > 0 ? " extremum" : " saddle");
+            std::cout << "\n";
+        }
+        if (!o.lr2.rings.empty()) {
+            std::cout << "[info]   OFF-EQUATORIAL light rings (each with a mirror image):";
+            for (const auto& q : o.lr2.rings)
+                std::cout << " H" << (q.sign > 0 ? '+' : '-') << " r=" << q.r << " theta=" << q.theta
+                          << " R/M=" << q.R / o.mass_komar << (q.charge > 0 ? " extremum" : " saddle");
+            std::cout << "\n";
+        }
+    }
     if (p_.ergoregion) {
         out << ' ' << o.ergo.gtt_max;
         if (o.ergo.present()) {
@@ -2236,6 +2465,7 @@ void RotatingSolver::append_family(const std::string& path, const Vec& x, bool h
         }
     }
     if (matter_ == Matter::Proca) out << ' ' << o.lorenz;
+    if (p_.curvature_scalars) out << ' ' << o.curv_R_max << ' ' << o.curv_R_min << ' ' << o.curv_K_max;
     if (bh_) {
         // Smarr (Herdeiro & Radu 2014, Eq. 7): M = 2 T_H S + 2 Omega_H (J - m Q) + M_phi, with the ADM M, J
         const double G = kappa_ / (8.0 * kPi);
@@ -2327,6 +2557,10 @@ bool RotatingSolver::run_impl() {
         if (p_.output_cartesian_values) {
             std::cout << "[warn] Black-hole mode: output_cartesian_values is not supported; off.\n";
             p_.output_cartesian_values = false;
+        }
+        if (p_.curvature_scalars) {
+            std::cout << "[warn] Black-hole mode: curvature_scalars is not supported; off.\n";
+            p_.curvature_scalars = false;
         }
         std::cout << "[info] Black-hole mode: horizon at isotropic radius rH = " << rH_
                   << ", synchronised hair omega = m Omega_H\n";
@@ -2702,6 +2936,7 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
     const double mB = (matter_ == Matter::Scalar) ? boson_mass(p_) : p_.mu;
     constraint_ = Constraint::Arclength;
     int accepted = 0;
+    int ergo_models = 0;
     while (accepted < p_.arclength_max_steps) {
         for (size_t k = 0; k < sec.size(); ++k) sec[k] = x_cur[k] - x_prev[k];
         const double sn = norm(sec);
@@ -2804,6 +3039,36 @@ bool RotatingSolver::run_arclength(const std::string& fam) {
         ++accepted;
         append_family(fam, x_, false);
         report("Arclength step");
+        if (p_.ergoregion && p_.ergoregion_stop_after >= 0 && o_cur.ergo.present()) {
+            if (++ergo_models > p_.ergoregion_stop_after) {
+                std::cout << "[info] ergoregion present for " << ergo_models << " models; stopping (ergoregion_stop_after).\n";
+                return true;
+            }
+        }
+        if (std::getenv("BS_ERGO")) {
+            double gmax = -1e300;
+            for (int i = 1; i + 1 < Nr_; ++i)
+                for (int j = 0; j < Nt_; ++j) {
+                    const double f = x_[idx(i, j, F_f)], l = x_[idx(i, j, F_l)], W = x_[idx(i, j, F_W)];
+                    const double s = std::sin(theta_[static_cast<size_t>(j)]);
+                    gmax = std::max(gmax, -f + (l / f) * s * s * W * W);
+                }
+            std::cout << "[ergo] omega " << std::setprecision(10) << x_.back() << " max_gtt " << gmax << std::setprecision(6) << "\n";
+        }
+        if (std::getenv("BS_DET")) {
+            // audit: sign of det of the Jacobian at fixed omega (changes at a bifurcation / omega fold)
+            const Constraint keep = constraint_;
+            for (int pass = 0; pass < 2; ++pass) {
+                constraint_ = pass == 0 ? Constraint::Omega : Constraint::Charge;
+                SparseMatrix Jd;
+                SparseLUSolver lud;
+                double sg = 0, la = 0;
+                if (assemble_jacobian(x_, Jd) && lud.factor(Jd, SparseLUSolver::Kind::LU) && lud.determinant(sg, la))
+                    std::cout << "[det] " << (pass == 0 ? "omega" : "charge") << " omega " << std::setprecision(10) << x_.back()
+                              << " sign " << sg << " logabs " << std::setprecision(12) << la << std::setprecision(6) << "\n";
+            }
+            constraint_ = keep;
+        }
         if (p_.single_model_phi_max > 0.0) {
             // Single model: phi_max crossed the target between x_prev and x_cur -> locate it along the
             // secant. Arclength-constrained solves at position s on the chord (Newton moves the state

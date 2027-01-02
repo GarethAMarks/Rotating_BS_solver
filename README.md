@@ -24,6 +24,8 @@ differ by more than 0.5%. $G=\mu=1$.*
 - [Features](#features)
 - [Building](#building)
 - [Quick start](#quick-start)
+- [Instructions and outputs](instructions_and_outputs.md) (short: one star as initial data for an
+  evolution code, with or without a scalar field ring, file formats, collapse bisection)
 - [Usage guide](docs/usage_guide.md) (families and single models)
 - [How it works](#how-it-works)
 - [Output files](#output-files)
@@ -54,7 +56,8 @@ differ by more than 0.5%. $G=\mu=1$.*
   solved with GMRES, preconditioned by an incomplete or exact sparse LU from Eigen (vendored). The
   factorization is reused across iterations and continuation steps.
 - **Diagnostics:**
-  - equatorial light rings, split into co- and counter-rotating;
+  - equatorial light rings, split into co- and counter-rotating, and optionally light rings off the
+    equator with a per-model check of a condition that rules them out;
   - ergoregions;
   - the Komar mass against the asymptotic mass, and $J$ against $mQ$;
   - Proca's Lorenz condition.
@@ -624,7 +627,7 @@ All files are written to the current directory.
 
   ```
   kappa omega phi_max mass_komar mass_asym charge angmom angmom_asym residual_inf newton_iters
-  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [ergo_gtt_max] [lorenz]
+  J_over_M2 R99_K R99_Q C_K C_Q [light_rings] [light_rings_offeq lr_eq_margin lapse_monotone R_monotone] [ergo_gtt_max] [lorenz] [Ricci_max Ricci_min Kretschmann_max]
   ```
 
   | column(s) | meaning |
@@ -634,15 +637,20 @@ All files are written to the current directory.
   | `angmom`, `angmom_asym` | $J$ by quadrature, and fitted to $W$ at large $r$ |
   | `R99_K`, `R99_Q`, `C_K`, `C_Q` | circumferential radii holding 99% of $M$ / $Q$, and $C=M/R_{99}$ |
   | `light_rings` | number of equatorial light rings (with `light_rings = 1`) |
+  | `light_rings_offeq` | number of light rings off the equator, both hemispheres (with `light_rings_offeq = 1`) |
+  | `lr_eq_margin` | $\max|\partial_\theta\Omega|/(-\partial_\theta(N/R))$ over the grid; $<1$ means no light ring can exist off the equator (see the development notes); `1e30` where $N/R$ does not fall towards the equator |
+  | `lapse_monotone`, `R_monotone` | 1 if $\partial_\theta N\le0$, resp. $\partial_\theta R>0$, at every node off the equator |
   | `ergo_gtt_max` | largest $g_{tt}$ on the grid; $>0$ means an ergoregion (with `ergoregion = 1`) |
   | `lorenz` | Proca only: violation of $\nabla\cdot A=0$, relative |
+  | `Ricci_max`, `Ricci_min`, `Kretschmann_max` | largest and smallest Ricci scalar $R$, and largest Kretschmann scalar $K=R_{abcd}R^{abcd}$, over the grid (with `curvature_scalars = 1`; $R$ takes both signs) |
 
   Black-hole mode appends `rH Omega_H T_H A_H M_H J_H M_phi J_phi smarr J_check T_H_spread`; there
   `mass_komar` $=M_H+M_\phi$ and `angmom` $=J_H+J_\phi$, while `mass_asym`, `angmom_asym` are the ADM values
   (see [hairy black holes](#black-holes-with-synchronised-scalar-hair)).
   Only models at the target $\kappa$ are written, not the $\kappa$-ramp stages. Comparing `mass_komar` with `mass_asym`, and `angmom` with $m\,$`charge`, is a quick accuracy check.
 - **`bs2d.dat`**: profile of the latest model, used as the restart point. Columns
-  `i j r theta f l g W <fields>`. The header records $\omega$ and the radial map.
+  `i j r theta f l g W <fields>`, then `R_scalar Kretschmann` with `curvature_scalars = 1` (restarts
+  read both layouts). The header records $\omega$ and the radial map.
 - **`bs2d_prev.dat`**: the model before it, in the same format. With `bs2d.dat` it makes a
   two-profile restart (`init_file_prev`).
 - **`bs3d_cartesian.dat`** (with `output_cartesian_values = 1`): the final model as 3+1 data in
@@ -658,11 +666,8 @@ All files are written to the current directory.
   ```
   r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz
   [Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz]          (scalar matter only)
+  [R_scalar Kretschmann]                            (curvature_scalars = 1)
   ```
-
-  With `rsf_ring = 1` two more columns follow, `psi_rsf Pi_rsf`, and the data are those of the
-  star with the ring (see [real scalar field rings](#real-scalar-field-rings-rsf_ring) for the
-  conventions); the star alone goes to `bs3d_cartesian_background.dat`.
 
   with $K_{ij}=-\frac1{2\alpha}(\partial_t\gamma_{ij}-D_i\beta_j-D_j\beta_i)$,
   $\Pi=n^a\partial_a\Phi=(\partial_t\Phi-\beta^i\partial_i\Phi)/\alpha$, $\rho=n^an^bT_{ab}$,
@@ -674,6 +679,10 @@ All files are written to the current directory.
   (3.6 MB at 129×25; 16× that with `full_cartesian_grid = 1`, `cartesian_nphi = 16`).
   `tools/check_cartesian_constraints.py` evaluates the constraints from it (a $\varphi=0$ file is
   first rotated onto 16 azimuths with the header's rule); see [validation](#validation).
+  With `rsf_ring = 1` the last two columns are `psi_rsf Pi_rsf` and the data are those of the star with
+  the ring (see [real scalar field rings](#real-scalar-field-rings-rsf_ring) for the conventions). The
+  star alone goes to `bs3d_cartesian_background.dat`, and so do the `curvature_scalars` columns, which
+  are computed for the star only.
 
 **1D solver:**
 - **`families.dat`**: one line per model. Columns
@@ -857,8 +866,11 @@ These change speed and memory, not the solutions.
 | parameter | default | description |
 |---|---|---|
 | `light_rings` | `0` | `1`: find the equatorial light rings (circular photon orbits) of every model: count in the `light_rings` column; circumferential radii in $M$, co- or counter-rotating, in the log. |
+| `light_rings_offeq` | `0` | `1`: also search the whole meridional plane for light rings (critical points of $H_\pm$ in $(r,\theta)$, by the winding of $\nabla H$ around each cell) and check the sufficient condition for "all rings are equatorial": adds `light_rings_offeq lr_eq_margin lapse_monotone R_monotone` to `families2d.dat`; the log lists the off-equatorial rings and whether each equatorial ring is an extremum or a saddle in $(r,\theta)$. |
 | `ergoregion` | `0` | `1`: report the largest $g_{tt}=-f+l\sin^2\theta\,W^2/f$ on the grid (`ergo_gtt_max`; $>0$ means an ergoregion). The equatorial ergosurface radii go in the log. |
+| `ergoregion_stop_after` | `-1` | with `ergoregion = 1` and arclength continuation: stop the family this many accepted models after the first one with an ergoregion (`-1`: never). Useful for mapping the ergoregion onset cheaply. |
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |
+| `curvature_scalars` | `0` | `1`: compute the Ricci scalar $R$ and the Kretschmann scalar $K=R_{abcd}R^{abcd}$ of the 4-metric at every node (4th-order differences of $f,l,g,W$; on the axis and at $r=0$ extrapolated as even functions). Adds `R_scalar Kretschmann` to `bs2d.dat`, `bs2d_prev.dat` and `bs3d_cartesian.dat` (with `rsf_ring = 1`: to `bs3d_cartesian_background.dat` instead), and `Ricci_max Ricci_min Kretschmann_max` to `families2d.dat`. Any matter; not in black-hole mode. |
 | `full_cartesian_grid` | `0` | `0`: `bs3d_cartesian.dat` holds the $\varphi=0$ half-plane, with the rotation rule for other $\varphi$ in its header. `1`: `cartesian_nphi` values of $\varphi$. |
 | `cartesian_nphi` | `16` | With `full_cartesian_grid = 1`: number of $\varphi$ points. The constraint checker needs an even value $\ge 8$. |
 | `rsf_ring` | `0` | `1`: add a massless real scalar field ring to the final model and solve the constraints again with the matter held fixed (see [real scalar field rings](#real-scalar-field-rings-rsf_ring)). Switches on `output_cartesian_values`; needs scalar matter and no black hole. |
@@ -896,6 +908,7 @@ and rebuild:
 | `tools/kerr_clouds.py w1 w2 ...` | – | independent Kerr existence line: Kerr black holes with a stationary scalar cloud at $\omega=m\Omega_H$ (spheroidal eigenvalue + radial shooting) |
 | `tools/make_dipolar_seed.py` | – | an odd `init_file` from a spherical `bs2d.dat`: two opposite-sign copies at $z=\pm d$ |
 | `tools/proca_spherical.py` | – | independent shooting code for spherical Proca stars; `--seed` writes isotropic seed profiles |
+| `tools/derive_curvature.py --codegen ../curvature.inc` | `curvature.inc` | Ricci and Kretschmann scalars of the metric from its Riemann tensor (`curvature_scalars`); Schwarzschild ($R=0$, $K=48M^2/R_{\rm areal}^6$) and Kerr in the black-hole mode's coordinates ($R=0$, the Boyer–Lindquist $K$) at random points |
 | `tools/verify_cartesian.py` | – | the closed forms of `bs3d_cartesian.dat` (lapse, shift, $\gamma_{ij}$, $K_{ij}$, $\Phi$, $\Pi$, $\rho$, $S_i$) against a direct computation from the 4-metric written in Cartesian coordinates; the limits used at the origin and on the axis |
 | `tools/check_cartesian_constraints.py` | – | Hamiltonian and momentum constraints and stationarity ($\partial_t\gamma_{ij}$, $\partial_t\Phi-i\omega\Phi$) evaluated from `bs3d_cartesian.dat` files alone; with several nested resolutions, the convergence order |
 
@@ -957,6 +970,7 @@ solver.{h,cpp}              1D spherical solver (BosonStarSolver)
 rotating_solver.{h,cpp}     2D rotating solver (RotatingSolver), grids, continuation, diagnostics
 ring_data.cpp               real scalar field ring around the final star: constraint solve (rsf_ring)
 *_equations.inc, *_densities.inc   generated field equations and densities (scalar, Proca, Dirac)
+curvature.inc               generated Ricci and Kretschmann scalars (curvature_scalars)
 potentials.{h,cpp}          scalar potentials
 linear_solvers.{h,cpp}      dense / banded / sparse linear algebra wrappers
 mathutils.{h,cpp}           parameter parsing helpers, quadrature, misc.
