@@ -2260,7 +2260,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
     if (ring) {
         out << "# rsf_ring: massless real scalar field psi_rsf, action -(1/2) d psi_rsf . d psi_rsf, Pi_rsf = n^a d_a psi_rsf"
                " (same sign convention as Pi; GRChombo's ScalarField uses -n^a d_a psi), axisymmetric: unchanged by the"
-               " rotation rule. Time-symmetric: Pi_rsf = 0. rsf_amplitude=" << p_.rsf_amplitude << " rsf_r0=" << p_.rsf_r0
+               " rotation rule. Time-symmetric: Pi_rsf = 0. rsf_amplitude=" << std::setprecision(15) << p_.rsf_amplitude << std::setprecision(6) << " rsf_r0=" << p_.rsf_r0
             << " rsf_width=" << p_.rsf_width << " rsf_sz=" << p_.rsf_sz << " rsf_srho=" << p_.rsf_srho
             << " rsf_ring_power=" << p_.rsf_ring_power << " (profile in these coordinates)\n";
         out << "#   constraints re-solved with the matter fixed: x = s x_star, s = psi_inf^2 = " << std::setprecision(15)
@@ -2274,11 +2274,14 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
     }
     out << "# r theta varphi x y z alpha beta_x beta_y beta_z gxx gxy gxz gyy gyz gzz Kxx Kxy Kxz Kyy Kyz Kzz";
     if (scalar) out << " Phi_re Phi_im Pi_re Pi_im rho Sx Sy Sz";
-    if (p_.curvature_scalars) out << " R_scalar Kretschmann";
+    // curvature() is that of the star's stationary 4-metric, not of the star + ring data: with a ring
+    // these columns go to the background file only
+    const bool curv = p_.curvature_scalars && !ring;
+    if (curv) out << " R_scalar Kretschmann";
     if (ring) out << " psi_rsf Pi_rsf";
     out << "\n" << std::scientific << std::setprecision(12);
     Vec Rc, Kc;
-    if (p_.curvature_scalars) curvature(x, Rc, Kc);  // scalars: even under theta -> pi - theta
+    if (curv) curvature(x, Rc, Kc);  // scalars: even under theta -> pi - theta
     std::vector<double> cph(static_cast<size_t>(nphi)), sph(static_cast<size_t>(nphi));
     for (int k = 0; k < nphi; ++k) {
         const double vp = 2.0 * M_PI * k / nphi;
@@ -2389,7 +2392,7 @@ void RotatingSolver::write_cartesian(const std::string& path, const Vec& x) cons
                     out << ' ' << p * cm << ' ' << p * sm << ' ' << -pw * p * sm << ' ' << pw * p * cm << ' ' << rho;
                     for (int a = 0; a < 3; ++a) out << ' ' << Se * e[a] / cscale;
                 }
-                if (p_.curvature_scalars) {
+                if (curv) {
                     const size_t kc = static_cast<size_t>(i) * static_cast<size_t>(Nt_) + static_cast<size_t>(j);
                     out << ' ' << Rc[kc] << ' ' << Kc[kc];
                 }

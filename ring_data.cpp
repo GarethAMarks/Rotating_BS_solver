@@ -273,7 +273,7 @@ bool RotatingSolver::solve_rsf_ring(const Vec& x) {
             ring_bg_[static_cast<size_t>(i) * Nt_ + j] = b;
         }
     }
-    std::cout << "[info] RSF ring: amplitude " << p_.rsf_amplitude << ", radius " << p_.rsf_r0 << ", width "
+    std::cout << "[info] RSF ring: amplitude " << std::setprecision(15) << p_.rsf_amplitude << std::setprecision(6) << ", radius " << p_.rsf_r0 << ", width "
               << p_.rsf_width << ", s_z " << p_.rsf_sz << ", s_rho " << p_.rsf_srho << ", ring power "
               << p_.rsf_ring_power << "; max |psi_RSF| on the grid " << max_rsf << "\n";
 

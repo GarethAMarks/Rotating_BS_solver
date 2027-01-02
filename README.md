@@ -24,6 +24,8 @@ differ by more than 0.5%. $G=\mu=1$.*
 - [Features](#features)
 - [Building](#building)
 - [Quick start](#quick-start)
+- [Instructions and outputs](instructions_and_outputs.md) (short: one star as initial data for an
+  evolution code, with or without a scalar field ring, file formats, collapse bisection)
 - [Usage guide](docs/usage_guide.md) (families and single models)
 - [How it works](#how-it-works)
 - [Output files](#output-files)
@@ -667,10 +669,6 @@ All files are written to the current directory.
   [R_scalar Kretschmann]                            (curvature_scalars = 1)
   ```
 
-  With `rsf_ring = 1` two more columns follow, `psi_rsf Pi_rsf`, and the data are those of the
-  star with the ring (see [real scalar field rings](#real-scalar-field-rings-rsf_ring) for the
-  conventions); the star alone goes to `bs3d_cartesian_background.dat`.
-
   with $K_{ij}=-\frac1{2\alpha}(\partial_t\gamma_{ij}-D_i\beta_j-D_j\beta_i)$,
   $\Pi=n^a\partial_a\Phi=(\partial_t\Phi-\beta^i\partial_i\Phi)/\alpha$, $\rho=n^an^bT_{ab}$,
   $S_i=-\gamma_i{}^an^bT_{ab}$, so that $R+K^2-K_{ij}K^{ij}=2\kappa\rho$ and
@@ -681,6 +679,10 @@ All files are written to the current directory.
   (3.6 MB at 129×25; 16× that with `full_cartesian_grid = 1`, `cartesian_nphi = 16`).
   `tools/check_cartesian_constraints.py` evaluates the constraints from it (a $\varphi=0$ file is
   first rotated onto 16 azimuths with the header's rule); see [validation](#validation).
+  With `rsf_ring = 1` the last two columns are `psi_rsf Pi_rsf` and the data are those of the star with
+  the ring (see [real scalar field rings](#real-scalar-field-rings-rsf_ring) for the conventions). The
+  star alone goes to `bs3d_cartesian_background.dat`, and so do the `curvature_scalars` columns, which
+  are computed for the star only.
 
 **1D solver:**
 - **`families.dat`**: one line per model. Columns
@@ -868,7 +870,7 @@ These change speed and memory, not the solutions.
 | `ergoregion` | `0` | `1`: report the largest $g_{tt}=-f+l\sin^2\theta\,W^2/f$ on the grid (`ergo_gtt_max`; $>0$ means an ergoregion). The equatorial ergosurface radii go in the log. |
 | `ergoregion_stop_after` | `-1` | with `ergoregion = 1` and arclength continuation: stop the family this many accepted models after the first one with an ergoregion (`-1`: never). Useful for mapping the ergoregion onset cheaply. |
 | `output_cartesian_values` | `0` | `1`: also write `bs3d_cartesian.dat` for the final model (3+1 data in Cartesian components on a spherical polar grid; see [output files](#output-files)). Matter columns for scalar matter only. |
-| `curvature_scalars` | `0` | `1`: compute the Ricci scalar $R$ and the Kretschmann scalar $K=R_{abcd}R^{abcd}$ of the 4-metric at every node (4th-order differences of $f,l,g,W$; on the axis and at $r=0$ extrapolated as even functions). Adds `R_scalar Kretschmann` to `bs2d.dat`, `bs2d_prev.dat` and `bs3d_cartesian.dat`, and `Ricci_max Ricci_min Kretschmann_max` to `families2d.dat`. Any matter; not in black-hole mode. |
+| `curvature_scalars` | `0` | `1`: compute the Ricci scalar $R$ and the Kretschmann scalar $K=R_{abcd}R^{abcd}$ of the 4-metric at every node (4th-order differences of $f,l,g,W$; on the axis and at $r=0$ extrapolated as even functions). Adds `R_scalar Kretschmann` to `bs2d.dat`, `bs2d_prev.dat` and `bs3d_cartesian.dat` (with `rsf_ring = 1`: to `bs3d_cartesian_background.dat` instead), and `Ricci_max Ricci_min Kretschmann_max` to `families2d.dat`. Any matter; not in black-hole mode. |
 | `full_cartesian_grid` | `0` | `0`: `bs3d_cartesian.dat` holds the $\varphi=0$ half-plane, with the rotation rule for other $\varphi$ in its header. `1`: `cartesian_nphi` values of $\varphi$. |
 | `cartesian_nphi` | `16` | With `full_cartesian_grid = 1`: number of $\varphi$ points. The constraint checker needs an even value $\ge 8$. |
 | `rsf_ring` | `0` | `1`: add a massless real scalar field ring to the final model and solve the constraints again with the matter held fixed (see [real scalar field rings](#real-scalar-field-rings-rsf_ring)). Switches on `output_cartesian_values`; needs scalar matter and no black hole. |
